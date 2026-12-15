@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>Receipt Ticker — vibe-motion</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    #stage {
+      width: 1080px;
+      height: 1920px;
+      background: #141417;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: "JetBrains Mono", "SF Mono", ui-monospace, monospace;
+      position: relative;
+      overflow: hidden;
+    }
+    .paper {
+      width: 860px;
+      background: #f7f5ef;
+      color: #111113;
+      padding: 72px 64px;
+      border-radius: 12px;
+      box-shadow: 0 36px 90px rgba(0,0,0,0.55);
+      position: relative;
+    }
+    .merchant {
+      font-size: 24px;
+      letter-spacing: 0.16em;
+      color: #52525b;
+      margin-bottom: 12px;
+    }
+    .serial {
+      font-size: 20px;
+      color: #71717a;
+      margin-bottom: 28px;
+    }
+    .headline {
+      font-size: 52px;
+      font-weight: 900;
+      line-height: 1.12;
+      letter-spacing: -0.02em;
+      padding-bottom: 32px;
+      border-bottom: 3px dashed #18181b;
+      margin-bottom: 36px;
+    }
+    .items {
+      display: flex;
+      flex-direction: column;
+      gap: 28px;
+      padding-bottom: 36px;
+      border-bottom: 3px dashed #18181b;
+      margin-bottom: 36px;
+    }
+    .row {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      font-size: 25px;
+    }
+    .row-key { color: #52525b; font-weight: 600; }
+    .row-val { color: #111113; font-weight: 800; }
+    .total-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 36px;
+      font-weight: 900;
+      margin-bottom: 44px;
+    }
+    .stamp-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 36px;
+    }
+    .stamp {
+      display: inline-block;
+      padding: 12px 24px;
+      border: 4px solid #dc2626;
+      border-radius: 10px;
+      color: #dc2626;
+      font-size: 28px;
+      font-weight: 900;
+      letter-spacing: 0.1em;
+    }
+    .barcode {
+      height: 58px;
+      width: 300px;
+      background: repeating-linear-gradient(
+        90deg,
+        #111113 0px,
+        #111113 5px,
+        transparent 5px,
+        transparent 9px,
+        #111113 9px,
+        #111113 12px,
+        transparent 12px,
+        transparent 18px
+      );
+    }
+    .footer-note {
+      font-size: 18px;
+      color: #71717a;
+      text-align: center;
+      letter-spacing: 0.08em;
+    }
+  </style>
+</head>
+<body>
+  <div id="stage">
+    <div id="paper" class="paper">
+      <div id="merchant" class="merchant"></div>
+      <div id="serial" class="serial"></div>
+      <h1 id="headline" class="headline"></h1>
+      <div id="items" class="items"></div>
+      <div id="total-row" class="total-row">
+        <span id="total-label"></span>
+        <span id="total-val"></span>
+      </div>
+      <div class="stamp-row">
+        <div id="stamp" class="stamp"></div>
+        <div class="barcode"></div>
+      </div>
+      <div id="footer" class="footer-note"></div>
+    </div>
+  </div>
+
+  <script type="module">
+    import { seg, eo, spring } from '../../../runtime/easing.js';
+    import { bootScene } from '../../../runtime/player.js';
+    import { SKELETON } from './skeleton.js';
+
+    window.__SCENE_META__ = {
+      id: 'receipt-ticker',
+      title: 'Vertical Thermal Receipt Event Ticker',
+      pack: 'pulse',
+      width: 1080,
+      height: 1920,
+      fps: 60,
+      duration: SKELETON.duration,
+      keyframes: SKELETON.keyframes
+    };
+
+    const elPaper = document.getElementById('paper');
+    document.getElementById('merchant').textContent = SKELETON.merchant;
+    document.getElementById('serial').textContent = SKELETON.serialNo;
+    document.getElementById('headline').textContent = SKELETON.headline;
+    document.getElementById('total-label').textContent = SKELETON.totalLabel;
+    document.getElementById('total-val').textContent = SKELETON.totalValue;
+    const elStamp = document.getElementById('stamp');
+    elStamp.textContent = SKELETON.stampText;
+    document.getElementById('footer').textContent = SKELETON.footerNote;
+
+    const elItems = document.getElementById('items');
+    const rowEls = SKELETON.items.map((item) => {
+      const r = document.createElement('div');
+      r.className = 'row';
+      r.innerHTML = `<span class="row-key">${item.name}</span><span class="row-val">${item.val}</span>`;
+      elItems.appendChild(r);
+      return r;
+    });
+
+    const elTotal = document.getElementById('total-row');
+
+    window.seek = function seek(t) {
+      // Paper feed slide-in
+      const feed = eo(seg(t, 0.0, 0.9));
+      elPaper.style.opacity = String(Math.max(0.15, feed));
+      elPaper.style.transform = `translateY(${(1 - feed) * 140}px)`;
+
+      // Thermal line-by-line print feed
+      rowEls.forEach((row, idx) => {
+        const t0 = 1.0 + idx * 0.85;
+        const p = eo(seg(t, t0, t0 + 0.55));
+        row.style.opacity = String(p);
+        row.style.transform = `translateX(${(1 - p) * -22}px)`;
+      });
+
+      // Total row reveal
+      const pTot = eo(seg(t, 5.6, 6.3));
+      elTotal.style.opacity = String(pTot);
+
+      // Stamp punch impact
+      const pStamp = spring(seg(t, 6.6, 7.3), 0.65, 14);
+      const aStamp = eo(seg(t, 6.6, 6.85));
+      elStamp.style.opacity = String(aStamp);
+      elStamp.style.transform = `scale(${1.6 - 0.6 * pStamp}) rotate(-4deg)`;
+    };
+
+    bootScene();
+  </script>
+</body>
+</html>

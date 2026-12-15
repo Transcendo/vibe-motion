@@ -1,0 +1,62 @@
+---
+name: vibe-motion
+description: Deterministic 60fps code-animation director skill and template kit. Use when asked to create, storyboard, preview, lint, or render product launch videos, algorithm/concept explainers, episodic dialogue shorts (including SoulReel script.json), or vertical motion posters as MP4s without After Effects.
+---
+
+# Vibe Motion Director
+
+Turn short creative briefs, READMEs, technical concepts, or episodic scripts into deterministic, studio-grade `1080p60` / `9:16` MP4 animations using copy-pasteable `window.seek(t)` templates and local frame-exact capture.
+
+Zero LLM API keys are required—all reasoning and code edits happen natively inside your current Agent Harness (Claude Code, Codex, Antigravity/Gemini, Cursor, Cline/DeepSeek).
+
+## 4-Phase Production Workflow
+
+### Phase 1: Environment Check & Template Match
+
+1. Verify local prerequisites once per workspace:
+   ```bash
+   npx vibe-motion doctor
+   npx vibe-motion list
+   ```
+2. Select the closest visual foundation rather than inventing layout physics from scratch:
+   - **`launch` pack** (`keynote-glass`, `terminal-cli`, `swiss-grid`): SaaS / open-source repo launches, CLI demos, typographic manifestos.
+   - **`compute` pack** (`true-diffusion`): True-compute math/AI simulations where real algorithms execute frame-by-frame on Canvas.
+   - **`stage` pack** (`sitcom-dialogue`): 2D character dialogue scenes and episodic shorts (compatible with SoulReel `script.json`, see [references/soulreel-adapter.md](references/soulreel-adapter.md)).
+   - **`pulse` pack** (`receipt-ticker`): Vertical `1080x1920` (`9:16`) fast-paced event promos and social cards.
+3. Scaffold a self-contained working directory (`shadcn/ui` style—includes its own `./runtime/`):
+   ```bash
+   npx vibe-motion init <template-id> ./my-video
+   ```
+
+### Phase 2: Skeleton-First Authoring & Determinism Rules
+
+1. **Edit `skeleton.js` first** to inject the user's copy, metrics, timestamps, dialogue lines, or simulation parameters. Keeping the proven visual skin intact guarantees high visual polish across every model tier.
+2. When customizing `index.html` visuals or adding new scene beats, strictly obey [references/scene-contract.md](references/scene-contract.md):
+   - Every visual state MUST be a pure function of `t` inside `window.seek(t)`.
+   - **NEVER** use `CSS transition`, `CSS @keyframes`, `setInterval`, or unseeded `Math.random()` (use `mulberry32(seed)` from `./runtime/easing.js`).
+   - Keep primary text inside the 8% title-safe margin so nothing clips on desktop or mobile feeds.
+
+### Phase 3: Dual Automated QA & Human Approval Gate (MANDATORY STOP)
+
+Before running a full 60fps MP4 render, always execute both local checks:
+
+```bash
+npx vibe-motion lint ./my-video/index.html --json
+npx vibe-motion sheet ./my-video/index.html -o ./my-video/out/contact-sheet.png
+```
+
+- **Fix all Lint Errors**: `lint` runs headless DOM inspection across keyframes to catch text bounding-box collisions (`TEXT_OVERLAP`), off-canvas clipping (`TEXT_OVERFLOW`), and forbidden CSS transitions. Fix any reported issues immediately—this protects text-only models (such as DeepSeek) as well as multimodal models.
+- **Visual Self-Review**: If your harness supports image reading, open `./my-video/out/contact-sheet.png` and inspect contrast, hierarchy, and spacing across all 6 keyframes.
+- **Stop for Human Sign-Off**: Present the storyline summary and `./my-video/out/contact-sheet.png` path to the user. Wait for explicit confirmation before starting full-resolution rendering (unless the user explicitly asked for one-shot full render).
+
+### Phase 4: Deterministic Render & Delivery
+
+1. For rapid motion-rhythm iteration:
+   ```bash
+   npx vibe-motion render ./my-video/index.html --preview -o ./my-video/out/preview.mp4
+   ```
+2. For final master delivery (`1080p60` / `bt709` / `+faststart` / automatic `ffprobe` + SHA-256 verification):
+   ```bash
+   npx vibe-motion render ./my-video/index.html -o ./my-video/out/final.mp4
+   ```
+   *(Optional audio track: append `--audio ./path/to/soundtrack.wav`.)*

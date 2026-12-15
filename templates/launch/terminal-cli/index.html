@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>Terminal CLI — vibe-motion</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    #stage {
+      width: 1920px;
+      height: 1080px;
+      background: radial-gradient(circle at 50% 25%, #162033, #090b10 72%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 44px;
+      font-family: "JetBrains Mono", "SF Mono", ui-monospace, monospace;
+      color: #e2e8f0;
+      overflow: hidden;
+    }
+    .term-win {
+      width: 1520px;
+      min-height: 620px;
+      border-radius: 22px;
+      background: rgba(11, 15, 25, 0.94);
+      border: 1px solid rgba(148, 163, 184, 0.22);
+      box-shadow: 0 40px 100px rgba(0, 0, 0, 0.65);
+      overflow: hidden;
+    }
+    .titlebar {
+      height: 58px;
+      padding: 0 26px;
+      background: rgba(30, 41, 59, 0.55);
+      border-bottom: 1px solid rgba(148, 163, 184, 0.14);
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .dot { width: 14px; height: 14px; border-radius: 50%; }
+    .dot-r { background: #ef4444; }
+    .dot-y { background: #f59e0b; }
+    .dot-g { background: #10b981; }
+    .win-title {
+      margin-left: 18px;
+      font-size: 18px;
+      color: #94a3b8;
+    }
+    .term-body {
+      padding: 44px 52px;
+      display: flex;
+      flex-direction: column;
+      gap: 26px;
+      font-size: 25px;
+      line-height: 1.5;
+    }
+    .cmd-line {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      color: #f8fafc;
+      font-weight: 600;
+    }
+    .prompt { color: #38bdf8; }
+    .log-line {
+      display: flex;
+      gap: 18px;
+      color: #cbd5e1;
+    }
+    .log-status {
+      min-width: 98px;
+      font-weight: 700;
+    }
+    .banner {
+      font-family: -apple-system, BlinkMacSystemFont, "Inter", sans-serif;
+      font-size: 40px;
+      font-weight: 750;
+      letter-spacing: -0.02em;
+      color: #f8fafc;
+    }
+  </style>
+</head>
+<body>
+  <div id="stage">
+    <div id="win" class="term-win">
+      <div class="titlebar">
+        <span class="dot dot-r"></span>
+        <span class="dot dot-y"></span>
+        <span class="dot dot-g"></span>
+        <span id="win-title" class="win-title"></span>
+      </div>
+      <div class="term-body">
+        <div class="cmd-line">
+          <span class="prompt">$</span>
+          <span id="cmd"></span>
+        </div>
+        <div id="logs" style="display:flex;flex-direction:column;gap:22px;"></div>
+      </div>
+    </div>
+    <div id="banner" class="banner"></div>
+  </div>
+
+  <script type="module">
+    import { seg, eo } from '../../../runtime/easing.js';
+    import { bootScene } from '../../../runtime/player.js';
+    import { SKELETON } from './skeleton.js';
+
+    window.__SCENE_META__ = {
+      id: 'terminal-cli',
+      title: 'Terminal CLI Walkthrough',
+      pack: 'launch',
+      width: 1920,
+      height: 1080,
+      fps: 60,
+      duration: SKELETON.duration,
+      keyframes: SKELETON.keyframes
+    };
+
+    document.getElementById('win-title').textContent = SKELETON.windowTitle;
+    const elWin = document.getElementById('win');
+    const elCmd = document.getElementById('cmd');
+    const elLogs = document.getElementById('logs');
+    const elBanner = document.getElementById('banner');
+    elBanner.textContent = SKELETON.banner;
+
+    const logEls = SKELETON.logs.map((l) => {
+      const row = document.createElement('div');
+      row.className = 'log-line';
+      row.innerHTML = `<span class="log-status" style="color:${l.color}">${l.status}</span><span>${l.text}</span>`;
+      elLogs.appendChild(row);
+      return { el: row, at: l.at };
+    });
+
+    window.seek = function seek(t) {
+      const pWin = eo(seg(t, 0.0, 0.7));
+      elWin.style.opacity = String(Math.max(0.2, pWin));
+      elWin.style.transform = `translateY(${(1 - pWin) * 32}px)`;
+
+      const typed = Math.floor(seg(t, 0.4, 2.0) * SKELETON.command.length + 1e-6);
+      elCmd.textContent = SKELETON.command.slice(0, typed);
+
+      logEls.forEach(({ el, at }) => {
+        const p = eo(seg(t, at, at + 0.45));
+        el.style.opacity = String(p);
+        el.style.transform = `translateX(${(1 - p) * -16}px)`;
+      });
+
+      const pBan = eo(seg(t, 7.6, 8.6));
+      elBanner.style.opacity = String(pBan);
+      elBanner.style.transform = `translateY(${(1 - pBan) * 20}px)`;
+    };
+
+    bootScene();
+  </script>
+</body>
+</html>

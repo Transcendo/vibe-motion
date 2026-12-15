@@ -1,0 +1,12 @@
+{
+  "id": "receipt-ticker",
+  "pack": "pulse",
+  "title": "Vertical Thermal Receipt Event Ticker",
+  "description": "9:16 high-contrast monochrome thermal receipt unrolling line-by-line for meetups & social shorts.",
+  "aspect": "9:16",
+  "width": 1080,
+  "height": 1920,
+  "fps": 60,
+  "duration": 10,
+  "tags": ["vertical", "shorts", "event", "poster", "receipt"]
+}

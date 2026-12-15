@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>Swiss Grid — vibe-motion</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    #stage {
+      width: 1920px;
+      height: 1080px;
+      background: #f4f3ee;
+      color: #111111;
+      font-family: "Helvetica Neue", "Inter", -apple-system, sans-serif;
+      padding: 84px 112px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      overflow: hidden;
+    }
+    .top-rule {
+      display: flex;
+      justify-content: space-between;
+      padding-bottom: 24px;
+      border-bottom: 2px solid #111111;
+      font-family: ui-monospace, "SF Mono", monospace;
+      font-size: 20px;
+      letter-spacing: 0.1em;
+    }
+    .hero-zone {
+      padding: 20px 0;
+    }
+    .stmt-a {
+      font-size: 108px;
+      font-weight: 900;
+      letter-spacing: -0.035em;
+      line-height: 1.05;
+      color: #71717a;
+      margin-bottom: 12px;
+    }
+    .stmt-b {
+      font-size: 116px;
+      font-weight: 900;
+      letter-spacing: -0.035em;
+      line-height: 1.05;
+      color: #111111;
+    }
+    .pillars {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      border-top: 2px solid #111111;
+      padding-top: 38px;
+      gap: 48px;
+    }
+    .pillar-num {
+      font-family: ui-monospace, monospace;
+      font-size: 20px;
+      color: #dc2626;
+      font-weight: 700;
+      margin-bottom: 12px;
+    }
+    .pillar-title {
+      font-size: 30px;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+      margin-bottom: 12px;
+    }
+    .pillar-body {
+      font-size: 22px;
+      line-height: 1.45;
+      color: #3f3f46;
+    }
+  </style>
+</head>
+<body>
+  <div id="stage">
+    <div id="top-rule" class="top-rule">
+      <span id="idx-code"></span>
+      <span id="date-stamp"></span>
+    </div>
+    <div class="hero-zone">
+      <div id="stmt-a" class="stmt-a"></div>
+      <div id="stmt-b" class="stmt-b"></div>
+    </div>
+    <div id="pillars" class="pillars"></div>
+  </div>
+
+  <script type="module">
+    import { seg, eo } from '../../../runtime/easing.js';
+    import { bootScene } from '../../../runtime/player.js';
+    import { SKELETON } from './skeleton.js';
+
+    window.__SCENE_META__ = {
+      id: 'swiss-grid',
+      title: 'Swiss Editorial Typography Grid',
+      pack: 'launch',
+      width: 1920,
+      height: 1080,
+      fps: 60,
+      duration: SKELETON.duration,
+      keyframes: SKELETON.keyframes
+    };
+
+    document.getElementById('idx-code').textContent = SKELETON.indexCode;
+    document.getElementById('date-stamp').textContent = SKELETON.dateStamp;
+    const elA = document.getElementById('stmt-a');
+    const elB = document.getElementById('stmt-b');
+    elA.textContent = SKELETON.statementA;
+    elB.textContent = SKELETON.statementB;
+
+    const elPillars = document.getElementById('pillars');
+    const pillarEls = SKELETON.pillars.map((p) => {
+      const col = document.createElement('div');
+      col.innerHTML = `
+        <div class="pillar-num">${p.num}</div>
+        <div class="pillar-title">${p.title}</div>
+        <div class="pillar-body">${p.body}</div>
+      `;
+      elPillars.appendChild(col);
+      return col;
+    });
+
+    window.seek = function seek(t) {
+      const pA = eo(seg(t, 0.3, 1.3));
+      elA.style.opacity = String(pA);
+      elA.style.transform = `translateY(${(1 - pA) * 36}px)`;
+
+      const pB = eo(seg(t, 1.5, 2.6));
+      elB.style.opacity = String(pB);
+      elB.style.transform = `translateY(${(1 - pB) * 40}px)`;
+
+      pillarEls.forEach((col, i) => {
+        const t0 = 3.2 + i * 0.7;
+        const p = eo(seg(t, t0, t0 + 0.85));
+        col.style.opacity = String(p);
+        col.style.transform = `translateY(${(1 - p) * 26}px)`;
+      });
+    };
+
+    bootScene();
+  </script>
+</body>
+</html>

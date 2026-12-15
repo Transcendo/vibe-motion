@@ -1,0 +1,12 @@
+{
+  "id": "terminal-cli",
+  "pack": "launch",
+  "title": "Terminal CLI Walkthrough",
+  "description": "macOS-style dark terminal session with deterministic command typing, streaming steps, and final badge.",
+  "aspect": "16:9",
+  "width": 1920,
+  "height": 1080,
+  "fps": 60,
+  "duration": 10,
+  "tags": ["cli", "developer", "terminal", "demo", "launch"]
+}

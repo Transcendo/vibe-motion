@@ -1,0 +1,229 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>Sitcom Dialogue Stage — vibe-motion</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    #stage {
+      width: 1920px;
+      height: 1080px;
+      background: #10131c;
+      color: #f8fafc;
+      font-family: -apple-system, BlinkMacSystemFont, "Inter", sans-serif;
+      position: relative;
+      overflow: hidden;
+    }
+    canvas {
+      position: absolute;
+      inset: 0;
+      width: 1920px;
+      height: 1080px;
+    }
+    .header-bar {
+      position: absolute;
+      top: 56px;
+      left: 96px;
+      right: 96px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      pointer-events: none;
+    }
+    .ep-tag {
+      font-family: ui-monospace, "SF Mono", monospace;
+      font-size: 19px;
+      letter-spacing: 0.12em;
+      color: #94a3b8;
+    }
+    .scene-title {
+      font-size: 28px;
+      font-weight: 700;
+      color: #e2e8f0;
+    }
+    .subtitle-card {
+      position: absolute;
+      left: 260px;
+      right: 260px;
+      bottom: 74px;
+      padding: 32px 44px;
+      border-radius: 24px;
+      background: rgba(15, 23, 42, 0.92);
+      border: 2px solid rgba(148, 163, 184, 0.25);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .speaker-row {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+    .speaker-name {
+      font-size: 24px;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+    }
+    .speaker-role {
+      font-size: 18px;
+      color: #64748b;
+      font-family: ui-monospace, monospace;
+    }
+    .dialogue-text {
+      font-size: 38px;
+      font-weight: 650;
+      line-height: 1.35;
+      color: #f8fafc;
+    }
+  </style>
+</head>
+<body>
+  <div id="stage">
+    <canvas id="theatre" width="1920" height="1080"></canvas>
+    <div class="header-bar">
+      <div id="ep-tag" class="ep-tag"></div>
+      <div id="scene-title" class="scene-title"></div>
+    </div>
+    <div id="sub-card" class="subtitle-card">
+      <div class="speaker-row">
+        <span id="speaker-name" class="speaker-name"></span>
+        <span id="speaker-role" class="speaker-role"></span>
+      </div>
+      <div id="dialogue-text" class="dialogue-text"></div>
+    </div>
+  </div>
+
+  <script type="module">
+    import { seg, eo, spring } from '../../../runtime/easing.js';
+    import { bootScene } from '../../../runtime/player.js';
+    import { SKELETON } from './skeleton.js';
+
+    window.__SCENE_META__ = {
+      id: 'sitcom-dialogue',
+      title: 'Episodic Character Stage & Dialogue',
+      pack: 'stage',
+      width: 1920,
+      height: 1080,
+      fps: 60,
+      duration: SKELETON.duration,
+      keyframes: SKELETON.keyframes
+    };
+
+    document.getElementById('ep-tag').textContent = SKELETON.episodeTag;
+    document.getElementById('scene-title').textContent = SKELETON.sceneTitle;
+
+    const elCard = document.getElementById('sub-card');
+    const elName = document.getElementById('speaker-name');
+    const elRole = document.getElementById('speaker-role');
+    const elText = document.getElementById('dialogue-text');
+    const canvas = document.getElementById('theatre');
+    const ctx = canvas.getContext('2d');
+
+    function drawCharacter(cx, floorY, color, isSpeaking, mood, t) {
+      const bounce = isSpeaking ? Math.abs(Math.sin(t * 11)) * 14 : Math.sin(t * 2.2) * 3;
+      const y = floorY - bounce;
+
+      // Floor shadow
+      ctx.fillStyle = 'rgba(0, 0, 0, 0.35)';
+      ctx.beginPath();
+      ctx.ellipse(cx, floorY + 12, 72 - bounce * 0.6, 16, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Spotlight ring when active speaker
+      if (isSpeaking) {
+        ctx.strokeStyle = color;
+        ctx.lineWidth = 4;
+        ctx.globalAlpha = 0.55;
+        ctx.beginPath();
+        ctx.ellipse(cx, floorY + 12, 105, 24, 0, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.globalAlpha = 1;
+      }
+
+      // Stylized torso capsule
+      ctx.fillStyle = isSpeaking ? color : '#334155';
+      ctx.beginPath();
+      ctx.roundRect(cx - 56, y - 165, 112, 165, [48, 48, 20, 20]);
+      ctx.fill();
+
+      // Head
+      ctx.fillStyle = '#f8fafc';
+      ctx.beginPath();
+      ctx.arc(cx, y - 225, 62, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Eyes
+      ctx.fillStyle = '#0f172a';
+      const eyeY = y - 232;
+      if (mood === 'shock' || mood === 'panic') {
+        ctx.beginPath();
+        ctx.arc(cx - 20, eyeY, 9, 0, Math.PI * 2);
+        ctx.arc(cx + 20, eyeY, 9, 0, Math.PI * 2);
+        ctx.fill();
+      } else {
+        ctx.fillRect(cx - 28, eyeY - 4, 16, 7);
+        ctx.fillRect(cx + 12, eyeY - 4, 16, 7);
+      }
+
+      // Mouth synced deterministically to speech cadence
+      const mouthOpen = isSpeaking ? 4 + Math.abs(Math.sin(t * 18)) * 14 : 3;
+      ctx.fillStyle = '#0f172a';
+      ctx.beginPath();
+      ctx.roundRect(cx - 14, y - 204, 28, mouthOpen, 6);
+      ctx.fill();
+    }
+
+    window.seek = function seek(t) {
+      ctx.fillStyle = '#10131c';
+      ctx.fillRect(0, 0, 1920, 1080);
+
+      // Minimal architectural backdrop (window + horizon floor line)
+      ctx.fillStyle = '#171c29';
+      ctx.fillRect(0, 710, 1920, 370);
+      ctx.strokeStyle = 'rgba(148, 163, 184, 0.18)';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(120, 710);
+      ctx.lineTo(1800, 710);
+      ctx.stroke();
+
+      // Dorm window frame in center background
+      ctx.strokeStyle = 'rgba(148, 163, 184, 0.16)';
+      ctx.fillStyle = 'rgba(56, 189, 248, 0.05)';
+      ctx.beginPath();
+      ctx.roundRect(790, 180, 340, 380, 16);
+      ctx.fill();
+      ctx.stroke();
+
+      const activeLine =
+        SKELETON.lines.find((l) => t >= l.start && t <= l.end) ||
+        (t < SKELETON.lines[0].start
+          ? SKELETON.lines[0]
+          : SKELETON.lines[SKELETON.lines.length - 1]);
+
+      const inWindow = t >= activeLine.start && t <= activeLine.end;
+
+      for (const [key, char] of Object.entries(SKELETON.characters)) {
+        const speaking = inWindow && activeLine.speaker === key;
+        const mood = speaking ? activeLine.mood : 'calm';
+        drawCharacter(char.x, 700, char.color, speaking, mood, t);
+      }
+
+      const spk = SKELETON.characters[activeLine.speaker];
+      const enter = spring(seg(t, activeLine.start, activeLine.start + 0.45), 0.78, 12);
+      const revealRatio = eo(seg(t, activeLine.start, activeLine.start + 0.85));
+      const charCount = Math.max(1, Math.floor(activeLine.text.length * revealRatio));
+
+      elName.textContent = spk.name.toUpperCase();
+      elName.style.color = spk.color;
+      elRole.textContent = spk.role;
+      elText.textContent = activeLine.text.slice(0, charCount);
+      elCard.style.borderColor = spk.color;
+      elCard.style.transform = `translateY(${(1 - enter) * 24}px)`;
+      elCard.style.opacity = String(Math.max(0.25, eo(seg(t, activeLine.start, activeLine.start + 0.25))));
+    };
+
+    bootScene();
+  </script>
+</body>
+</html>

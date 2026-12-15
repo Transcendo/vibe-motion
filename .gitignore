@@ -1,0 +1,9 @@
+node_modules/
+dist/
+out/
+*.tmp.mp4
+.DS_Store
+*.log
+coverage/
+.env
+.env.*

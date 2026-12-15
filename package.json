@@ -1,0 +1,55 @@
+{
+  "name": "vibe-motion",
+  "version": "0.1.0",
+  "description": "Deterministic 60fps code-animation templates & Agent Skills for Claude, Codex, Gemini & DeepSeek. Copy-paste motion skins, zero API keys, zero AE.",
+  "license": "MIT",
+  "type": "module",
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "bin": {
+    "vibe-motion": "./dist/cli.js"
+  },
+  "files": [
+    "dist",
+    "runtime",
+    "templates",
+    "skills",
+    "site",
+    "README.md",
+    "README.zh-CN.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "build": "tsc",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "verify": "npm run build && npm test",
+    "vibe-motion": "node ./dist/cli.js"
+  },
+  "keywords": [
+    "agent-skills",
+    "vibe-coding",
+    "motion-graphics",
+    "claude-code",
+    "codex",
+    "code-animation",
+    "html-to-video",
+    "ffmpeg",
+    "generative-art",
+    "explainer-video"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Transcendo/vibe-motion.git"
+  },
+  "homepage": "https://transcendo.github.io/vibe-motion/",
+  "bugs": {
+    "url": "https://github.com/Transcendo/vibe-motion/issues"
+  },
+  "devDependencies": {
+    "@types/node": "^22.13.0",
+    "typescript": "^5.8.2",
+    "vitest": "^3.0.8"
+  }
+}
