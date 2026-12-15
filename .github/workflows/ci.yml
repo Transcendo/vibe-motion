@@ -1,4 +1,4 @@
-name: CI & Pages
+name: CI
 
 on:
   push:
@@ -8,8 +8,6 @@ on:
 
 permissions:
   contents: read
-  pages: write
-  id-token: write
 
 jobs:
   verify:
@@ -22,23 +20,3 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run verify
-
-  deploy-pages:
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-    needs: verify
-    runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
-    steps:
-      - uses: actions/checkout@v4
-      - name: Prepare static Pages bundle
-        run: |
-          mkdir -p _pages
-          cp -R site runtime templates _pages/
-          printf '<!doctype html><meta http-equiv="refresh" content="0; url=./site/index.html">' > _pages/index.html
-      - uses: actions/upload-pages-artifact@v3
-        with:
-          path: _pages
-      - id: deployment
-        uses: actions/deploy-pages@v4
