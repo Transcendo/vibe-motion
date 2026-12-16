@@ -285,6 +285,7 @@
       card.className = 'card';
       card.dataset.pack = tpl.pack;
       const initCmd = `npx vibe-motion init ${tpl.id}`;
+      const fullUrl = tpl.url.split('?')[0];
       card.innerHTML = `
         <div class="preview-frame">
           <iframe src="${tpl.url}" loading="eager" title="${tpl.title}"></iframe>
@@ -292,7 +293,10 @@
         <div class="card-meta">
           <div class="card-top">
             <span class="card-title">${tpl.title}</span>
-            <span class="badge">${tpl.pack} · ${tpl.aspect}</span>
+            <div style="display:flex;gap:8px;align-items:center;">
+              <span class="badge">${tpl.pack} · ${tpl.aspect}</span>
+              <a href="${fullUrl}" target="_blank" rel="noopener" class="badge" style="text-decoration:none;color:#7dd3fc;border-color:rgba(56,189,248,0.35);">Open ↗</a>
+            </div>
           </div>
           <p class="card-desc">${tpl.desc}</p>
           <div class="cmd-strip">

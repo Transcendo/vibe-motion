@@ -24,11 +24,10 @@ jobs:
       - uses: actions/checkout@v4
       - name: Setup Pages
         uses: actions/configure-pages@v5
-        with:
-          enablement: true
       - name: Prepare static Pages bundle
         run: |
           mkdir -p _pages
+          touch _pages/.nojekyll
           cp -R site runtime templates _pages/
           printf '<!doctype html><meta http-equiv="refresh" content="0; url=./site/index.html">' > _pages/index.html
       - uses: actions/upload-pages-artifact@v3
