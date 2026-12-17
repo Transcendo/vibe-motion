@@ -2,7 +2,7 @@
   "id": "true-diffusion",
   "pack": "compute",
   "title": "True-Compute Probability Flow ODE",
-  "description": "1,400 seeded particles integrating a real reverse-diffusion vector field on Canvas with live telemetry.",
+  "description": "A pixel drawing is scattered into noise and sampled back, square by square. A real diffusion run: exact score, 48 DDIM steps, computed in the page from whatever you draw.",
   "aspect": "16:9",
   "width": 1920,
   "height": 1080,
