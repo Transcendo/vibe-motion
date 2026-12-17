@@ -78,7 +78,7 @@ Open `./my-launch/index.html` directly in any browser to scrub `t`, jump across 
 
 | Pack | Template ID | Aspect | Description |
 | :--- | :--- | :---: | :--- |
-| **`launch`** | `keynote-glass` | `16:9` | Frosted glass hero reveal, staggered bento metrics, and typewriter CLI call-to-action. |
+| **`launch`** | `keynote-glass` | `16:9` | Frame-filling type behind solid glass. Rods, a ball and a cube refract it live and carry every change of scene. |
 | **`launch`** | `terminal-cli` | `16:9` | Developer terminal walkthrough with deterministic command typing and status stream. |
 | **`launch`** | `swiss-grid` | `16:9` | High-contrast Swiss editorial typography grid driven by hairline rules and scale. |
 | **`compute`** | `true-diffusion` | `16:9` | **True-Compute Lab**: 1,400 seeded Gaussian particles integrating a live reverse-diffusion flow on Canvas. |

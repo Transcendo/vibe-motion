@@ -78,7 +78,7 @@ npx vibe-motion render ./my-video/index.html -o ./my-video/out/final.mp4
 
 | 系列 | 模板 ID | 画幅 | 适用场景 |
 | :--- | :--- | :---: | :--- |
-| **`launch` 发布会** | `keynote-glass` | `16:9` | 苹果/Linear 风毛玻璃卡片、核心指标 Bento 与命令行收尾宣传片 |
+| **`launch` 发布会** | `keynote-glass` | `16:9` | 满屏大字印在纯色墙上，隔着实心玻璃看：玻璃棒、球和方块逐像素折射，并推着画面换场 |
 | **`launch` 发布会** | `terminal-cli` | `16:9` | 开发者终端敲命令、步骤校验流与开源工具演示 |
 | **`launch` 发布会** | `swiss-grid` | `16:9` | 高对比瑞士网格排版，靠字重比例与细线撑起宣言叙事 |
 | **`compute` 真算实验室** | `true-diffusion` | `16:9` | **画面即真算法**：1400 颗固定种子高斯粒子在 Canvas 上实时积分逆扩散流 |

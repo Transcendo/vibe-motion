@@ -2,11 +2,11 @@
   "id": "keynote-glass",
   "pack": "launch",
   "title": "Keynote Glass Product Launch",
-  "description": "Apple/Linear-inspired frosted glass product reveal, bento telemetry cards, and CLI CTA.",
+  "description": "Frame-filling type on flat colour walls, seen through solid glass: rods, a ball and a cube really refract it and carry every change of scene.",
   "aspect": "16:9",
   "width": 1920,
   "height": 1080,
   "fps": 60,
   "duration": 12,
-  "tags": ["launch", "saas", "open-source", "bento", "keynote"]
+  "tags": ["launch", "saas", "open-source", "glass", "keynote"]
 }
