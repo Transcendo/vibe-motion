@@ -5,7 +5,8 @@
  */
 
 export function bootScene(options = {}) {
-  const params = new URLSearchParams(window.location.search);
+  // A page built from a string (iframe srcdoc) has no query of its own: it can carry one as <html data-query>.
+  const params = new URLSearchParams(document.documentElement.dataset.query ?? window.location.search);
   const isCapture = params.has('capture');
   const isEmbed = params.has('embed');
   const initialT = params.has('t') ? Number(params.get('t')) : 0;

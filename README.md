@@ -1,128 +1,158 @@
 <p align="center">
-  <img src="docs/assets/banner.svg" alt="vibe-motion — Deterministic 60fps Code-Animation Templates & Agent Skills" width="100%" />
+  <a href="https://transcendo.github.io/vibe-motion/"><img src="docs/assets/hero.webp" alt="The word seek(t) built from cubes" width="100%"></a>
+</p>
+
+<h1 align="center">vibe-motion</h1>
+
+<p align="center">
+  HTML motion templates your coding agent edits, checks and renders to MP4, one exact frame at a time.
 </p>
 
 <p align="center">
-  <strong>English</strong> · <a href="README.zh-CN.md">简体中文</a> · <a href="https://transcendo.github.io/vibe-motion/">Live Gallery</a>
+  <a href="https://transcendo.github.io/vibe-motion/"><strong>See it run</strong></a> ·
+  <a href="README.zh-CN.md">简体中文</a> ·
+  <a href="skills/vibe-motion/SKILL.md">Agent skill</a> ·
+  <a href="LICENSE">MIT</a>
 </p>
 
-<p align="center">
-  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-0ea5e9.svg" alt="License: MIT" /></a>
-  <a href="package.json"><img src="https://img.shields.io/badge/node-%3E%3D22.0.0-339933.svg" alt="Node >= 22" /></a>
-  <a href="skills/vibe-motion/SKILL.md"><img src="https://img.shields.io/badge/agent_skill-Claude_%7C_Codex_%7C_Gemini_%7C_DeepSeek-6366f1.svg" alt="Agent Skill" /></a>
-</p>
+Pick a template. Change the words in one file. Approve six stills. Get a 1080p60 MP4.
 
----
+It runs inside the agent you already use (Claude Code, Codex, Gemini CLI, Cursor, Cline), so there is no API key to set up.
 
-**`vibe-motion`** is the **`shadcn/ui` for Vibe-Coded Motion Videos** — a collection of copy-pasteable, deterministic `60fps` HTML/Canvas animation templates, an automated layout linter, and a cross-harness **Agent Skill** that turns creative briefs, `README.md` files, or episodic scripts into broadcast-grade `1080p60` / `9:16` MP4s.
+## Six templates
 
-- **Zero LLM API Keys**: Runs natively inside the Coding Agent harness you already use (**Claude Code**, **Codex**, **Antigravity / Gemini CLI**, **Cursor**, **Cline / DeepSeek**).
-- **Zero Frame Drift (`window.seek(t)`)**: No flaky screen-recording or CSS `transition` race conditions. Every frame is a pure mathematical function of timestamp `t`, captured via Chrome DevTools Protocol and piped straight into `ffmpeg`.
-- **100% MIT & Zero Lock-In**: Every template initializes as a self-contained folder with plain HTML/JS. No commercial seat fees, no heavy bundler lock-in.
-- **Model-Equalizing Quality Floor**: Separating **`skeleton.js`** (content & timing) from **`index.html`** (visual skin) plus headless **DOM bounding-box linting** lets even fast, low-cost text models (like DeepSeek) ship crisp videos alongside frontier multimodal models.
+<table>
+  <tr>
+    <td width="50%" valign="top">
+      <a href="https://transcendo.github.io/vibe-motion/templates/launch/keynote-glass/"><img src="docs/assets/keynote-glass.webp" alt="keynote-glass" width="100%"></a>
+      <br><strong>keynote-glass</strong> · 16:9 · 12 s<br>
+      Frame-filling type behind solid glass that really refracts it. For product launches.
+    </td>
+    <td width="50%" valign="top">
+      <a href="https://transcendo.github.io/vibe-motion/templates/launch/terminal-cli/"><img src="docs/assets/terminal-cli.webp" alt="terminal-cli" width="100%"></a>
+      <br><strong>terminal-cli</strong> · 16:9 · 10 s<br>
+      Giant terminal type, then every frame of the render on one screen. For command-line tools.
+    </td>
+  </tr>
+  <tr>
+    <td valign="top">
+      <a href="https://transcendo.github.io/vibe-motion/templates/launch/swiss-grid/"><img src="docs/assets/swiss-grid.webp" alt="swiss-grid" width="100%"></a>
+      <br><strong>swiss-grid</strong> · 16:9 · 10 s<br>
+      Red, black, white and one set of rings on a real grid. For a manifesto or a claim.
+    </td>
+    <td valign="top">
+      <a href="https://transcendo.github.io/vibe-motion/templates/compute/true-diffusion/"><img src="docs/assets/true-diffusion.webp" alt="true-diffusion" width="100%"></a>
+      <br><strong>true-diffusion</strong> · 16:9 · 12 s<br>
+      A picture is scattered into noise and sampled back in 48 real diffusion steps. For explaining AI. Draw your own picture.
+    </td>
+  </tr>
+  <tr>
+    <td valign="top">
+      <a href="https://transcendo.github.io/vibe-motion/templates/stage/sitcom-dialogue/"><img src="docs/assets/sitcom-dialogue.webp" alt="sitcom-dialogue" width="100%"></a>
+      <br><strong>sitcom-dialogue</strong> · 16:9 · 12 s<br>
+      Cut-paper characters. Shots, cuts and word timing are worked out from a script file. For short stories. Works with <a href="skills/vibe-motion/references/soulreel-adapter.md">SoulReel scripts</a>.
+    </td>
+    <td valign="top">
+      <a href="https://transcendo.github.io/vibe-motion/templates/pulse/receipt-ticker/"><img src="docs/assets/receipt-ticker.webp" alt="receipt-ticker" width="100%"></a>
+      <br><strong>receipt-ticker</strong> · 9:16 · 10 s<br>
+      One long receipt prints, rolls up, folds and gets stamped. For event invites and shorts.
+    </td>
+  </tr>
+</table>
 
----
+These previews are small and run at 10 to 15 frames a second. On the [home page](https://transcendo.github.io/vibe-motion/) the real templates run at full speed, and you can type your own words into one.
 
-## Project Goal & Design Boundaries
+## Start
 
-**Core Goal**: Provide a universal, zero-API-key motion template system and deterministic render harness so *any* Coding Agent (Claude, Codex, Gemini, DeepSeek) can reliably compose studio-grade `60fps` videos—turning AI video generation from "prompt lottery" into repeatable software engineering.
-
-- **What `vibe-motion` IS**: Curated `window.seek(t)` HTML/Canvas templates (`skeleton` + `skin`), a headless DOM layout/collision linter, a 3×2 review contact-sheet generator, a frame-exact Chrome-CDP-to-`ffmpeg` MP4 encoder, and a cross-harness `SKILL.md`.
-- **What `vibe-motion` is NOT**: It is **not** an LLM API wrapper (zero model SDKs, zero `.env` API keys), **not** a wall-clock screen recorder, and **not** a locked-in SaaS framework.
-
-For collaborator agents (such as Claude Opus / Codex) performing feature development or dual-verification audits, read **[`AGENTS.md`](AGENTS.md)** and **[`PLAN.md`](PLAN.md)** first.
-
----
-
-## Quick Start
-
-### 1. Install as an Agent Skill (Claude Code, Codex, Gemini, Cursor, Cline)
+### With your agent
 
 ```bash
 npx skills add Transcendo/vibe-motion
 ```
 
-Then ask your coding agent in natural language:
+Then ask for a film:
 
-> *"Use vibe-motion to turn our README into a 12-second `keynote-glass` product launch video, show me the 3x2 contact sheet for approval, then render 1080p60 MP4."*
+> Use vibe-motion to turn our README into a 12-second launch video. Show me the contact sheet before you render.
 
-### 2. Or Use the Standalone CLI (`shadcn/ui` Style)
+The skill tells the agent to stop at the contact sheet and wait for your yes.
 
-Requires **Node.js 22+**, **Google Chrome / Chromium**, and **`ffmpeg`** (`ffprobe`).
+### By hand
+
+You need Node 22 or later, Chrome or Chromium, and ffmpeg.
 
 ```bash
-# Check local Chrome + ffmpeg readiness
-npx vibe-motion doctor
+git clone https://github.com/Transcendo/vibe-motion
+cd vibe-motion
+npm ci && npm run build
 
-# Browse available templates across 4 packs
-npx vibe-motion list
-
-# Copy a standalone template + runtime into ./my-launch
-npx vibe-motion init keynote-glass ./my-launch
-
-# Run headless DOM layout & determinism checks (catches text overlap & CSS transitions)
-npx vibe-motion lint ./my-launch/index.html
-
-# Export 6 keyframes + a 3x2 review contact sheet PNG
-npx vibe-motion sheet ./my-launch/index.html -o ./my-launch/out/sheet.png
-
-# Render frame-exact 1080p60 H.264 MP4 (or add --preview for rapid 30fps half-res drafts)
-npx vibe-motion render ./my-launch/index.html -o ./my-launch/out/launch.mp4
+node dist/cli.js doctor                                         # are Chrome and ffmpeg there?
+node dist/cli.js init keynote-glass ./my-video                  # copy a template out
+node dist/cli.js lint ./my-video/index.html                     # find text that collides or leaves the frame
+node dist/cli.js sheet ./my-video/index.html -o sheet.png       # six stills on one PNG
+node dist/cli.js render ./my-video/index.html -o my-video.mp4   # 1080p60 H.264
 ```
 
-Open `./my-launch/index.html` directly in any browser to scrub `t`, jump across keyframes (`K1..K6`), and toggle the `Safe` title-margin overlay.
+`my-video` is a plain folder with its own copy of the runtime. It doesn't need this repository any more.
 
----
+To watch it while you edit, serve the folder (`python3 -m http.server -d my-video`) and open <http://localhost:8000>. You get a scrub bar, a button for each key frame and a title-safe guide.
 
-## Bundled Template Packs
+## What you edit
 
-| Pack | Template ID | Aspect | Description |
-| :--- | :--- | :---: | :--- |
-| **`launch`** | `keynote-glass` | `16:9` | Frosted glass hero reveal, staggered bento metrics, and typewriter CLI call-to-action. |
-| **`launch`** | `terminal-cli` | `16:9` | Developer terminal walkthrough with deterministic command typing and status stream. |
-| **`launch`** | `swiss-grid` | `16:9` | High-contrast Swiss editorial typography grid driven by hairline rules and scale. |
-| **`compute`** | `true-diffusion` | `16:9` | **True-Compute Lab**: 1,400 seeded Gaussian particles integrating a live reverse-diffusion flow on Canvas. |
-| **`stage`** | `sitcom-dialogue` | `16:9` | Stylized 2D character theatre driven by structured dialogue beats (compatible with **SoulReel** `script.json`). |
-| **`pulse`** | `receipt-ticker` | `9:16` | Vertical `1080x1920` monochrome thermal receipt unrolling with stamp punch for social shorts & event invites. |
+Each template keeps its words and timing in `skeleton.js` and its look in `index.html`. Most films only need the first one.
 
-Scrub every template live on the [home page](https://transcendo.github.io/vibe-motion/). To run it locally, serve the repo root (`python3 -m http.server`) and open `/site/`.
+```js
+export const SKELETON = {
+  duration: 12,
+  headline: 'Video, compiled.',
+  subheadline: 'HTML in, 60 fps MP4 out. No timeline to drag.',
+  metrics: [
+    { value: '60', label: 'frames a second', note: 'Seek to any of them and get the same pixels.' }
+  ],
+  command: 'npx skills add Transcendo/vibe-motion',
+  beats: { headline: 0, metrics: 3.2, command: 8.6 }   // seconds at which each part starts
+  // …
+};
+```
 
----
+Type sizes itself to the frame, so a longer headline gets smaller instead of spilling out.
 
-## Why `window.seek(t)` + Headless DOM Lint?
+## Why the frames are exact
 
-When LLMs write raw motion graphics from scratch, three things routinely break:
+A template is a page with one function, `window.seek(t)`. Give it a time and it draws that moment, whatever it drew before. There are no CSS transitions, no timers and no unseeded randomness.
 
-1. **Wall-Clock Desync**: Models write `CSS transition` or `requestAnimationFrame` loops tied to real time, causing dropped or frozen frames under headless capture.
-   - *Fix*: `vibe-motion` enforces a pure `window.seek(t)` contract and flags any non-zero CSS `transition-duration` or `animation-duration` during `vibe-motion lint`.
-2. **Blind Text Collisions**: Text-only models (and even multimodal models before rendering) frequently overlap headlines or clip copy off-canvas.
-   - *Fix*: `vibe-motion lint --json` samples keyframe & midpoint timestamps in headless Chrome, computes exact `getBoundingClientRect()` intersections across visible text nodes, and reports actionable JSON errors so the Agent self-repairs before rendering.
-3. **Expensive Blind Renders**: Rendering 720 frames before noticing a typo wastes minutes.
-   - *Fix*: `SKILL.md` mandates generating a 3×2 `contact-sheet.png` in seconds and pausing for human sign-off prior to full `1080p60` encoding.
+- **`render`** sets `t`, waits for the paint, takes the picture and pipes it to ffmpeg. A slow computer takes longer. It doesn't drop frames.
+- **`lint`** opens the page in headless Chrome and measures every line of text at the key frames and between them. It reports collisions, text outside the frame and forbidden CSS transitions, so even a model that can't see images can fix its own layout.
+- **`sheet`** puts the key frames on one PNG, so you can say no before anyone waits for a full render.
 
----
+## Commands
 
-## Repository Structure
+| Command | What it does |
+| :--- | :--- |
+| `doctor` | Checks for Node, Chrome, ffmpeg and ffprobe |
+| `list` | Lists the templates |
+| `init <template> [dir]` | Copies a template and its runtime into a folder |
+| `lint <scene.html>` | Checks layout and determinism |
+| `sheet <scene.html> [-o file.png] [--times 1,3,5]` | Writes the contact sheet and the stills |
+| `render <scene.html> [-o file.mp4] [--preview] [--from 0 --to 4] [--audio track.wav]` | Renders the film. `--preview` is half size at 30 fps |
+| `verify <video.mp4>` | Reads the finished file back: codec, size, frame rate, length, SHA-256 |
+
+Every command takes `--json`.
+
+## Write your own
+
+Read the [scene contract](skills/vibe-motion/references/scene-contract.md). It is one page. If you want a template in this repository, read [AGENTS.md](AGENTS.md) too; planned work is in [PLAN.md](PLAN.md).
 
 ```text
-vibe-motion/
-├── skills/vibe-motion/      # Cross-harness SKILL.md + determinism & SoulReel references
-├── runtime/                 # Zero-build browser player, scrub HUD, easing & seeded PRNG
-├── templates/               # Copy-pasteable templates (launch / compute / stage / pulse)
-├── src/                     # Zero-API TypeScript CLI (CDP capture, DOM lint, sheet, ffmpeg pipe)
-├── site/                    # Home page: a scroll-driven WebGL film + live templates (GitHub Pages)
-└── tests/                   # Automated contract, registry & headless DOM-lint test suite
+templates/   launch, compute, stage, pulse
+runtime/     player, easing, seeded random, repeatable type
+src/         the command line: Chrome capture, lint, contact sheet, ffmpeg
+skills/      the agent skill and its references
+site/        the home page
+tests/       npm run verify builds, tests and lints every template
 ```
 
-## Development
-
-```bash
-git clone git@github.com:Transcendo/vibe-motion.git
-cd vibe-motion
-npm install
-npm run verify
-```
+To work on the home page, run `python3 -m http.server` in the repository root and open <http://localhost:8000/site/>.
 
 ## License
 
-Released under the [MIT License](LICENSE). Commercial and studio productions are unrestricted.
+[MIT](LICENSE), including for commercial work.

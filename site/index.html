@@ -68,15 +68,17 @@
 
   /* ---- the page the scroll bar belongs to */
   #reel { height: 1180vh; }
-  #templates { position: relative; z-index: 3; background: var(--pink); color: var(--ink); padding: clamp(64px, 9vw, 150px) var(--edge) clamp(72px, 9vw, 150px); }
+  #templates { position: relative; z-index: 3; background: var(--white); color: var(--ink); padding: clamp(64px, 9vw, 150px) var(--edge) clamp(72px, 9vw, 150px); }
   .head { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 20px clamp(28px, 5vw, 96px); align-items: end; margin-bottom: clamp(36px, 4.5vw, 72px); }
   .head h2 { font-size: clamp(42px, 6.4vw, 108px); }
-  .wall { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(28px, 2.8vw, 48px) clamp(16px, 1.8vw, 32px); align-items: start; }
-  .tpl.big { grid-column: span 2; }
-  .side { grid-column: 3; grid-row: 1 / span 3; align-self: stretch; grid-template-rows: auto 1fr; display: grid; gap: clamp(28px, 2.8vw, 48px); }
+  .wall { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: clamp(32px, 3.4vw, 60px) clamp(16px, 1.8vw, 32px); align-items: start; }
+  .tpl { grid-column: span 6; }
+  .tpl.big { grid-column: span 8; }
+  .tpl.tall { grid-column: auto; }
+  .side { grid-column: 9 / -1; grid-row: 3 / span 2; align-self: stretch; grid-template: auto 1fr / minmax(0, 1fr); display: grid; gap: clamp(32px, 3.4vw, 60px); }
   .screen { position: relative; display: block; aspect-ratio: 16/9; background: var(--ink); overflow: hidden; cursor: ew-resize; touch-action: pan-y; }
   .tall .screen { aspect-ratio: 9/16; }
-  .screen iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; pointer-events: none; }
+  .screen iframe { position: absolute; inset: -1px; width: calc(100% + 2px); height: calc(100% + 2px); border: 0; pointer-events: none; }
   .screen i { position: absolute; top: 0; bottom: 0; left: 0; width: 3px; background: var(--tomato); opacity: 0; pointer-events: none; }
   .screen output { position: absolute; left: 0; bottom: 0; padding: 6px 10px; background: var(--tomato); color: var(--ink); font: 700 13px/1 var(--mono); font-variant-numeric: tabular-nums; opacity: 0; pointer-events: none; }
   .screen.held i, .screen.held output { opacity: 1; }
@@ -84,6 +86,16 @@
   .tpl p { font-size: 16px; margin-top: 4px; max-width: 46ch; }
   .tpl .links { margin-top: 10px; font-size: 15px; }
   .plain { background: none; border: 0; padding: 0; font-weight: 600; text-decoration: underline; text-underline-offset: .22em; text-decoration-thickness: 1.5px; }
+  /* The lead template and the words you can change in it share one row. */
+  .edit { grid-column: span 4; align-self: stretch; background: var(--ink); color: var(--white); padding: clamp(18px, 1.9vw, 30px); display: grid; gap: 18px; align-content: space-between; }
+  .edit h3 { font-size: clamp(24px, 2.3vw, 38px); letter-spacing: -.03em; line-height: 1.02; }
+  .edit p { font-size: 16px; margin-top: 10px; }
+  .edit fieldset { border: 0; padding: 0; min-width: 0; display: grid; gap: 14px; }
+  .edit label { display: grid; gap: 2px; font: 500 14px/1.3 var(--mono); min-width: 0; }
+  .edit .two { display: grid; grid-template-columns: 5.5em minmax(0, 1fr); gap: 14px; }
+  .edit input { width: 100%; min-width: 0; height: 40px; padding: 0; border: 0; border-bottom: 2px solid var(--white); border-radius: 0; background: none; color: var(--butter); font: 600 18px/1 var(--mono); outline: 0; }
+  .edit input:hover, .edit input:focus { border-color: var(--butter); }
+  .edit .links { font-size: 15px; margin-top: 8px; }
   .own { background: var(--ink); color: var(--white); padding: clamp(20px, 2vw, 32px); display: grid; gap: 14px; align-content: space-between; }
   .own h3 { font-size: clamp(28px, 2.8vw, 46px); letter-spacing: -.03em; line-height: 1.02; }
   .own pre { font-size: clamp(13px, 1.1vw, 17px); line-height: 1.6; white-space: pre-wrap; color: var(--butter); }
@@ -113,15 +125,22 @@
   #clock small { font: 500 12px/1 var(--sans); font-variant-numeric: tabular-nums; }
   #clock:hover small { text-decoration: underline; text-underline-offset: 3px; }
 
-  @media (max-width: 1100px) { .clips span { font-size: 0; padding: 0; } }
+  @media (max-width: 1100px) {
+    .clips span { font-size: 0; padding: 0; }
+    .tpl.lead, .edit { grid-column: 1 / -1; }
+    .tpl.lead { margin-bottom: calc(-1 * clamp(32px, 3.4vw, 60px)); }
+    .side { grid-row: 4 / span 2; }
+  }
   @media (max-width: 820px), (max-aspect-ratio: 1/1) {
     .say { width: auto; right: var(--edge); bottom: calc(var(--hud) + 22px); gap: 14px; }
     #hero { grid-template-columns: 1fr; }
     .head { grid-template-columns: 1fr; }
-    .wall { grid-template-columns: 1fr; }
-    .tpl.big { grid-column: auto; }
+    .wall { grid-template-columns: minmax(0, 1fr); }
+    .tpl, .tpl.big, .edit { grid-column: auto; }
+    .tpl.lead { margin-bottom: calc(-1 * clamp(32px, 3.4vw, 60px)); }
+    .edit { gap: 24px; }
     .side { grid-column: auto; grid-row: auto; }
-    .tall .screen { max-width: 340px; }
+    .tall .screen { max-width: 420px; }
     #reel { height: 980vh; }
     /* The triangle gets the top half; the words bring their own ground. */
     #install { display: block; padding: 54vh 0 0; }
@@ -235,12 +254,12 @@ const ROOT = /\/site\/[^/]*$/.test(location.pathname) ? '../' : './';
 /* ---------- templates */
 const CLI = 'node dist/cli.js';
 const TEMPLATES = [
-  { id: 'true-diffusion', dir: 'compute', cls: 'big', text: '1,400 seeded particles follow a reverse-diffusion flow, computed live on canvas.' },
-  { id: 'keynote-glass', dir: 'launch', text: 'A product launch: headline, three figures, install command.' },
-  { id: 'terminal-cli', dir: 'launch', text: 'A terminal types, runs and reports. For command-line tools.' },
-  { id: 'swiss-grid', dir: 'launch', text: 'Type, hairlines and one red. For a manifesto or a claim.' },
-  { id: 'sitcom-dialogue', dir: 'stage', text: 'Two characters trade lines from a script file.' },
-  { id: 'receipt-ticker', dir: 'pulse', cls: 'tall', text: 'A vertical receipt for event invites and shorts.' }
+  { id: 'keynote-glass', dir: 'launch', cls: 'big lead' },
+  { id: 'terminal-cli', dir: 'launch', text: 'Giant terminal type, then every frame of the render on one screen. For command-line tools.' },
+  { id: 'swiss-grid', dir: 'launch', text: 'Red, black, white and one set of rings on a real grid. For a manifesto or a claim.' },
+  { id: 'true-diffusion', dir: 'compute', cls: 'big', text: 'A picture is scattered into noise and sampled back, square by square. Real diffusion, computed in the page.' },
+  { id: 'sitcom-dialogue', dir: 'stage', cls: 'big', text: 'Cut-paper characters, real shots and cuts, all worked out from a script file.' },
+  { id: 'receipt-ticker', dir: 'pulse', cls: 'tall', text: 'One long receipt prints, rolls up, folds and gets stamped. For event invites and shorts.' }
 ];
 const wall = $('wall');
 const side = Object.assign(document.createElement('div'), { className: 'side' });
@@ -248,12 +267,13 @@ const screens = TEMPLATES.map((tpl) => {
   const url = `${ROOT}templates/${tpl.dir}/${tpl.id}/index.html`;
   const el = document.createElement('article');
   el.className = `tpl ${tpl.cls || ''}`;
-  el.innerHTML = `<div class="screen"><iframe title="${tpl.id} template" tabindex="-1"></iframe><i></i><output></output></div>
-    <h3>${tpl.id}</h3><p>${tpl.text}</p>
-    <div class="links"><a href="${url}">Open</a><button class="plain" data-copy="${CLI} init ${tpl.id} ./my-video">Copy init command</button></div>`;
+  const links = `<div class="links"><a href="${url}">Open</a><button class="plain" data-copy="${CLI} init ${tpl.id} ./my-video">Copy init command</button></div>`;
+  el.innerHTML = `<div class="screen"><iframe title="${tpl.id} template" tabindex="-1"></iframe><i></i><output></output></div>`
+    + (tpl.text ? `<h3>${tpl.id}</h3><p>${tpl.text}</p>${links}` : '');
   (tpl.cls === 'tall' ? side : wall).append(el);
   const screen = el.querySelector('.screen');
-  const s = { screen, frame: el.querySelector('iframe'), line: el.querySelector('i'), out: el.querySelector('output'), url: `${url}?embed=1&paused=1`, seen: false, held: null };
+  if (!tpl.text) el.after(editor(tpl.id, links));
+  const s = { id: tpl.id, dir: `${ROOT}templates/${tpl.dir}/${tpl.id}/`, screen, frame: el.querySelector('iframe'), line: el.querySelector('i'), out: el.querySelector('output'), url: `${url}?embed=1&paused=1`, seen: false, held: null, part: null, from: 0 };
   const hold = (e) => {
     const r = screen.getBoundingClientRect();
     s.held = clamp((e.clientX - r.left) / r.width);
@@ -271,9 +291,72 @@ wall.append(side);
 const seer = new IntersectionObserver((es) => es.forEach((e) => {
   const s = screens.find((q) => q.screen === e.target);
   s.seen = e.isIntersecting;
-  if (s.seen && !s.frame.src) s.frame.src = s.url;
+  if (s.seen && !s.loaded) { s.loaded = true; s.frame.src = s.url; }
 }), { rootMargin: '60% 0px' });
 screens.forEach((s) => seer.observe(s.screen));
+
+/* ---------- your words in the lead template: the same page with another skeleton.js */
+function editor(id, links) {
+  const el = document.createElement('form');
+  el.className = 'edit';
+  el.innerHTML = `<div><h3>Type your own words.</h3><p>They live in <code>skeleton.js</code>, the file your agent edits. The glass bends whatever you put there.</p></div>
+    <fieldset></fieldset><div><strong>${id}</strong>${links}</div>`;
+  return el;
+}
+/** part: the seconds in which the line is on screen. read: when it is easiest to read. */
+const FIELDS = [
+  { name: 'headline', part: [0, 3.2], read: 2.1, max: 44, at: (k) => [k, 'headline'] },
+  { name: 'value', part: [3.2, 5], read: 4.3, max: 8, at: (k) => [k.metrics[0], 'value'] },
+  { name: 'label', part: [3.2, 5], read: 4.3, max: 32, at: (k) => [k.metrics[0], 'label'] },
+  { name: 'command', part: [8.6, 12], read: 10.9, max: 64, at: (k) => [k, 'command'] }
+];
+const lead = screens[0];
+const form = document.querySelector('.edit');
+(async () => {
+  const base = new URL(lead.dir, location.href).href;
+  if (!HTMLScriptElement.supports?.('importmap')) throw new Error('no import maps');
+  const [{ SKELETON }, html] = await Promise.all([import(`${base}skeleton.js`), fetch(`${base}index.html`).then((r) => r.text())]);
+  const box = form.querySelector('fieldset');
+  const row = Object.assign(document.createElement('div'), { className: 'two' });
+  for (const f of FIELDS) {
+    const label = document.createElement('label');
+    f.input = Object.assign(document.createElement('input'), { maxLength: f.max, spellcheck: false, autocomplete: 'off' });
+    const [o, k] = f.at(SKELETON);
+    f.input.value = o[k];
+    label.append(f.name, f.input);
+    if (f.name === 'value') box.append(row);
+    (f.part[0] === 3.2 ? row : box).append(label);
+    const show = () => { lead.part = f; lead.from = performance.now(); };
+    f.input.addEventListener('focus', show);
+    f.input.addEventListener('blur', () => { lead.part = null; });
+    f.input.addEventListener('input', () => { clearTimeout(form.timer); form.timer = setTimeout(() => rebuild(show), 220); });
+  }
+  let build = 0;
+  function rebuild(show) {
+    const mine = ++build;
+    const words = structuredClone(SKELETON);
+    for (const f of FIELDS) { const [o, k] = f.at(words); o[k] = f.input.value.trim() || o[k]; }
+    const code = `data:text/javascript,${encodeURIComponent(`export const SKELETON = ${JSON.stringify(words)}`)}`;
+    const next = document.createElement('iframe');
+    next.tabIndex = -1;
+    next.title = lead.frame.title;
+    next.srcdoc = html
+      .replace('<html', '<html data-query="embed=1&amp;paused=1"')
+      .replace('<head>', `<head><base href="${base}"><script type="importmap">${JSON.stringify({ imports: { [`${base}skeleton.js`]: code } })}<\/script>`);
+    // It loads underneath the old one and takes over once it has a picture.
+    lead.frame.before(next);
+    const since = performance.now();
+    (function wait() {
+      const w = next.contentWindow;
+      if (mine !== build || !w || w.__VIBE_ERROR__ || performance.now() - since > 8000) return next.remove();
+      if (!w.__VIBE_READY__) return requestAnimationFrame(wait);
+      if (form.contains(document.activeElement)) show();
+      w.seek(lead.part?.read ?? 0);
+      requestAnimationFrame(() => { lead.frame.remove(); lead.frame = next; });
+    })();
+  }
+})().catch((err) => { console.warn('Editing unavailable:', err.message); form.querySelector('fieldset').remove(); });
+form.addEventListener('submit', (e) => e.preventDefault());
 
 const byHand = `git clone https://github.com/Transcendo/vibe-motion\ncd vibe-motion\nnpm ci && npm run build\n${CLI} init true-diffusion ./my-video\n${CLI} render ./my-video/index.html -o launch.mp4`;
 $('byhand').dataset.copy = byHand;
@@ -293,7 +376,7 @@ document.addEventListener('click', async (e) => {
 /* ---------- timeline */
 const CLIPS = [
   ['loop', 0, C.cobalt, C.white], ['solid', CUES.solid, C.butter, C.ink], ['seek', CUES.wall, C.green, C.ink], ['lint', CUES.lint, C.pink, C.ink],
-  ['sheet', CUES.sheet, C.tomato, C.ink], ['render', CUES.reel, C.white, C.ink], ['templates', CUES.gallery, C.pink, C.ink], ['install', CUES.play, C.cobalt, C.white]
+  ['sheet', CUES.sheet, C.tomato, C.ink], ['render', CUES.reel, C.butter, C.ink], ['templates', CUES.gallery, C.white, C.ink], ['install', CUES.play, C.cobalt, C.white]
 ];
 CLIPS.forEach(([name, at, bg, fg], i) => {
   const s = document.createElement('span');
@@ -401,7 +484,7 @@ let drawn = 0;
 const round = (x) => Math.round(x * FPS) / FPS;
 
 function tick(now) {
-  const dt = Math.min(0.1, (now - last) / 1000);
+  const dt = clamp((now - last) / 1000, 0, 0.1); // the first frame can be stamped before the script ran
   last = now;
   const inLoop = goal <= LOOP + 0.02;
 
@@ -469,7 +552,10 @@ function tick(now) {
     const w = s.frame.contentWindow;
     if (!w || typeof w.seek !== 'function' || !w.__VIBE_READY__) continue;
     const dur = w.__SCENE_META__?.duration || 12;
-    const at = s.held !== null ? s.held * dur : still ? dur * 0.8 : (now / 1000) % dur;
+    const p = s.part;
+    const at = s.held !== null ? s.held * dur
+      : p ? (still ? p.read : p.part[0] + (p.read - p.part[0] + (now - s.from) / 1000) % (p.part[1] - p.part[0]))
+      : still ? dur * 0.8 : (now / 1000) % dur;
     w.seek(at);
     if (s.held !== null) { s.line.style.left = `calc(${s.held * 100}% - 1px)`; s.out.textContent = `seek(${at.toFixed(2)})`; }
   }
@@ -512,7 +598,7 @@ $('play').addEventListener('click', () => {
 });
 addEventListener('keydown', (e) => {
   if ([' ', 'PageDown', 'PageUp', 'Home', 'End', 'ArrowUp', 'ArrowDown'].includes(e.key) && !e.target.closest('button')) take();
-  if ((e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') || e.metaKey || e.altKey) return;
+  if ((e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') || e.metaKey || e.altKey || e.target.closest('.edit')) return;
   e.preventDefault();
   const now = t > LOOP ? t : loop % LOOP;
   goTo(clamp(round(now) + (e.key === 'ArrowRight' ? 1 : -1) / FPS, 0, DUR));

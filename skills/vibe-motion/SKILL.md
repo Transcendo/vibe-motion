@@ -13,19 +13,22 @@ Zero LLM API keys are required—all reasoning and code edits happen natively in
 
 ### Phase 1: Environment Check & Template Match
 
-1. Verify local prerequisites once per workspace:
+1. Get the command line once per machine (Node 22+, Chrome or Chromium, and ffmpeg are required), then check it:
    ```bash
-   npx vibe-motion doctor
-   npx vibe-motion list
+   git clone --depth 1 https://github.com/Transcendo/vibe-motion ~/.vibe-motion
+   (cd ~/.vibe-motion && npm ci && npm run build)
+   node ~/.vibe-motion/dist/cli.js doctor
+   node ~/.vibe-motion/dist/cli.js list
    ```
+   If `~/.vibe-motion` already exists, skip the first line; run `git -C ~/.vibe-motion pull` in its place to update. The package is not on npm, so `npx vibe-motion` does not work.
 2. Select the closest visual foundation rather than inventing layout physics from scratch:
    - **`launch` pack** (`keynote-glass`, `terminal-cli`, `swiss-grid`): SaaS / open-source repo launches, CLI demos, typographic manifestos.
-   - **`compute` pack** (`true-diffusion`): True-compute math/AI simulations where real algorithms execute frame-by-frame on Canvas.
+   - **`compute` pack** (`true-diffusion`): True-compute math/AI simulations where real algorithms execute on Canvas. It samples with an exact score; there is no trained network in it, so do not caption it as one.
    - **`stage` pack** (`sitcom-dialogue`): 2D character dialogue scenes and episodic shorts (compatible with SoulReel `script.json`, see [references/soulreel-adapter.md](references/soulreel-adapter.md)).
    - **`pulse` pack** (`receipt-ticker`): Vertical `1080x1920` (`9:16`) fast-paced event promos and social cards.
 3. Scaffold a self-contained working directory (`shadcn/ui` style—includes its own `./runtime/`):
    ```bash
-   npx vibe-motion init <template-id> ./my-video
+   node ~/.vibe-motion/dist/cli.js init <template-id> ./my-video
    ```
 
 ### Phase 2: Skeleton-First Authoring & Determinism Rules
@@ -34,6 +37,7 @@ Zero LLM API keys are required—all reasoning and code edits happen natively in
 2. When customizing `index.html` visuals or adding new scene beats, strictly obey [references/scene-contract.md](references/scene-contract.md):
    - Every visual state MUST be a pure function of `t` inside `window.seek(t)`.
    - **NEVER** use `CSS transition`, `CSS @keyframes`, `setInterval`, or unseeded `Math.random()` (use `mulberry32(seed)` from `./runtime/easing.js`).
+   - To move or scale type, draw it with `createPrinter` from `./runtime/print.js`: it paints each line on a software canvas and keeps a DOM twin for the linter. Chrome antialiases moving DOM text differently depending on the previous frame, so plain DOM type does not repeat to the pixel when seeking backwards.
    - Keep primary text inside the 8% title-safe margin so nothing clips on desktop or mobile feeds.
 
 ### Phase 3: Dual Automated QA & Human Approval Gate (MANDATORY STOP)
@@ -41,8 +45,8 @@ Zero LLM API keys are required—all reasoning and code edits happen natively in
 Before running a full 60fps MP4 render, always execute both local checks:
 
 ```bash
-npx vibe-motion lint ./my-video/index.html --json
-npx vibe-motion sheet ./my-video/index.html -o ./my-video/out/contact-sheet.png
+node ~/.vibe-motion/dist/cli.js lint ./my-video/index.html --json
+node ~/.vibe-motion/dist/cli.js sheet ./my-video/index.html -o ./my-video/out/contact-sheet.png
 ```
 
 - **Fix all Lint Errors**: `lint` runs headless DOM inspection across keyframes to catch text bounding-box collisions (`TEXT_OVERLAP`), off-canvas clipping (`TEXT_OVERFLOW`), and forbidden CSS transitions. Fix any reported issues immediately—this protects text-only models (such as DeepSeek) as well as multimodal models.
@@ -53,10 +57,10 @@ npx vibe-motion sheet ./my-video/index.html -o ./my-video/out/contact-sheet.png
 
 1. For rapid motion-rhythm iteration:
    ```bash
-   npx vibe-motion render ./my-video/index.html --preview -o ./my-video/out/preview.mp4
+   node ~/.vibe-motion/dist/cli.js render ./my-video/index.html --preview -o ./my-video/out/preview.mp4
    ```
 2. For final master delivery (`1080p60` / `bt709` / `+faststart` / automatic `ffprobe` + SHA-256 verification):
    ```bash
-   npx vibe-motion render ./my-video/index.html -o ./my-video/out/final.mp4
+   node ~/.vibe-motion/dist/cli.js render ./my-video/index.html -o ./my-video/out/final.mp4
    ```
    *(Optional audio track: append `--audio ./path/to/soundtrack.wav`.)*

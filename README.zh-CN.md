@@ -1,103 +1,158 @@
 <p align="center">
-  <img src="docs/assets/banner.svg" alt="vibe-motion — 代码动画界的 shadcn/ui 与跨模型导演 Skill" width="100%" />
+  <a href="https://transcendo.github.io/vibe-motion/"><img src="docs/assets/hero.webp" alt="用方块拼成的 seek(t)" width="100%"></a>
+</p>
+
+<h1 align="center">vibe-motion</h1>
+
+<p align="center">
+  一套 HTML 动画模板：编程 Agent 来改、来查，再一帧一帧精确渲染成 MP4。
 </p>
 
 <p align="center">
-  <a href="README.md">English</a> · <strong>简体中文</strong> · <a href="https://transcendo.github.io/vibe-motion/">在线同步画廊</a>
+  <a href="https://transcendo.github.io/vibe-motion/"><strong>在线看效果</strong></a> ·
+  <a href="README.md">English</a> ·
+  <a href="skills/vibe-motion/SKILL.md">Agent 技能</a> ·
+  <a href="LICENSE">MIT</a>
 </p>
 
-<p align="center">
-  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-0ea5e9.svg" alt="License: MIT" /></a>
-  <a href="package.json"><img src="https://img.shields.io/badge/node-%3E%3D22.0.0-339933.svg" alt="Node >= 22" /></a>
-  <a href="skills/vibe-motion/SKILL.md"><img src="https://img.shields.io/badge/agent_skill-Claude_%7C_Codex_%7C_Gemini_%7C_DeepSeek-6366f1.svg" alt="Agent Skill" /></a>
-</p>
+选一个模板，在一个文件里改字，看六张定帧点头，拿到 1080p60 的 MP4。
 
----
+它就跑在你现在用的 Agent 里（Claude Code、Codex、Gemini CLI、Cursor、Cline），不用另配 API key。
 
-**`vibe-motion`** 是面向 Vibe Coding 视频创作的**「代码动画界 `shadcn/ui`」**——一套可按需复制的确定性 `60fps` 代码动效母版库、无头版式体检工具与跨宿主 **Agent 导演 Skill**。无需打开 After Effects 或剪辑软件，在任意 AI 编程工具里即可将产品 `README`、硬核算法概念、单元剧对白剧本或线下活动海报直出为 `1080p60` / `9:16` 高清 MP4。
+## 六个模板
 
-- **零大模型 API Key**：不额外包一层模型调用客户端，完全寄生在你现有的 Agent Harness 中（**Claude Code**、**Codex**、**Antigravity / Gemini CLI**、**Cursor**、**Cline / DeepSeek** 开箱通吃）。
-- **逐帧确定性 `window.seek(t)`**：拒绝录屏掉帧与 CSS 动画时间漂移。每一帧都是时间戳 `t` 的纯数学函数，经无头 Chrome CDP 精确截帧并管道直喂 `ffmpeg` 编码。
-- **好模板抹平模型差距**：采用**「骨架数据（`skeleton.js`）+ 视觉皮肤（`index.html`）」分离**，配合自动检测文字重叠与出框的 `vibe-motion lint`，哪怕使用高性价比的纯文本模型（如 DeepSeek）也能稳定跑出大片质感。
-- **100% MIT 免费商用**：生成的每个模板目录自带极轻 `runtime/`，浏览器双击即看，无重型框架绑架，无商业团队席位授权限制。
+<table>
+  <tr>
+    <td width="50%" valign="top">
+      <a href="https://transcendo.github.io/vibe-motion/templates/launch/keynote-glass/"><img src="docs/assets/keynote-glass.webp" alt="keynote-glass" width="100%"></a>
+      <br><strong>keynote-glass</strong> · 16:9 · 12 秒<br>
+      满屏大字放在实心玻璃后面，折射是真算出来的。适合产品发布。
+    </td>
+    <td width="50%" valign="top">
+      <a href="https://transcendo.github.io/vibe-motion/templates/launch/terminal-cli/"><img src="docs/assets/terminal-cli.webp" alt="terminal-cli" width="100%"></a>
+      <br><strong>terminal-cli</strong> · 16:9 · 10 秒<br>
+      巨型终端字，最后把整部片的每一帧铺满屏幕。适合命令行工具。
+    </td>
+  </tr>
+  <tr>
+    <td valign="top">
+      <a href="https://transcendo.github.io/vibe-motion/templates/launch/swiss-grid/"><img src="docs/assets/swiss-grid.webp" alt="swiss-grid" width="100%"></a>
+      <br><strong>swiss-grid</strong> · 16:9 · 10 秒<br>
+      只用红、黑、白，一组圆环落在真实的网格上。适合讲一个主张。
+    </td>
+    <td valign="top">
+      <a href="https://transcendo.github.io/vibe-motion/templates/compute/true-diffusion/"><img src="docs/assets/true-diffusion.webp" alt="true-diffusion" width="100%"></a>
+      <br><strong>true-diffusion</strong> · 16:9 · 12 秒<br>
+      一张画打散成噪点，再用 48 步真实的扩散采样还原。适合讲 AI 原理，画面可以换成你自己画的。
+    </td>
+  </tr>
+  <tr>
+    <td valign="top">
+      <a href="https://transcendo.github.io/vibe-motion/templates/stage/sitcom-dialogue/"><img src="docs/assets/sitcom-dialogue.webp" alt="sitcom-dialogue" width="100%"></a>
+      <br><strong>sitcom-dialogue</strong> · 16:9 · 12 秒<br>
+      剪纸人偶，机位、剪辑和台词节奏都从剧本文件推出来。适合短剧，可接 <a href="skills/vibe-motion/references/soulreel-adapter.md">SoulReel 剧本</a>。
+    </td>
+    <td valign="top">
+      <a href="https://transcendo.github.io/vibe-motion/templates/pulse/receipt-ticker/"><img src="docs/assets/receipt-ticker.webp" alt="receipt-ticker" width="100%"></a>
+      <br><strong>receipt-ticker</strong> · 9:16 · 10 秒<br>
+      一张长小票打印、卷起、折叠、盖章。适合活动邀请和竖屏短视频。
+    </td>
+  </tr>
+</table>
 
----
+上面是缩小的预览，每秒只有 10 到 15 帧。[主页](https://transcendo.github.io/vibe-motion/)上跑的是全速的真模板，还能直接打字，看你自己的文案动起来。
 
-## 项目目标与设计边界
+## 开始用
 
-**核心目标**：提供一套零 API Key、跨模型通用的确定性代码动画母版库与本地逐帧渲染工具链，把 Coding Agent 做视频从“裸写 Prompt 抽卡”变成“骨架填数据 + 版式自动体检 + 人工审联排图 + 逐帧确定性出片”的可控工程流水线。
-
-- **我们做什么**：`window.seek(t)` 确定性 HTML/Canvas 动效母版（`skeleton` 数据与皮肤分离）、无头 DOM 文字碰撞/越界检测器（`lint`）、3×2 关键帧审片联排图（`sheet`）、Chrome CDP 到 `ffmpeg` 的逐帧高清渲染器（`render`），以及跨 Harness 的导演 `SKILL.md`。
-- **我们不做什么**：**不写**任何大模型 API 调用层或密钥管理（推理与改代码全部交给宿主 Agent Harness），**不做**依赖真实时钟的录屏，**不引入**有商业席位限制的第三方渲染依赖。
-
-后续使用 Claude Opus / Codex 等模型接力开发或执行双重校验（Dual Verification）时，请直接从 **[`AGENTS.md`](AGENTS.md)**（架构铁律与校验清单）和 **[`PLAN.md`](PLAN.md)**（定位与 M1–M3 路线图）进入。
-
----
-
-## 快速开始
-
-### 方式一：作为 Agent Skill 一键安装（推荐）
+### 交给 Agent
 
 ```bash
 npx skills add Transcendo/vibe-motion
 ```
 
-安装后直接在 Claude Code / Codex / Antigravity / Cursor 中对 Agent 说：
+装好后直接说：
 
-> *“用 vibe-motion 把当前仓库的 README 做成一支 12 秒的 `keynote-glass` 发布会宣传视频，先跑 lint 并导出 3×2 关键帧联排图给我确认，确认后再渲染 1080p60 MP4。”*
+> 用 vibe-motion 把我们的 README 做成一支 12 秒的发布视频。渲染之前，先给我看审片图。
 
-### 方式二：直接使用本地命令行（`shadcn/ui` 式按需复制）
+这个技能要求 Agent 出完审片图就停下，等你点头再渲染。
 
-需本机已安装 **Node.js 22+**、**Google Chrome / Chromium** 与 **`ffmpeg`**（含 `ffprobe`）。
+### 自己动手
 
-```bash
-# 1. 检查本机 Chrome 与 ffmpeg 环境
-npx vibe-motion doctor
-
-# 2. 查看内置四大系列动效母版
-npx vibe-motion list
-
-# 3. 将指定模板连同轻量运行时复制到独立目录 ./my-video
-npx vibe-motion init keynote-glass ./my-video
-
-# 4. 运行无头浏览器版式体检（自动抓出文字碰撞重叠、出框及违规 CSS transition）
-npx vibe-motion lint ./my-video/index.html
-
-# 5. 秒出 6 张关键帧与 3x2 审片联排图 PNG
-npx vibe-motion sheet ./my-video/index.html -o ./my-video/out/sheet.png
-
-# 6. 逐帧确定性渲染 1080p60 MP4（加 --preview 可快速出半分辨率 30fps 预览片）
-npx vibe-motion render ./my-video/index.html -o ./my-video/out/final.mp4
-```
-
-任何时候都可以直接用浏览器打开 `./my-video/index.html`，拖动时间轴、点击 `K1..K6` 跳关键帧，或点 `Safe` 开关 8% 字幕安全区辅助线。
-
----
-
-## 内置四大模板系列
-
-| 系列 | 模板 ID | 画幅 | 适用场景 |
-| :--- | :--- | :---: | :--- |
-| **`launch` 发布会** | `keynote-glass` | `16:9` | 苹果/Linear 风毛玻璃卡片、核心指标 Bento 与命令行收尾宣传片 |
-| **`launch` 发布会** | `terminal-cli` | `16:9` | 开发者终端敲命令、步骤校验流与开源工具演示 |
-| **`launch` 发布会** | `swiss-grid` | `16:9` | 高对比瑞士网格排版，靠字重比例与细线撑起宣言叙事 |
-| **`compute` 真算实验室** | `true-diffusion` | `16:9` | **画面即真算法**：1400 颗固定种子高斯粒子在 Canvas 上实时积分逆扩散流 |
-| **`stage` 角色剧场** | `sitcom-dialogue` | `16:9` | 风格化双人舞台与分镜台词卡点（原生兼容 **SoulReel** 单元剧 `script.json`） |
-| **`pulse` 竖屏快闪** | `receipt-ticker` | `9:16` | `1080x1920` 热敏小票逐行打印与印章盖戳，适合小红书/视频号活动招募与清单盘点 |
-
-六套模板都能在[主页](https://transcendo.github.io/vibe-motion/)上实时拖动预览。本地查看：在仓库根目录运行 `python3 -m http.server`，再打开 `/site/`。
-
----
-
-## 本地开发与验证
+需要 Node 22 以上、Chrome 或 Chromium，以及 ffmpeg。
 
 ```bash
-git clone git@github.com:Transcendo/vibe-motion.git
+git clone https://github.com/Transcendo/vibe-motion
 cd vibe-motion
-npm install
-npm run verify
+npm ci && npm run build
+
+node dist/cli.js doctor                                         # 检查 Chrome 和 ffmpeg
+node dist/cli.js init keynote-glass ./my-video                  # 复制一个模板出来
+node dist/cli.js lint ./my-video/index.html                     # 找出重叠或出框的文字
+node dist/cli.js sheet ./my-video/index.html -o sheet.png       # 六张定帧拼成一张图
+node dist/cli.js render ./my-video/index.html -o my-video.mp4   # 1080p60 H.264
 ```
 
-## 开源协议
+`my-video` 是一个普通文件夹，自带运行时，之后不再依赖这个仓库。
 
-基于 [MIT License](LICENSE) 开源，个人与商业团队均可自由使用与二次分发。
+想边改边看，就运行 `python3 -m http.server -d my-video`，再打开 <http://localhost:8000>。页面自带时间轴、关键帧按钮和字幕安全区参考线。
+
+## 改哪里
+
+文案和时间都在 `skeleton.js`，画面长什么样在 `index.html`。大多数时候只改前一个就够。
+
+```js
+export const SKELETON = {
+  duration: 12,
+  headline: '视频，编译出来。',
+  subheadline: 'HTML 进，60 帧 MP4 出。',
+  metrics: [
+    { value: '60', label: '帧每秒', note: '跳到哪一帧，画面都一样。' }
+  ],
+  command: 'npx skills add Transcendo/vibe-motion',
+  beats: { headline: 0, metrics: 3.2, command: 8.6 }   // 每一段从第几秒开始
+  // …
+};
+```
+
+字号会自动适应画面：标题长了就变小，不会冲出画框。
+
+## 为什么每一帧都精确
+
+每个模板都是一个网页，对外只有一个函数 `window.seek(t)`。给它一个时间，它就画出那一刻，和之前画过什么无关。里面没有 CSS 过渡、没有定时器，也没有不带种子的随机数。
+
+- **`render`**：设好 `t`，等画面画完，截图，送进 ffmpeg。电脑慢就多等一会儿，但不会丢帧。
+- **`lint`**：在无界面的 Chrome 里打开页面，在关键帧和它们之间量每一行字，报告文字重叠、出框和违规的 CSS 过渡。看不了图的模型也能据此自己修排版。
+- **`sheet`**：把关键帧拼成一张图。不满意当场就能说，不用等整片渲完。
+
+## 命令
+
+| 命令 | 作用 |
+| :--- | :--- |
+| `doctor` | 检查 Node、Chrome、ffmpeg 和 ffprobe |
+| `list` | 列出全部模板 |
+| `init <template> [dir]` | 把模板和运行时复制到一个文件夹 |
+| `lint <scene.html>` | 检查排版和确定性 |
+| `sheet <scene.html> [-o file.png] [--times 1,3,5]` | 导出审片图和单张定帧 |
+| `render <scene.html> [-o file.mp4] [--preview] [--from 0 --to 4] [--audio track.wav]` | 渲染成片。`--preview` 是半尺寸、30 帧的预览 |
+| `verify <video.mp4>` | 读回成片核对：编码、尺寸、帧率、时长、SHA-256 |
+
+每条命令都支持 `--json`。
+
+## 自己写模板
+
+先读[场景约定](skills/vibe-motion/references/scene-contract.md)，只有一页。想把模板收进这个仓库，再读 [AGENTS.md](AGENTS.md)；后续计划在 [PLAN.md](PLAN.md)。
+
+```text
+templates/   launch, compute, stage, pulse
+runtime/     播放器、缓动、带种子的随机数、可重复的文字绘制
+src/         命令行：Chrome 截帧、lint、审片图、ffmpeg
+skills/      Agent 技能和参考文档
+site/        主页
+tests/       npm run verify 会构建、测试并检查每个模板
+```
+
+改主页时，在仓库根目录运行 `python3 -m http.server`，再打开 <http://localhost:8000/site/>。
+
+## 协议
+
+[MIT](LICENSE)，可以商用。

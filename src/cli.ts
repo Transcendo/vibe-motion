@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+import path from 'node:path';
 import { lintScene } from './browser/dom-lint.js';
 import { runDoctor } from './browser/locate-chrome.js';
 import { generateContactSheet } from './media/contact-sheet.js';
@@ -90,7 +91,9 @@ async function main(): Promise<void> {
       console.log(JSON.stringify(res, null, 2));
     } else {
       console.log(`Initialized "${res.template.id}" into ${res.targetDir}`);
-      console.log(`Next:\n  1. Edit ${res.targetDir}/skeleton.js\n  2. Run: npx vibe-motion lint ${res.entryHtml}\n  3. Run: npx vibe-motion sheet ${res.entryHtml}\n  4. Run: npx vibe-motion render ${res.entryHtml}`);
+      // However this file was started, starting it the same way again works.
+      const self = `node ${path.relative(process.cwd(), process.argv[1]) || process.argv[1]}`;
+      console.log(`Next:\n  1. Edit ${res.targetDir}/skeleton.js\n  2. Run: ${self} lint ${res.entryHtml}\n  3. Run: ${self} sheet ${res.entryHtml}\n  4. Run: ${self} render ${res.entryHtml}`);
     }
     return;
   }
