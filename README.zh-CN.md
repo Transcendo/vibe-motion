@@ -85,7 +85,7 @@ npx vibe-motion render ./my-video/index.html -o ./my-video/out/final.mp4
 | **`stage` 角色剧场** | `sitcom-dialogue` | `16:9` | 风格化双人舞台与分镜台词卡点（原生兼容 **SoulReel** 单元剧 `script.json`） |
 | **`pulse` 竖屏快闪** | `receipt-ticker` | `9:16` | `1080x1920` 热敏小票逐行打印与印章盖戳，适合小红书/视频号活动招募与清单盘点 |
 
-在本地打开 [`site/index.html`](site/index.html)（或访问 [GitHub Pages 在线画廊](https://transcendo.github.io/vibe-motion/)），可同屏观看全部模板在同一主时钟 `seek(t)` 下的实时同步演出。
+六套模板都能在[主页](https://transcendo.github.io/vibe-motion/)上实时拖动预览。本地查看：在仓库根目录运行 `python3 -m http.server`，再打开 `/site/`。
 
 ---
 
