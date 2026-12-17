@@ -235,12 +235,12 @@ const ROOT = /\/site\/[^/]*$/.test(location.pathname) ? '../' : './';
 /* ---------- templates */
 const CLI = 'node dist/cli.js';
 const TEMPLATES = [
-  { id: 'true-diffusion', dir: 'compute', cls: 'big', text: '1,400 seeded particles follow a reverse-diffusion flow, computed live on canvas.' },
+  { id: 'true-diffusion', dir: 'compute', cls: 'big', text: 'A picture is scattered into noise and sampled back, square by square. Real diffusion, computed in the page.' },
   { id: 'keynote-glass', dir: 'launch', text: 'A product launch: headline, three figures, install command.' },
-  { id: 'terminal-cli', dir: 'launch', text: 'A terminal types, runs and reports. For command-line tools.' },
-  { id: 'swiss-grid', dir: 'launch', text: 'Type, hairlines and one red. For a manifesto or a claim.' },
-  { id: 'sitcom-dialogue', dir: 'stage', text: 'Two characters trade lines from a script file.' },
-  { id: 'receipt-ticker', dir: 'pulse', cls: 'tall', text: 'A vertical receipt for event invites and shorts.' }
+  { id: 'terminal-cli', dir: 'launch', text: 'Giant terminal type, then every frame of the render on one screen. For command-line tools.' },
+  { id: 'swiss-grid', dir: 'launch', text: 'Red, black, white and one set of rings on a real grid. For a manifesto or a claim.' },
+  { id: 'sitcom-dialogue', dir: 'stage', text: 'Cut-paper characters, real shots and cuts, all worked out from a script file.' },
+  { id: 'receipt-ticker', dir: 'pulse', cls: 'tall', text: 'One long receipt prints, rolls up, folds and gets stamped. For event invites and shorts.' }
 ];
 const wall = $('wall');
 const side = Object.assign(document.createElement('div'), { className: 'side' });

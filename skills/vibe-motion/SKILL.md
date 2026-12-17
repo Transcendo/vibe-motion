@@ -34,6 +34,7 @@ Zero LLM API keys are required—all reasoning and code edits happen natively in
 2. When customizing `index.html` visuals or adding new scene beats, strictly obey [references/scene-contract.md](references/scene-contract.md):
    - Every visual state MUST be a pure function of `t` inside `window.seek(t)`.
    - **NEVER** use `CSS transition`, `CSS @keyframes`, `setInterval`, or unseeded `Math.random()` (use `mulberry32(seed)` from `./runtime/easing.js`).
+   - To move or scale type, draw it with `createPrinter` from `./runtime/print.js`: it paints each line on a software canvas and keeps a DOM twin for the linter. Chrome antialiases moving DOM text differently depending on the previous frame, so plain DOM type does not repeat to the pixel when seeking backwards.
    - Keep primary text inside the 8% title-safe margin so nothing clips on desktop or mobile feeds.
 
 ### Phase 3: Dual Automated QA & Human Approval Gate (MANDATORY STOP)

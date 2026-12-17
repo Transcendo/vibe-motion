@@ -79,11 +79,11 @@ Open `./my-launch/index.html` directly in any browser to scrub `t`, jump across 
 | Pack | Template ID | Aspect | Description |
 | :--- | :--- | :---: | :--- |
 | **`launch`** | `keynote-glass` | `16:9` | Frame-filling type behind solid glass. Rods, a ball and a cube refract it live and carry every change of scene. |
-| **`launch`** | `terminal-cli` | `16:9` | Developer terminal walkthrough with deterministic command typing and status stream. |
-| **`launch`** | `swiss-grid` | `16:9` | High-contrast Swiss editorial typography grid driven by hairline rules and scale. |
-| **`compute`** | `true-diffusion` | `16:9` | **True-Compute Lab**: 1,400 seeded Gaussian particles integrating a live reverse-diffusion flow on Canvas. |
-| **`stage`** | `sitcom-dialogue` | `16:9` | Stylized 2D character theatre driven by structured dialogue beats (compatible with **SoulReel** `script.json`). |
-| **`pulse`** | `receipt-ticker` | `9:16` | Vertical `1080x1920` monochrome thermal receipt unrolling with stamp punch for social shorts & event invites. |
+| **`launch`** | `terminal-cli` | `16:9` | Giant inverse-video type. The lens rides the cursor, the facts slam in edge to edge, then every frame of the render fills the screen. |
+| **`launch`** | `swiss-grid` | `16:9` | Red, black and white on a real 16 x 9 module grid. One set of rings spins loose, locks to the grid, then counts your points. |
+| **`compute`** | `true-diffusion` | `16:9` | **Computed, not faked**: every square of a pixel drawing is noised and sampled back with 48 DDIM steps along the exact score. Draw your own picture. |
+| **`stage`** | `sitcom-dialogue` | `16:9` | Cut-paper characters acting on twos, with shots, cuts and word timing worked out from a script (compatible with **SoulReel** `script.json`). |
+| **`pulse`** | `receipt-ticker` | `9:16` | Vertical `1080x1920`. A till prints one long receipt that winds into a roll, is torn off, folds into pleats and takes a stamp. For event invites and shorts. |
 
 Scrub every template live on the [home page](https://transcendo.github.io/vibe-motion/). To run it locally, serve the repo root (`python3 -m http.server`) and open `/site/`.
 

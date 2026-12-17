@@ -79,11 +79,11 @@ npx vibe-motion render ./my-video/index.html -o ./my-video/out/final.mp4
 | 系列 | 模板 ID | 画幅 | 适用场景 |
 | :--- | :--- | :---: | :--- |
 | **`launch` 发布会** | `keynote-glass` | `16:9` | 满屏大字印在纯色墙上，隔着实心玻璃看：玻璃棒、球和方块逐像素折射，并推着画面换场 |
-| **`launch` 发布会** | `terminal-cli` | `16:9` | 开发者终端敲命令、步骤校验流与开源工具演示 |
-| **`launch` 发布会** | `swiss-grid` | `16:9` | 高对比瑞士网格排版，靠字重比例与细线撑起宣言叙事 |
-| **`compute` 真算实验室** | `true-diffusion` | `16:9` | **画面即真算法**：1400 颗固定种子高斯粒子在 Canvas 上实时积分逆扩散流 |
-| **`stage` 角色剧场** | `sitcom-dialogue` | `16:9` | 风格化双人舞台与分镜台词卡点（原生兼容 **SoulReel** 单元剧 `script.json`） |
-| **`pulse` 竖屏快闪** | `receipt-ticker` | `9:16` | `1080x1920` 热敏小票逐行打印与印章盖戳，适合小红书/视频号活动招募与清单盘点 |
+| **`launch` 发布会** | `terminal-cli` | `16:9` | 巨型反白终端字：镜头贴着光标跑，参数整行砸进来，再把整部片的每一帧铺满屏幕 |
+| **`launch` 发布会** | `swiss-grid` | `16:9` | 只用红黑白，坐在真实的 16×9 网格上：同一组圆环先乱转、再锁进网格、最后用四分之一圆数出你的要点 |
+| **`compute` 真算实验室** | `true-diffusion` | `16:9` | **画面即真算法**：一张像素画的每个方块先加噪，再沿精确 score 走 48 步 DDIM 回到画面；换一张画就重算一遍 |
+| **`stage` 角色剧场** | `sitcom-dialogue` | `16:9` | 剪纸人偶按一秒十二格定格表演，机位、剪辑和台词节奏都由剧本文件推出（原生兼容 **SoulReel** 单元剧 `script.json`） |
+| **`pulse` 竖屏快闪** | `receipt-ticker` | `9:16` | `1080x1920` 竖屏：一张长小票逐行吐出、自己卷成纸卷、撕下展开、折成风琴褶再盖章，适合小红书/视频号活动招募与清单盘点 |
 
 六套模板都能在[主页](https://transcendo.github.io/vibe-motion/)上实时拖动预览。本地查看：在仓库根目录运行 `python3 -m http.server`，再打开 `/site/`。
 

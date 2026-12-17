@@ -51,27 +51,37 @@ export function createPrinter(canvas, { family, weight = 700 }) {
   }
 
   /** Paint a line with its baseline starting at (x, y), turned by `angle` radians about that point. */
-  function print(line, x, y, size, color, { align = 0, angle = 0 } = {}) {
+  function paint(line, x, y, size, color, { align = 0, angle = 0, to = ctx } = {}) {
+    if (!line.text || size <= 0) return;
+    to.save();
+    to.font = font(line, size);
+    to.letterSpacing = `${(line.tracking ?? 0) * size}px`;
+    to.fillStyle = color;
+    to.translate(x, y);
+    if (angle) to.rotate(angle);
+    to.fillText(line.text, -align * line.width * size, 0);
+    to.restore();
+  }
+
+  /**
+   * Put the DOM twin of a line where the picture shows it. `bend` is [sideways step, height] of one
+   * unit down the surface the line is printed on, for type on something that leans or folds.
+   */
+  function place(line, x, y, size, color, { align = 0, angle = 0, bend = null } = {}) {
     if (!line.text || size <= 0) return;
     const shift = -align * line.width * size;
-    const spacing = `${(line.tracking ?? 0) * size}px`;
-    ctx.font = font(line, size);
-    ctx.letterSpacing = spacing;
-    ctx.fillStyle = color;
-    if (angle) {
-      ctx.save();
-      ctx.translate(x, y);
-      ctx.rotate(angle);
-      ctx.fillText(line.text, shift, 0);
-      ctx.restore();
-    } else ctx.fillText(line.text, x + shift, y);
-
     const lead = line.cap + 0.24;
     const rise = (line.ascent + (lead - line.ascent - line.descent) / 2) * size;
     line.el.style.cssText =
       `position:absolute;white-space:pre;visibility:visible;color:${color};left:${x + shift}px;top:${y - rise}px;` +
-      `font:${font(line, size)};line-height:${lead * size}px;letter-spacing:${spacing};` +
-      (angle ? `transform-origin:${-shift}px ${rise}px;transform:rotate(${angle}rad);` : '');
+      `font:${font(line, size)};line-height:${lead * size}px;letter-spacing:${(line.tracking ?? 0) * size}px;` +
+      (angle || bend ? `transform-origin:${-shift}px ${rise}px;` : '') +
+      (bend ? `transform:matrix(1,0,${bend[0]},${bend[1]},0,0);` : angle ? `transform:rotate(${angle}rad);` : '');
+  }
+
+  function print(line, x, y, size, color, options) {
+    paint(line, x, y, size, color, options);
+    place(line, x, y, size, color, options);
   }
 
   /** Start a frame: one flat colour, no type. */
@@ -81,5 +91,5 @@ export function createPrinter(canvas, { family, weight = 700 }) {
     ctx.fillRect(0, 0, canvas.width, canvas.height);
   }
 
-  return { ctx, clear, line, setText, print, measure };
+  return { ctx, clear, line, setText, print, paint, place, measure };
 }

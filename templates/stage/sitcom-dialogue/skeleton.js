@@ -4,7 +4,7 @@
  */
 export const SKELETON = {
   duration: 12,
-  keyframes: [0.9, 2.9, 5.4, 8, 9.9, 11.6],
+  keyframes: [0.6, 2.9, 5.4, 8, 9.9, 11.6],
   episodeTag: 'Episode 1',
   sceneTitle: 'Six minutes to class.',
   /** What the clock on the wall says. */

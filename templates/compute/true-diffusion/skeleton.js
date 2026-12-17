@@ -4,7 +4,7 @@
  */
 export const SKELETON = {
   duration: 12,
-  keyframes: [0.4, 1.9, 4.6, 7.1, 8.3, 11.2],
+  keyframes: [0.4, 1.9, 4.2, 6.9, 8.2, 11.2],
   seed: 20261215,
 
   /** Sampler steps on the way back. Each one is a real DDIM step along the exact score. */
@@ -21,12 +21,12 @@ export const SKELETON = {
   captions: [
     { at: 0, lines: ['A pelican', 'riding a bicycle.'] },
     { at: 2.2, lines: ['Add noise until', 'nothing is left.'] },
-    { at: 5, lines: ['Now walk back', 'up the score.', 'Step {step} of {steps}'] },
+    { at: 4.5, lines: ['Now walk back', 'up the score.', 'Step {step} of {steps}'] },
     { at: 9.3, lines: ['Same picture.', '{moved} of {total}', 'traded places.'] }
   ],
 
   /** Seconds at which each part begins and ends. */
-  beats: { noise: [2.1, 4.4], denoise: [5, 8.7], snap: 8.7, ride: 9.4 },
+  beats: { noise: [2.1, 4.2], denoise: [4.5, 8.7], snap: 8.7, ride: 9.4 },
 
   picture
 };

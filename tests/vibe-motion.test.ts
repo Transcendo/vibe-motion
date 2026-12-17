@@ -7,6 +7,8 @@ import { clamp, easeOutCubic, mulberry32, seg, spring } from '../runtime/easing.
 import { lintScene } from '../src/browser/dom-lint.js';
 import { runDoctor } from '../src/browser/locate-chrome.js';
 import { initTemplate, listTemplates } from '../src/registry.js';
+// @ts-expect-error plain ESM template module
+import { diffuse } from '../templates/compute/true-diffusion/diffusion.js';
 
 describe('runtime/easing determinism', () => {
   it('computes repeatable math & seeded PRNG sequences', () => {
@@ -53,6 +55,37 @@ describe('template registry & standalone init', () => {
     } finally {
       fs.rmSync(tmpRoot, { recursive: true, force: true });
     }
+  });
+});
+
+describe('true-diffusion sampler', () => {
+  it('rebuilds the picture exactly, one sample to a square, the same way every time', () => {
+    const cols = 60;
+    const rows = 40;
+    const labels = new Uint8Array(cols * rows).fill(255);
+    for (let y = 0; y < rows; y++) {
+      for (let x = 0; x < cols; x++) {
+        if (Math.abs(Math.hypot(x - 20, y - 20) - 12) < 2) labels[y * cols + x] = 0;
+        if (x > 40 && y > 25) labels[y * cols + x] = 1;
+      }
+    }
+    const run = () => diffuse({ labels, cols, rows, classes: 2, steps: 24, seed: 7, spread: 14 });
+    const a = run();
+    expect(run().path[24]).toEqual(a.path[24]);
+
+    const painted = new Uint8Array(cols * rows).fill(255);
+    for (let i = 0; i < a.n; i++) {
+      painted[Math.floor(a.end[2 * i + 1] + rows / 2) * cols + Math.floor(a.end[2 * i] + cols / 2)] = a.cls[i];
+    }
+    expect(painted).toEqual(labels);
+    expect(a.moved).toBeGreaterThan(a.n * 0.9);
+
+    // The walk itself lands on the picture; the last snap only tidies.
+    let far = 0;
+    for (let i = 0; i < a.n; i++) {
+      far += Math.hypot(a.path[24][2 * i] - a.end[2 * i], a.path[24][2 * i + 1] - a.end[2 * i + 1]);
+    }
+    expect(far / a.n).toBeLessThan(2.5);
   });
 });
 
