@@ -85,7 +85,7 @@ Open `./my-launch/index.html` directly in any browser to scrub `t`, jump across 
 | **`stage`** | `sitcom-dialogue` | `16:9` | Stylized 2D character theatre driven by structured dialogue beats (compatible with **SoulReel** `script.json`). |
 | **`pulse`** | `receipt-ticker` | `9:16` | Vertical `1080x1920` monochrome thermal receipt unrolling with stamp punch for social shorts & event invites. |
 
-Preview all templates playing in frame-accurate sync by opening [`site/index.html`](site/index.html) locally or visiting the [Live Gallery](https://transcendo.github.io/vibe-motion/).
+Scrub every template live on the [home page](https://transcendo.github.io/vibe-motion/). To run it locally, serve the repo root (`python3 -m http.server`) and open `/site/`.
 
 ---
 
@@ -110,7 +110,7 @@ vibe-motion/
 ├── runtime/                 # Zero-build browser player, scrub HUD, easing & seeded PRNG
 ├── templates/               # Copy-pasteable templates (launch / compute / stage / pulse)
 ├── src/                     # Zero-API TypeScript CLI (CDP capture, DOM lint, sheet, ffmpeg pipe)
-├── site/                    # Synchronized multi-skin interactive gallery (GitHub Pages)
+├── site/                    # Home page: a scroll-driven WebGL film + live templates (GitHub Pages)
 └── tests/                   # Automated contract, registry & headless DOM-lint test suite
 ```
 
