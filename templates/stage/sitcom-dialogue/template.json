@@ -2,7 +2,7 @@
   "id": "sitcom-dialogue",
   "pack": "stage",
   "title": "Episodic Character Stage & Dialogue",
-  "description": "Stylized 2D character theatre driven by structured dialogue beats (SoulReel script.json compatible).",
+  "description": "Cut-paper characters acting on twos. Wide shots, close-ups, cut-ins and a silent reaction are worked out from a script file; every word is slapped on as it is said.",
   "aspect": "16:9",
   "width": 1920,
   "height": 1080,
