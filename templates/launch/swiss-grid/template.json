@@ -2,11 +2,11 @@
   "id": "swiss-grid",
   "pack": "launch",
   "title": "Swiss Editorial Typography Grid",
-  "description": "High-contrast architectural Swiss grid where scale, hairlines, and typographic weight carry the narrative.",
+  "description": "Red, black and white on a real 16 x 9 module grid. One set of rings spins loose, locks to the grid, then counts the points in quarters.",
   "aspect": "16:9",
   "width": 1920,
   "height": 1080,
   "fps": 60,
   "duration": 10,
-  "tags": ["swiss", "typography", "editorial", "manifesto", "minimal"]
+  "tags": ["swiss", "typography", "poster", "manifesto", "grid"]
 }

@@ -50,6 +50,7 @@
     const colW = (14 - (n - 1)) / n;
     const colX = (c) => 1 + c * (colW + 1);
     const R = Math.min(2.25, colW / 2);
+    const titleY = 2.35 + 2 * R;
 
     /**
      * One set of rings plays the whole film. Radii are in modules, angles in degrees.
@@ -134,7 +135,7 @@
 
     function wrap(text, size, width) {
       const out = [''];
-      const parts = /[㐀-鿿]/.test(text) ? [...text] : text.split(/(?<= )/);
+      const parts = /\p{Script=Han}/u.test(text) ? text.match(/.[\p{Po}\p{Pe}\p{Pf}]*/gu) : text.split(/(?<= )/);
       for (const w of parts) {
         const next = out[out.length - 1] + w;
         if (measure(next.trimEnd(), { weight: 500 }).width * size > width) out.push(w);
@@ -209,10 +210,10 @@
         pillars.forEach((p, c) => {
           const x = colX(c) * U;
           const { cx, cy } = at[2 * c];
-          const num = R * 0.52 * U;
+          const num = R * 0.52 * U * easeOutQuart(seg(t, third + 0.7 + c * 0.1, third + 1.1 + c * 0.1));
           print(p.num, cx, cy + (p.num.cap * num) / 2, num, WHITE, { align: 0.5 });
-          rise(p.title, x, 6.35 * U, titleSize, WHITE, seg(t, third + 0.5 + c * 0.12, third + 1 + c * 0.12));
-          p.body.forEach((l, i) => rise(l, x, 7.05 * U + i * 54, 42, WHITE, seg(t, third + 0.7 + c * 0.12 + i * 0.07, third + 1.2 + c * 0.12 + i * 0.07)));
+          rise(p.title, x, titleY * U, titleSize, WHITE, seg(t, third + 0.5 + c * 0.12, third + 1 + c * 0.12));
+          p.body.forEach((l, i) => rise(l, x, (titleY + 0.7) * U + i * 54, 42, WHITE, seg(t, third + 0.7 + c * 0.12 + i * 0.07, third + 1.2 + c * 0.12 + i * 0.07)));
         });
       }
     }

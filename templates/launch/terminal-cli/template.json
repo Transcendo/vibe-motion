@@ -2,7 +2,7 @@
   "id": "terminal-cli",
   "pack": "launch",
   "title": "Terminal CLI Walkthrough",
-  "description": "macOS-style dark terminal session with deterministic command typing, streaming steps, and final badge.",
+  "description": "Giant inverse-video type. The lens rides the cursor, the facts slam in edge to edge, then every frame of the render fills the screen and the camera falls into the last one.",
   "aspect": "16:9",
   "width": 1920,
   "height": 1080,
