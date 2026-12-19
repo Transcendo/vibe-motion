@@ -135,7 +135,7 @@ The [switch geometry](templates/launch/switch-3d/model.js) and [camera path](tem
 
 ## 3D elements
 
-[Pick a single 3D element](https://transcendo.github.io/vibe-motion/elements/) for an existing scene. Each of the 16 parts has [source, a transparent PNG and an animated GLB](elements/README.md). Try a scan ring around a wire globe, or drive a battery indicator with a progress value.
+[Choose from 40 parts](https://transcendo.github.io/vibe-motion/elements/) or open one of [eight editable diagrams](elements/README.md#compose-a-diagram). Try [two wave sources](https://transcendo.github.io/vibe-motion/elements/?combo=two-sources) or [slide a kernel over a matrix](https://transcendo.github.io/vibe-motion/elements/?combo=convolution). Each layer has its own position, scale, orientation, colour and phase. Use the transparent PNGs, animated GLBs or small Three.js modules in your own scene.
 
 ## Add sound
 

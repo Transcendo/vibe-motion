@@ -135,7 +135,7 @@ node dist/cli.js init hui ./my-ink
 
 ## 3D 元件库
 
-[挑一个 3D 小元件](https://transcendo.github.io/vibe-motion/elements/?lang=zh)，直接放进现有画面。16 件都有[独立源码、透明 PNG 和动画 GLB](elements/README.md#中文)。例如把扫描环套在经纬球外，或者给电量格传入一个进度值。
+[40 个独立元件](https://transcendo.github.io/vibe-motion/elements/?lang=zh)和 [8 组可拆开的科普示例](elements/README.md#中文)都能放进已有画面。试试把[两枚波源](https://transcendo.github.io/vibe-motion/elements/?lang=zh&combo=two-sources)错开半个周期，或者让[卷积窗口](https://transcendo.github.io/vibe-motion/elements/?lang=zh&combo=convolution)逐格扫过矩阵。每层都能调位置、角度、缩放、颜色和相位。可取透明 PNG、动画 GLB 或直接复制代码。
 
 ## 配声音
 

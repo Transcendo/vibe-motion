@@ -36,7 +36,7 @@ jobs:
           cp -R site/. _pages/
           cp -R runtime templates elements _pages/
           mkdir -p _pages/dist
-          cp dist/vibe-elements.js _pages/dist/
+          cp dist/vibe-elements.js dist/vibe-elements.html _pages/dist/
           mkdir -p _pages/audio
           cp -R audio/index.html audio/listen.js audio/library.js audio/catalog.json audio/clips audio/compare.html audio/compare.js audio/mix-core.js audio/scores _pages/audio/
           # The page used to live at /site/. Keep old links working.

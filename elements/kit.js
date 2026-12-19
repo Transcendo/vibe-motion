@@ -133,6 +133,36 @@ export function kit(id, { color = '#39efdb', shell = '#485b70', speed = 1, phase
       return box(g, long ? 0.087 : 0.036, long ? 0.018 : 0.009, 0.019, m, r, 0, z, 0);
     });
   }
+  // A unit cylinder between two points. All coordinates are in the parent's
+  // frame. Move the endpoints without rebuilding geometry, also when exporting.
+  const up = new T.Vector3(0, 1, 0);
+  function link(parent, width, material, a, b, cone = false) {
+    const g = cached(
+      [cone ? 'head' : 'rod', width].join(),
+      () => new T.CylinderGeometry(cone ? 0 : width, width, 1, cone ? 20 : 10)
+    );
+    const obj = mesh(parent, g, material);
+    const axis = new T.Vector3();
+    function set(start, end) {
+      axis.fromArray(end);
+      obj.position.fromArray(start);
+      axis.sub(obj.position);
+      obj.position.addScaledVector(axis, 0.5);
+      const length = axis.length();
+      obj.scale.y = Math.max(0.00001, length);
+      if (length < 0.00001) obj.quaternion.identity();
+      else obj.quaternion.setFromUnitVectors(up, axis.multiplyScalar(1 / length));
+      return obj;
+    }
+    set(a, b);
+    return set;
+  }
+  function tint(opacity = 0.21) {
+    const m = mat('Tint', color, 0.11, 0.25, 0.05);
+    Object.assign(m, { transparent: true, opacity, side: T.DoubleSide, depthWrite: false });
+    materials.push(m);
+    return m;
+  }
   function finish(update) {
     const period = 4;
     const api = {
@@ -147,7 +177,8 @@ export function kit(id, { color = '#39efdb', shell = '#485b70', speed = 1, phase
         return group;
       },
       setColor(hex) {
-        for (const m of [accent, lit]) {
+        for (const m of materials) {
+          if (m !== accent && m !== lit && m.name !== 'Tint') continue;
           m.color.set(hex);
           m.emissive.set(hex);
         }
@@ -169,6 +200,8 @@ export function kit(id, { color = '#39efdb', shell = '#485b70', speed = 1, phase
     T,
     group,
     node,
+    link,
+    tint,
     mesh,
     box,
     disc,

@@ -17,7 +17,56 @@ import { gear } from './parts/gear.js';
 import { iris } from './parts/iris.js';
 import { rotor } from './parts/rotor.js';
 import { spring } from './parts/spring.js';
+import { leaderPin } from './parts/leader-pin.js';
+import { dimension } from './parts/dimension.js';
+import { ruler } from './parts/ruler.js';
+import { sectionPlane } from './parts/section-plane.js';
+import { axes } from './parts/axes.js';
+import { vector } from './parts/vector.js';
+import { angle } from './parts/angle.js';
+import { torque } from './parts/torque.js';
+import { wavefront } from './parts/wavefront.js';
+import { travelWave } from './parts/travel-wave.js';
+import { standingWave } from './parts/standing-wave.js';
+import { projectile } from './parts/projectile.js';
+import { lens } from './parts/lens.js';
+import { focusRays } from './parts/focus-rays.js';
+import { prism } from './parts/prism.js';
+import { refraction } from './parts/refraction.js';
+import { nucleus } from './parts/nucleus.js';
+import { orbit } from './parts/orbit.js';
+import { bond } from './parts/bond.js';
+import { doubleHelix } from './parts/double-helix.js';
+import { matrix } from './parts/matrix.js';
+import { kernel } from './parts/kernel.js';
+import { neuron } from './parts/neuron.js';
+import { attention } from './parts/attention.js';
 const builders = new Map([
+  ['leader-pin', leaderPin],
+  ['dimension', dimension],
+  ['ruler', ruler],
+  ['section-plane', sectionPlane],
+  ['axes', axes],
+  ['vector', vector],
+  ['angle', angle],
+  ['torque', torque],
+  ['wavefront', wavefront],
+  ['travel-wave', travelWave],
+  ['standing-wave', standingWave],
+  ['projectile', projectile],
+  ['lens', lens],
+  ['focus-rays', focusRays],
+  ['prism', prism],
+  ['refraction', refraction],
+  ['nucleus', nucleus],
+  ['orbit', orbit],
+  ['bond', bond],
+  ['double-helix', doubleHelix],
+  ['matrix', matrix],
+  ['kernel', kernel],
+  ['neuron', neuron],
+  ['attention', attention],
+
   ['scan-ring', scanRing],
   ['lock-corners', lockCorners],
   ['arc-meter', arcMeter],

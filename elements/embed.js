@@ -1,9 +1,8 @@
-// A page can have many independent layers without spending one WebGL context
-// on every icon. Each element keeps its own transparent 2D backing canvas.
-// No timer is started and no host playback function is replaced.
+// Tags share one WebGL renderer. Nothing installs a clock or replaces window.seek.
 import { view } from './view.js';
-import { catalog } from './index.js';
+import { findItem, layer, parseLayers, combination } from './layers.js';
 export { catalog, createPart, view, exportGLB } from './view.js';
+export { combinations, combination } from './layers.js';
 
 let stage;
 function sharedView() {
@@ -14,15 +13,29 @@ function sharedView() {
   }
   return stage;
 }
-const find = (id) => catalog.find((item) => item.id === id);
-const number = (el, attr, defaultValue) => {
-  if (!el.hasAttribute(attr)) return defaultValue;
+const number = (el, attr, fallback) => {
+  if (!el.hasAttribute(attr)) return fallback;
   const n = Number(el.getAttribute(attr));
-  return Number.isFinite(n) ? n : defaultValue;
+  return Number.isFinite(n) ? n : fallback;
 };
+const vector = (el, attr) => el.getAttribute(attr)?.trim().split(/[ ,]+/).map(Number);
 
 export class VibePart extends HTMLElement {
-  static observedAttributes = ['name', 'color', 'tilt', 'inner', 'speed', 'phase', 'value', 'at'];
+  static observedAttributes = [
+    'name',
+    'color',
+    'tilt',
+    'inner',
+    'speed',
+    'phase',
+    'value',
+    'at',
+    'layers',
+    'combo',
+    'scale',
+    'position',
+    'levels'
+  ];
   constructor() {
     super();
     const root = this.attachShadow({ mode: 'open' });
@@ -52,35 +65,53 @@ export class VibePart extends HTMLElement {
   }
   attributeChangedCallback(key, old, next) {
     if (!this.connected || old === next) return;
-    if (key === 'color') {
-      for (const part of this.parts) part.setColor(next || '#39efdb');
-      this.seek(this.time);
-    } else if (key === 'value' || key === 'at') this.seek(key === 'at' ? number(this, 'at', 0) : this.time);
+    if (['value', 'at', 'levels'].includes(key)) this.seek(key === 'at' ? number(this, 'at', 0) : this.time);
     else this.rebuild();
+  }
+  configuration() {
+    if (this.hasAttribute('layers')) return parseLayers(this.getAttribute('layers'));
+    if (this.hasAttribute('combo')) return combination(this.getAttribute('combo'));
+    const item = findItem(this.getAttribute('name'));
+    if (!item) return [];
+    const color = this.getAttribute('color');
+    const list = [
+      layer({
+        id: item.id,
+        color,
+        tilt: vector(this, 'tilt'),
+        position: vector(this, 'position'),
+        scale: number(this, 'scale', 1),
+        phase: number(this, 'phase', 0),
+        speed: number(this, 'speed', 1)
+      })
+    ];
+    const inside = findItem(this.getAttribute('inner'));
+    if (inside) list.push(layer({ id: inside.id, color, position: [0, 0, 0.53], scale: 0.48 }));
+    return list;
   }
   rebuild() {
     this.clearParts();
-    const item = find(this.getAttribute('name'));
-    if (!item) return;
+    this.layers = this.configuration();
+    if (!this.layers.length) return;
     const { ui } = sharedView();
-    const color = this.getAttribute('color') || '#39efdb';
-    const angles = (this.getAttribute('tilt') || '').split(/[ ,]+/).map(Number);
-    const tilt = angles.length === 3 && angles.every(Number.isFinite) ? angles : item.tilt;
-    this.parts.push(
-      ui.add(item.id, { color, tilt, speed: number(this, 'speed', 1), phase: number(this, 'phase', 0) })
-    );
-    const inside = find(this.getAttribute('inner'));
-    if (inside)
-      this.parts.push(ui.add(inside.id, { color, tilt: inside.tilt, position: [0, 0, 0.53], scale: 0.48 }));
+    for (const entry of this.layers) {
+      const p = ui.add(entry.id, entry);
+      p.group.visible = false;
+      this.parts.push(p);
+    }
     this.seek(this.time);
   }
-  seek(t, value = number(this, 'value', undefined)) {
+  seek(t, value = vector(this, 'levels') ?? number(this, 'value', undefined)) {
     this.time = t;
     if (!this.parts.length) return;
     const { canvas, ui } = sharedView();
+    const inputs = new Map();
     try {
-      for (const p of this.parts) p.group.visible = true;
-      ui.seek(t, new Map([[this.parts[0], value]]));
+      for (const [i, p] of this.parts.entries()) {
+        p.group.visible = true;
+        inputs.set(p, i === 0 && value !== undefined ? value : this.layers[i].value);
+      }
+      ui.seek(t, inputs);
       this.ctx.globalCompositeOperation = 'copy';
       this.ctx.drawImage(canvas, 0, 0);
     } finally {

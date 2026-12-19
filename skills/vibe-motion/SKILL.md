@@ -13,6 +13,8 @@ Zero LLM API keys are required—all reasoning and code edits happen natively in
 
 When asked for a single part, keep the host scene intact. Look up its ID and inputs in `elements/catalog.json` or the [3D elements gallery](https://transcendo.github.io/vibe-motion/elements/). Hand off `elements/assets/<id>.png` for a transparent still or `elements/assets/<id>.glb` for an animated model. For HTML, copy `dist/vibe-elements.js` beside the target page, add the script once and insert a `<vibe-part name="scan-ring"></vibe-part>` tag. Call `Vibe3D.seekAll(t)` inside the host's existing seek function. For direct Three.js integration use the selected module in `elements/parts/` and `elements/kit.js`. See `elements/README.md` for composition and data inputs.
 
+For small science overlays, look up `elements/combinations.json`. Try `<vibe-part combo="thin-lens"></vibe-part>` or `combo="convolution"`. The gallery copies editable layer data with per-layer colour, tilt, position, scale, phase and optional input. You can repeat an ID. For measurements use the scene's data. Label example values, schematic orbits and illustrative weights appropriately. Manual values are held fixed in GLB exports.
+
 ## 4-Phase Production Workflow
 
 ### Phase 1: Environment Check & Template Match

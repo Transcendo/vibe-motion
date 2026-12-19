@@ -7,7 +7,7 @@ import { AnimationMixer, Box3 } from 'three';
 // @ts-expect-error loader for the shipped interchange files
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 
-type Item = { id: string; input?: string };
+type Item = { id: string; input?: string; channels?: number };
 function snapshot(part: ReturnType<typeof createPart>, t: number, value?: number | number[]) {
   part.seek(t, value);
   const data: number[] = [];
@@ -26,7 +26,7 @@ describe('individual 3D elements', () => {
       const a = createPart(d.id),
         b = createPart(d.id);
       const before = snapshot(b, 0.25);
-      const input = (v: number) => (d.input === 'levels' ? Array(13).fill(v) : v);
+      const input = (v: number) => (d.input === 'levels' ? Array(d.channels ?? 13).fill(v) : v);
       expect(snapshot(a, 0.25, input(0))).not.toEqual(snapshot(a, 0.25, input(1)));
       expect(snapshot(a, 1.1, input(0.2))).toEqual(snapshot(a, 2.7, input(0.2)));
       a.setColor('#cc5500');

@@ -23,8 +23,8 @@
     "LICENSE"
   ],
   "scripts": {
-    "build": "tsc && node elements/build.mjs",
-    "build:elements": "node elements/build.mjs",
+    "build": "tsc && npm run build:elements",
+    "build:elements": "node elements/build.mjs && node elements/offline.mjs",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "verify": "npm run build && npm test",

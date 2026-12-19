@@ -24,7 +24,7 @@ export async function exportGLB(spec) {
     const keys = Array.from({ length: 121 }, (_, i) => (i * period) / 120);
     const data = nodes.map(() => ({ position: [], quaternion: [], scale: [], morphTargetInfluences: [] }));
     for (const t of keys) {
-      for (const part of parts) part.seek(t);
+      parts.forEach((part, i) => part.seek(t, entries[i].value));
       nodes.forEach((obj, i) => {
         const d = data[i];
         if (obj.morphTargetInfluences) d.morphTargetInfluences.push(...obj.morphTargetInfluences);
@@ -49,9 +49,9 @@ export async function exportGLB(spec) {
               : VectorKeyframeTrack;
         tracks.push(new Track(nodes[i].name + '.' + path, keys, values).optimize());
       }
-    if (!tracks.length) throw Error('No animated channels in ' + group.name);
-    const anim = new AnimationClip(group.name, period, tracks);
-    const bytes = await new GLTFExporter().parseAsync(group, { binary: true, animations: [anim] });
+    // Explicit measurements stay fixed, while unbound layers keep their cycle.
+    const animations = tracks.length ? [new AnimationClip(group.name, period, tracks)] : [];
+    const bytes = await new GLTFExporter().parseAsync(group, { binary: true, animations });
     return new Uint8Array(bytes);
   } finally {
     for (const part of parts) part.dispose();
