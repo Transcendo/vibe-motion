@@ -14,7 +14,8 @@ const groups = {
   code: ['Coding', '编程'],
   ui: ['UI', '界面'],
   motion: ['Motion', '转场'],
-  texture: ['Textures', '拟音']
+  texture: ['Textures', '拟音'],
+  explain: ['Explainers', '知识']
 };
 const label = (id) => tr(...groups[id]);
 const icon = (kind) => {
@@ -112,7 +113,7 @@ function display() {
   $('group').textContent =
     String(sounds.indexOf(s) + 1).padStart(2, '0') + ' / ' + sounds.length + '   ·   ' + label(s.category);
   $('meta').textContent = s.bpm
-    ? s.bpm + ' BPM   ·   ' + s.key + '   ·   ' + s.bars + tr(' bars', ' 小节')
+    ? s.bpm + ' BPM   ·   ' + s.key + '   ·   ' + s.bars + tr(' bars', ' 小节') + ' · ' + tr(s.style, s.styleZh)
     : s.id + '   ·   ' + tr('Hit at ', '重音 ') + s.hit + ' s';
   $('download').href = s.file;
   $('download').innerHTML = icon('download') + tr('Download FLAC', '下载 FLAC');
@@ -145,7 +146,10 @@ function list() {
   const rows = sounds.filter(
     (s) =>
       (filter === 'all' || filter === s.category) &&
-      [s.name, s.zh, s.id, s.category, label(s.category), s.bpm, s.key].join(' ').toLowerCase().includes(query)
+      [s.name, s.zh, s.id, s.category, label(s.category), s.bpm, s.key, s.style, s.styleZh]
+        .join(' ')
+        .toLowerCase()
+        .includes(query)
   );
   $('empty').hidden = rows.length > 0;
   $('list').replaceChildren();
@@ -160,7 +164,7 @@ function list() {
       nameOf(s) +
       '<small>' +
       s.id +
-      (s.bpm ? ' · ' + s.bpm + ' BPM' : '') +
+      (s.bpm ? ' · ' + s.bpm + ' BPM · ' + tr(s.style, s.styleZh) : '') +
       '</small></button><button tabindex="-1" aria-hidden="true" class="wave">' +
       wave(s) +
       '</button><span class="category">' +
@@ -218,6 +222,11 @@ function language() {
   $('lang').textContent = tr('中文', 'English');
   $('heading').textContent = tr('Sound library', '声音素材库');
   $('guide').textContent = tr('Usage ↗', '使用说明 ↗');
+  $('compare').textContent = tr('Sound check ↗', '音画试配 ↗');
+  $('compare').href =
+    (location.protocol === 'file:' ? 'https://transcendo.github.io/vibe-motion/audio/' : '') +
+    'compare.html?lang=' +
+    (zh ? 'zh' : 'en');
   $('guide').hash = tr('', '中文');
   $('search').placeholder = tr('Search sounds', '搜索声音');
   $('search').setAttribute('aria-label', $('search').placeholder);

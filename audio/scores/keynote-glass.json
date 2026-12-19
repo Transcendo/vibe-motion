@@ -3,14 +3,14 @@
   "music": "loop-prism",
   "musicDb": -4,
   "cues": [
-    {"at": 0.28, "id": "sweep", "db": -6},
-    {"at": 1.72, "id": "shimmer", "db": -7},
-    {"at": 3.2, "id": "glass", "db": -4},
-    {"at": 5, "id": "swish", "db": -4},
-    {"at": 5.12, "id": "pop", "db": -6},
-    {"at": 6.8, "id": "glass", "db": -4},
-    {"at": 8.6, "id": "beads", "db": -6},
-    {"at": 9.4, "id": "impact", "db": -4},
-    {"at": 10.48, "id": "save", "db": -5}
+    {"at": 0.28, "beat": "headline", "offset": 0.28, "id": "sweep", "db": -6},
+    {"at": 1.72, "beat": "headline", "offset": 1.72, "id": "shimmer", "db": -7},
+    {"at": 3.2, "beat": "metrics", "id": "glass", "db": -4},
+    {"at": 5, "beat": "metrics", "offset": 1.8, "id": "swish", "db": -4},
+    {"at": 5.12, "beat": "metrics", "offset": 1.92, "id": "pop", "db": -6},
+    {"at": 6.8, "beat": "metrics", "offset": 3.6, "id": "glass", "db": -4},
+    {"at": 8.6, "beat": "command", "id": "beads", "db": -6},
+    {"at": 9.4, "beat": "command", "offset": 0.8, "id": "impact", "db": -4},
+    {"at": 10.48, "beat": "command", "offset": 1.88, "id": "save", "db": -5}
   ]
 }

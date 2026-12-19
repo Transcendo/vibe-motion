@@ -88,7 +88,8 @@ export function bootScene(options = {}) {
   }
 
   // Interactive / Embed Browser Mode
-  const barHeight = isEmbed ? 0 : 54;
+  const compact = () => window.innerWidth < 760;
+  const barHeight = () => isEmbed ? 0 : compact() ? 96 : 54;
   document.documentElement.style.cssText = 'margin:0;padding:0;height:100%;background:#09090b;color:#f4f4f5;font-family:system-ui,-apple-system,sans-serif;';
   document.body.style.cssText = 'margin:0;padding:0;height:100%;display:flex;flex-direction:column;overflow:hidden;user-select:none;';
 
@@ -106,9 +107,9 @@ export function bootScene(options = {}) {
   stage.appendChild(safeGuide);
 
   const fitStage = () => {
-    const pad = isEmbed ? 0 : 32;
+    const pad = isEmbed ? 0 : compact() ? 10 : 32;
     const availW = Math.max(120, window.innerWidth - pad * 2);
-    const availH = Math.max(120, window.innerHeight - barHeight - pad * 2);
+    const availH = Math.max(120, window.innerHeight - barHeight() - pad * 2);
     const scale = Math.min(availW / meta.width, availH / meta.height);
     stage.style.transformOrigin = 'center center';
     stage.style.transform = `scale(${scale})`;
@@ -128,7 +129,7 @@ export function bootScene(options = {}) {
   if (!isEmbed) {
     const bar = document.createElement('div');
     bar.setAttribute('data-vibe-ignore', 'true');
-    bar.style.cssText = `height:${barHeight}px;padding:0 18px;display:flex;align-items:center;gap:12px;background:#111114;border-top:1px solid rgba(255,255,255,0.08);font-size:12px;`;
+    bar.style.cssText = 'flex:none;box-sizing:border-box;align-items:center;background:#111114;border-top:1px solid rgba(255,255,255,0.08);font-size:12px;';
 
     playBtn = document.createElement('button');
     playBtn.textContent = playing ? 'Pause' : 'Play';
@@ -139,14 +140,15 @@ export function bootScene(options = {}) {
 
     scrubInput = document.createElement('input');
     scrubInput.type = 'range';
+    scrubInput.setAttribute('aria-label', 'Time in seconds');
     scrubInput.min = '0';
     scrubInput.max = String(meta.duration);
     scrubInput.step = String(1 / meta.fps);
     scrubInput.value = String(currentT);
-    scrubInput.style.cssText = 'flex:1;accent-color:#38bdf8;cursor:pointer;';
+    scrubInput.style.cssText = 'flex:1;min-width:0;accent-color:#38bdf8;cursor:pointer;';
 
     const kfWrap = document.createElement('div');
-    kfWrap.style.cssText = 'display:flex;gap:5px;align-items:center;';
+    kfWrap.style.cssText = 'display:flex;gap:5px;align-items:center;grid-area:2 / 1 / 3 / -1;';
     (meta.keyframes || []).forEach((kf, idx) => {
       const b = document.createElement('button');
       b.textContent = `K${idx + 1}`;
@@ -210,6 +212,24 @@ export function bootScene(options = {}) {
       }
     });
 
+    // On phones give all six keyframes their own row below the scrubber.
+    function fitControls() {
+      const small = compact();
+      Object.assign(bar.style, {
+        height: barHeight() + 'px',
+        display: small ? 'grid' : 'flex',
+        gridTemplateColumns: 'auto auto minmax(0, 1fr) auto auto',
+        padding: small ? '5px 8px' : '0 18px',
+        gap: small ? '4px' : '12px'
+      });
+      scrubInput.style.width = small ? '100%' : '';
+      for (const button of kfWrap.children) {
+        button.style.flex = small ? '1' : '';
+        button.style.height = small ? '36px' : '24px';
+      }
+    }
+    fitControls();
+    window.addEventListener('resize', fitControls);
     bar.append(playBtn, timeLabel, scrubInput, kfWrap, safeBtn, speedBtn);
     document.body.appendChild(bar);
   }

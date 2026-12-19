@@ -31,7 +31,7 @@ jobs:
           cp -R site/. _pages/
           cp -R runtime templates _pages/
           mkdir -p _pages/audio
-          cp -R audio/index.html audio/listen.js audio/library.js audio/catalog.json audio/clips audio/scores _pages/audio/
+          cp -R audio/index.html audio/listen.js audio/library.js audio/catalog.json audio/clips audio/compare.html audio/compare.js audio/mix-core.js audio/scores _pages/audio/
           # The page used to live at /site/. Keep old links working.
           printf '<!doctype html><meta http-equiv="refresh" content="0; url=../">' > _pages/site/index.html
       - uses: actions/upload-pages-artifact@v3

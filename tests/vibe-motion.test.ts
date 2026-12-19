@@ -27,14 +27,16 @@ describe('runtime/easing determinism', () => {
 });
 
 describe('template registry & standalone init', () => {
-  it('discovers all 6 bundled templates across 4 packs', () => {
+  it('discovers all 8 bundled templates across 4 packs', () => {
     const templates = listTemplates();
     const ids = templates.map((t) => t.id).sort();
     expect(ids).toEqual([
+      'hui',
       'keynote-glass',
       'receipt-ticker',
       'sitcom-dialogue',
       'swiss-grid',
+      'switch-3d',
       'terminal-cli',
       'true-diffusion'
     ]);

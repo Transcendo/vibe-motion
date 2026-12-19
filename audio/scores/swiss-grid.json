@@ -3,15 +3,15 @@
   "music": "loop-midnight",
   "musicDb": -6,
   "cues": [
-    {"at": 0.10, "id": "snap"},
-    {"at": 0.45, "id": "pop", "db": -7},
-    {"at": 0.99, "id": "tick", "db": -5},
-    {"at": 3.1, "id": "lift", "db": -7},
-    {"at": 3.18, "id": "lock"},
-    {"at": 3.42, "id": "toggle", "db": -4},
-    {"at": 6, "id": "sweep", "db": -6},
-    {"at": 6.4, "id": "lock", "db": -2},
-    {"at": 6.68, "id": "lock", "db": -3},
-    {"at": 6.96, "id": "lock", "db": -4}
+    {"at": 0.10, "beat": "drift", "offset": 0.1, "id": "snap"},
+    {"at": 0.45, "beat": "drift", "offset": 0.45, "id": "pop", "db": -7},
+    {"at": 0.99, "beat": "drift", "offset": 0.99, "id": "tick", "db": -5},
+    {"at": 3.1, "beat": "hold", "id": "lift", "db": -7},
+    {"at": 3.18, "beat": "hold", "offset": 0.08, "id": "lock"},
+    {"at": 3.42, "beat": "hold", "offset": 0.32, "id": "toggle", "db": -4},
+    {"at": 6, "beat": "pillars", "id": "sweep", "db": -6},
+    {"at": 6.4, "beat": "pillars", "offset": 0.4, "id": "lock", "db": -2},
+    {"at": 6.68, "beat": "pillars", "offset": 0.68, "id": "lock", "db": -3},
+    {"at": 6.96, "beat": "pillars", "offset": 0.96, "id": "lock", "db": -4}
   ]
 }

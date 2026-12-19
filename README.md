@@ -15,13 +15,25 @@
   <a href="LICENSE">MIT</a>
 </p>
 
-Pick a template. Change the words in one file. Approve six stills. Get a 1080p60 MP4, scored from 34 original sounds if you want sound.
+Pick a template. Change the words in one file. Approve six stills. Get a 1080p60 MP4, scored from 52 original sounds if you want sound.
 
 It runs inside the agent you already use (Claude Code, Codex, Gemini CLI, Cursor, Cline), so there is no API key to set up.
 
-## Six templates
+## Eight templates
 
 <table>
+  <tr>
+    <td width="50%" valign="top">
+      <a href="https://transcendo.github.io/vibe-motion/templates/launch/switch-3d/"><img src="docs/assets/switch-3d.webp" alt="An orange key lifts out of a keyboard and separates into five moving parts" width="100%"></a>
+      <br><strong>switch-3d</strong> · 16:9 · 12 s<br>
+      Press a key, follow the brass spring, then watch the switch snap back together. Built in WebGL 2. <a href="#remix-the-switch-or-the-koi">Export the animated GLB</a>. <a href="templates/launch/switch-3d/">Source</a>
+    </td>
+    <td width="50%" valign="top">
+      <a href="https://transcendo.github.io/vibe-motion/templates/stage/hui/"><img src="docs/assets/hui.webp" alt="Two koi circle a red sun that opens onto an ink landscape" width="100%"></a>
+      <br><strong>hui · 洄</strong> · 16:9 · 18 s<br>
+      Two koi swim through a school of 528 fish. Canvas draws the fins, ink washes and river reflections. <a href="templates/stage/hui/">Source</a>
+    </td>
+  </tr>
   <tr>
     <td width="50%" valign="top">
       <a href="https://transcendo.github.io/vibe-motion/templates/launch/keynote-glass/"><img src="docs/assets/keynote-glass.webp" alt="keynote-glass" width="100%"></a>
@@ -96,20 +108,38 @@ node dist/cli.js render ./my-video/index.html -o my-video.mp4   # 1080p60 H.264
 
 To watch it while you edit, serve the folder (`python3 -m http.server -d my-video`) and open <http://localhost:8000>. You get a scrub bar, a button for each key frame and a title-safe guide.
 
+### Remix the switch or the koi
+
+Click **Download GLB** on the [live switch](https://transcendo.github.io/vibe-motion/#switch-3d), or run these commands from the repository root after [setup](#by-hand). The GLB contains the five animated parts, including the spring. Import it into Blender to set your own camera and lights.
+
+```sh
+node dist/cli.js init switch-3d ./my-switch
+node my-switch/export.mjs out/switch.glb
+node dist/cli.js init hui ./my-ink
+```
+
+Try either prompt with your coding agent.
+
+> In `my-switch/skeleton.js`, make the key cobalt blue, give its inlay six arms and wind the spring nine times. Keep the 12-second loop. Show me six stills and export the updated GLB.
+
+> In `my-ink/skeleton.js`, thin the school to 120 fish, turn the sun amber and change the title to 潮. Show me the six stills before rendering.
+
+The [switch geometry](templates/launch/switch-3d/model.js) and [camera path](templates/launch/switch-3d/motion.js) are separate. In *Hui*, follow the [spine and fins](templates/stage/hui/carp.js) from the close-up to the [reflected mountains](templates/stage/hui/land.js). The title uses a local font, so its brushwork varies by system.
+
 ## Add sound
 
-[Listen to 30 effects and four loops](https://transcendo.github.io/vibe-motion/audio/) or open `audio/index.html` offline. Each template has an [editable score](audio/README.md) with music and timed effects. From the repository root, try the CLI film.
+[Compare three scores on the same picture](https://transcendo.github.io/vibe-motion/audio/compare.html) · [Listen to 42 effects and ten loops](https://transcendo.github.io/vibe-motion/audio/) or open `audio/index.html` offline. The [eight editable scores](audio/README.md) combine music and timed effects. From the repository root, try the CLI film.
 
 ```sh
 node audio/mix.mjs audio/scores/terminal-cli.json -o out/terminal.wav
 node dist/cli.js render templates/launch/terminal-cli/index.html --preview --audio out/terminal.wav -o out/terminal.mp4
 ```
 
-A score is a short JSON list of sounds and the seconds they land on. When you change a scene's timing in `skeleton.js`, move the matching cues in your copy of the score. For a film in another tool, `node audio/mix.mjs --export out/wav` writes every sound as its own WAV.
+A score is a short JSON list of sounds and the seconds they land on. Most cues also name a beat from `skeleton.js`, so after you retime your copy, add `--scene ./my-video/skeleton.js` and those sounds move with the picture. Check the cues with fixed times by ear. For a film in another tool, `node audio/mix.mjs --export out/wav` writes every sound as its own WAV.
 
 ## What you edit
 
-Each template keeps its words and timing in `skeleton.js` and its look in `index.html`. Most films only need the first one.
+Each template keeps its words and timing in `skeleton.js` and draws the scene in `index.html` or its JavaScript modules. Most films only need the first one.
 
 ```js
 export const SKELETON = {
@@ -156,7 +186,7 @@ Read the [scene contract](skills/vibe-motion/references/scene-contract.md). It i
 ```text
 templates/   launch, compute, stage, pulse
 runtime/     player, easing, seeded random, repeatable type
-audio/       34 original sounds, a score per template, the mixer and the listening page
+audio/       52 original sounds, a score per template, the mixer, the listening and comparison pages
 src/         the command line: Chrome capture, lint, contact sheet, ffmpeg
 skills/      the agent skill and its references
 site/        the home page

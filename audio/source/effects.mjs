@@ -257,3 +257,118 @@ foley('grains', 'Pixel scatter', '像素散开', 1.83, (s) => {
     s.tine(u ** 1.46 * 1.62, n, 0.056 + 0.12 * (1 - u), s.random() * 2 - 1, 0.07 + 0.16 * (1 - u), 0.57);
   }
 });
+
+// Accents for diagrams and explanations. Offsets identify the moment that should
+// meet the picture, including gestures with an audible lead-in.
+const explain = group('explain');
+explain('pencil', 'Pencil underline', '铅笔划线', 0.52, (s) => {
+  for (let i = 0; i < 47; i++) {
+    const b = i * 0.0094;
+    s.band(b, 0.046, 0.29 + s.random() * 0.28, i / 38 - 0.58, 1400, 6300, (t) => Math.exp(-100 * t));
+  }
+  s.ring(0, 384, 0.022, 0.23, -0.56);
+  s.band(0.431, 0.047, 0.47, 0.6, 210, 2600, decay(95));
+});
+explain('wood', 'Wooden tick', '木质轻敲', 0.22, (s) => {
+  for (const [f, a, l] of [
+    [534, 0.35, 0.022],
+    [1522, 0.15, 0.013],
+    [2438, 0.048, 0.016]
+  ])
+    s.ring(0, f, l, a, 0, 0.39);
+  s.band(0, 0.032, 0.45, 0, 620, 4520, decay(174));
+});
+explain('abacus', 'Counting beads', '算盘计数', 0.76, (s) => {
+  for (const [i, t] of [0, 0.165, 0.294, 0.398, 0.485, 0.554, 0.604].entries()) {
+    const f = 345 + i * 37;
+    s.ring(t, f, 0.018, 0.34, i * 0.17 - 0.5, 0.29);
+    s.band(t, 0.03, 0.58, 0.12, 930, 5880, decay(167));
+    s.ring(t + 0.007, f * 2.74, 0.008, 0.13, -0.29);
+  }
+});
+explain(
+  'trace',
+  'Rising graph',
+  '曲线上扬',
+  0.85,
+  (s) => {
+    s.voice(0, 0.79, 0.26, 0, (t, u) => sine(246 * t + 289 * t * t) * Math.sin(Math.PI * u) ** 1.4);
+    s.tine(0.68, 79, 0.21, 0.21, 0.163, 0.3);
+  },
+  0.68
+);
+explain('clock', 'Clock escapement', '秒针走动', 0.23, (s) => {
+  for (const t of [0, 0.021]) {
+    s.band(t, 0.056, 0.64, t === 0 ? -0.25 : 0.25, 1900, 9100, decay(172));
+    s.ring(t, t === 0 ? 1140 : 1722, 0.007, 0.31, -0.1);
+    s.ring(t, 342, 0.012, 0.16, 0.21);
+  }
+});
+explain('sonar', 'Sonar echo', '回声定位', 1.48, (s) => {
+  s.ring(0, 880, 0.157, 0.37, 0.11, 0.91);
+  s.ring(0.003, 1760, 0.053, 0.11, -0.19);
+  s.delay(0.26, 0.33);
+  s.delay(0.49, 0.2);
+});
+explain('question', 'Open question', '抛出问题', 1.16, (s) => {
+  s.tine(0, 57, 0.23, -0.19, 1.08, 0.33);
+  s.tine(0.21, 64, 0.18, 0.15, 0.91, 0.41);
+  s.delay(0.113, 0.14);
+});
+explain('answer', 'Answer bell', '答案揭晓', 1.63, (s) => {
+  for (const [i, n] of [62, 69, 76, 81].entries())
+    s.tine(i * 0.042, n, 0.28 - i * 0.041, -0.34 + i * 0.21, 1.42, 0.38);
+  s.delay(0.182, 0.14);
+});
+explain(
+  'bloom',
+  'Slow bloom',
+  '柔光扩散',
+  1.94,
+  (s) => {
+    for (const p of [-0.8, 0.8]) {
+      s.band(0, 1.86, 0.27, p, 260, 2100, (_, u) => Math.sin(u * Math.PI) ** 2);
+      for (const f of [293.66, 440, 587.33])
+        s.voice(0, 1.92, 0.079, p, (t, u) => sine(t * (f + p * 0.62)) * Math.sin(Math.PI * u) ** 2);
+    }
+  },
+  0.96
+);
+explain('shutter', 'Frame freeze', '定格快门', 0.48, (s) => {
+  for (const [t, n, v] of [
+    [0, 285, 0.44],
+    [0.018, 772, 0.24],
+    [0.096, 216, 0.33],
+    [0.146, 442, 0.27]
+  ]) {
+    s.band(t, 0.036, 0.84, 0.17, 418, 7620, decay(123));
+    s.ring(t, n, 0.014, v, -0.2, 0.42);
+  }
+  wind(s, 0.142, 0.26, 3600, 0.12, 1);
+});
+explain('pulse', 'Double pulse', '双重脉冲', 0.74, (s) => {
+  for (const [t, v] of [
+    [0, 0.78],
+    [0.224, 0.46]
+  ]) {
+    s.ring(t, 64, 0.081, v, 0, 0.92);
+    s.ring(t + 0.002, 135, 0.062, v * 0.43, 0, 0.54);
+    s.band(t, 0.13, 0.38, 0, 105, 670, decay(68));
+  }
+});
+explain(
+  'collapse',
+  'Reverse particles',
+  '粒子归位',
+  1.39,
+  (s) => {
+    for (let i = 0; i < 81; i++) {
+      const u = i / 81,
+        freq = hz([62, 69, 74, 76, 81][i % 5]);
+      s.ring(1.08 * (1 - (1 - u) ** 1.61), freq, 0.024, 0.025 + 0.064 * u, (s.random() * 2 - 1) * (1 - u), -0.76);
+    }
+    s.kick(1.08, 0.44);
+    s.ring(1.08, 587, 0.055, 0.28);
+  },
+  1.08
+);

@@ -1,0 +1,15 @@
+{
+  "duration": 18,
+  "music": "loop-lantern",
+  "musicDb": -5,
+  "cues": [
+    {"at": 0.08, "id": "drop", "db": -7},
+    {"at": 2.38, "beat": "turn", "id": "wash", "db": -13},
+    {"at": 4.48, "beat": "pair", "id": "drop", "db": -8},
+    {"at": 8.91, "beat": "night", "id": "bloom", "db": -10},
+    {"at": 12.52, "beat": "dive", "id": "pulse", "db": -8},
+    {"at": 13.94, "beat": "land", "id": "wash", "db": -9},
+    {"at": 14.55, "beat": "title", "id": "pencil", "db": -14},
+    {"at": 15.62, "beat": "title", "offset": 1.07, "id": "stamp", "db": -11}
+  ]
+}

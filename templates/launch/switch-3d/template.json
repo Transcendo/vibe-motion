@@ -1,0 +1,12 @@
+{
+  "id": "switch-3d",
+  "pack": "launch",
+  "title": "Inside a switch",
+  "description": "An orange key lifts out of a keyboard, separates into five moving assemblies and clicks back into place. Procedural WebGL2 meshes with animated GLB export.",
+  "aspect": "16:9",
+  "width": 1920,
+  "height": 1080,
+  "fps": 60,
+  "duration": 12,
+  "tags": ["3d", "webgl", "product", "mechanical", "exploded-view", "loop"]
+}

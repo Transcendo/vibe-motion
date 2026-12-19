@@ -15,7 +15,7 @@ export const SKELETON = {
   metrics: [
     { value: '60', label: 'frames a second', note: 'Seek to any of them and get the same pixels.' },
     { value: '0', label: 'API keys', note: 'The coding agent you already use does the thinking.' },
-    { value: '6', label: 'templates', note: 'Copy one out. It is yours, MIT.' }
+    { value: '8', label: 'templates', note: 'Copy one out. It is yours, MIT.' }
   ],
 
   command: 'npx skills add Transcendo/vibe-motion',

@@ -1,6 +1,6 @@
 ---
 name: vibe-motion
-description: Deterministic 60fps code-animation director skill and template kit. Use when asked to create, storyboard, preview, lint, or render product launch videos, algorithm/concept explainers, episodic dialogue shorts (including SoulReel script.json), or vertical motion posters as MP4s without After Effects.
+description: Deterministic 60fps code-animation director skill and template kit. Use when asked to create, storyboard, preview, lint, or render product launch videos, 3D mechanical animations, procedurally drawn ink films, algorithm/concept explainers, episodic dialogue shorts (including SoulReel script.json), or vertical motion posters as MP4s without After Effects.
 ---
 
 # Vibe Motion Director
@@ -23,8 +23,10 @@ Zero LLM API keys are required—all reasoning and code edits happen natively in
    If `~/.vibe-motion` already exists, skip the first line; run `git -C ~/.vibe-motion pull` in its place to update. The package is not on npm, so `npx vibe-motion` does not work.
 2. Select the closest visual foundation rather than inventing layout physics from scratch:
    - **`launch` pack** (`keynote-glass`, `terminal-cli`, `swiss-grid`): SaaS / open-source repo launches, CLI demos, typographic manifestos.
+   - **`launch` pack** (`switch-3d`): A 12-second mechanical key loop in WebGL 2. Edit the palette, spring turns and key travel in `skeleton.js`. Run `node ./my-video/export.mjs ./my-video/out/switch.glb` for the animated model without the studio or camera.
    - **`compute` pack** (`true-diffusion`): True-compute math/AI simulations where real algorithms execute on Canvas. It samples with an exact score; there is no trained network in it, so do not caption it as one.
    - **`stage` pack** (`sitcom-dialogue`): 2D character dialogue scenes and episodic shorts (compatible with SoulReel `script.json`, see [references/soulreel-adapter.md](references/soulreel-adapter.md)).
+   - **`stage` pack** (`hui`): An 18-second Canvas ink film. Edit the two koi palettes, school size, seed, title and seal in `skeleton.js`. Use one short title and two seal glyphs.
    - **`pulse` pack** (`receipt-ticker`): Vertical `1080x1920` (`9:16`) fast-paced event promos and social cards.
 3. Scaffold a self-contained working directory (`shadcn/ui` style—includes its own `./runtime/`):
    ```bash
@@ -42,11 +44,15 @@ Zero LLM API keys are required—all reasoning and code edits happen natively in
 
 ### Optional sound before review
 
-When sound is requested, start with the bundled audio kit. From the CLI checkout, read `audio/catalog.json` for IDs and `audio/scores/<template-id>.json` for an editable example. Copy the score to the project. Match its duration and cue times to the edited scene. Each `at` is the accent in seconds, including for effects with a lead-in. Omit `music` for effects only.
+When sound is requested, start with the bundled audio kit. From the CLI checkout, read `audio/catalog.json` for IDs and `audio/scores/<template-id>.json` for an editable example when available. Copy the score to the project. Match its duration and cue times to the edited scene. Each `at` is the accent in seconds, including for effects with a lead-in. Omit `music` for effects only.
 
 ```bash
 node ~/.vibe-motion/audio/mix.mjs ./my-video/score.json -o ./my-video/out/mix.wav
 ```
+
+If the user wants choices, keep the picture and cue times fixed and offer three contrasting loops from the catalog. For an explainer try `--music loop-letter`, `--music loop-orbit` and `--music loop-horizon`. Then compare effects separately with `--sfx original`, `--sfx soft`, `--sfx bold` or `--sfx none`. The [sound check](https://transcendo.github.io/vibe-motion/audio/compare.html) plays these choices against the same picture.
+
+For a trusted project you authored, pass `--scene ./my-video/skeleton.js` to follow named beats and scene duration. This runs the JS module locally. Review any fixed cue times as well. If the creator will pick a trending track in a publishing app, export `--music none` and leave only the timed effects in the MP4. Use `--music-file` only for an authorized local track. Keep that file out of the repository.
 
 After lint and the sheet, add `--audio ./my-video/out/mix.wav` to preview and final render commands. Use the complete mix even for partial previews. Check the ending and listen for sync before delivery. If audio cannot be monitored, report that limitation. Keep the approval step below.
 
