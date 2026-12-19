@@ -234,6 +234,13 @@ function paper(s) {
   s.delay(beat * 0.5, 0.093);
 }
 
+const styles = {
+  midnight: ['Coding · electric piano', '深夜编程 · 电钢琴'],
+  prism: ['Launch · bright synths', '产品发布 · 合成器'],
+  iris: ['Dreamlike · ambient', '自然科学 · 氛围'],
+  paper: ['Playful · marimba', '轻喜剧 · 马林巴']
+};
+
 export const music = [
   { id: 'midnight', name: 'Midnight Build', zh: '深夜编译', bpm: 96, key: 'D minor', bars: 4, draw: midnight },
   { id: 'prism', name: 'Prism', zh: '折光', bpm: 120, key: 'D major', bars: 6, draw: prism },
@@ -241,6 +248,8 @@ export const music = [
   { id: 'paper', name: 'Paper Run', zh: '纸上漫步', bpm: 96, key: 'F major', bars: 4, draw: paper }
 ].map((track) => ({
   ...track,
+  style: styles[track.id][0],
+  styleZh: styles[track.id][1],
   id: 'loop-' + track.id,
   category: 'music',
   seconds: (track.bars * 240) / track.bpm,

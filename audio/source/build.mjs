@@ -1,16 +1,17 @@
 // Rebuild the lossless distribution and the small, offline browser index.
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { execFileSync } from 'node:child_process';
+import { execFileSync, spawnSync } from 'node:child_process';
 import { instrument, rate } from './synth.mjs';
 import { music } from './music.mjs';
+import { additions } from './cues.mjs';
 import { effects } from './effects.mjs';
 
 const folder = new URL('../', import.meta.url);
 const library = [],
   peaks = {};
 mkdirSync(new URL('clips/', folder), { recursive: true });
-for (const { draw, ...clip } of [...music, ...effects]) {
+for (const { draw, ...clip } of [...additions, ...music, ...effects]) {
   const synth = instrument(clip);
   draw(synth);
   const pcm = synth.finish();
@@ -41,6 +42,33 @@ for (const { draw, ...clip } of [...music, ...effects]) {
     ],
     { input: pcm }
   );
+  if (clip.category === 'music') {
+    // Integrated level of one complete, unmodified loop. Comparison gains only.
+    const meter = spawnSync(
+      'ffmpeg',
+      [
+        '-hide_banner',
+        '-nostats',
+        '-f',
+        's16le',
+        '-ar',
+        String(rate),
+        '-ac',
+        '2',
+        '-i',
+        'pipe:0',
+        '-af',
+        'ebur128=framelog=verbose',
+        '-f',
+        'null',
+        '-'
+      ],
+      { input: pcm, encoding: 'utf8' }
+    );
+    const reading = meter.stderr?.match(/I:\s+(-?[\d.]+) LUFS/);
+    if (meter.status !== 0 || !reading) throw new Error('Could not measure ' + clip.id);
+    clip.lufs = Number(reading[1]);
+  }
   library.push({ ...clip, file });
   const bins = 160;
   const values = new Uint8Array(bins);

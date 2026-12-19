@@ -1,0 +1,16 @@
+{
+  "duration": 12,
+  "music": "loop-orbit",
+  "musicDb": -6,
+  "cues": [
+    {"at": 0.74, "beat": "press", "offset": 0.18, "id": "return", "db": 1},
+    {"at": 1.2, "beat": "lift", "id": "swish", "db": -8},
+    {"at": 2.6, "beat": "open", "id": "lock", "db": -5},
+    {"at": 2.72, "beat": "open", "offset": 0.12, "id": "clock", "db": -4},
+    {"at": 2.94, "beat": "open", "offset": 0.34, "id": "glass", "db": -10},
+    {"at": 5.36, "beat": "macro", "id": "sweep", "db": -9},
+    {"at": 8.7, "beat": "close", "id": "collapse", "db": -9},
+    {"at": 10.11, "beat": "return", "offset": -0.24, "id": "key", "db": 1},
+    {"at": 10.35, "beat": "return", "id": "lock", "db": -4}
+  ]
+}

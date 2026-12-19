@@ -128,7 +128,7 @@ node dist/cli.js init hui ./my-ink
 
 ## 配声音
 
-[试听 30 个音效和 4 段循环配乐](https://transcendo.github.io/vibe-motion/audio/?lang=zh)，也可以在本地直接打开 `audio/index.html`。库中有[六份可编辑的混音时间表](audio/README.md#中文)。在仓库根目录运行下面两条命令，就能听到命令行短片里的敲键、编译和构建完成提示声。
+[同一画面试听三版配乐](https://transcendo.github.io/vibe-motion/audio/compare.html?lang=zh) · [试听 42 个音效和 10 段循环配乐](https://transcendo.github.io/vibe-motion/audio/?lang=zh)，也可以在本地直接打开 `audio/index.html`。库中有[八份可编辑的混音时间表](audio/README.md#中文)。在仓库根目录运行下面两条命令，就能听到命令行短片里的敲键、编译和构建完成提示声。
 
 ```sh
 node audio/mix.mjs audio/scores/terminal-cli.json -o out/terminal.wav

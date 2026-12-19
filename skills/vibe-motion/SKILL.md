@@ -50,6 +50,10 @@ When sound is requested, start with the bundled audio kit. From the CLI checkout
 node ~/.vibe-motion/audio/mix.mjs ./my-video/score.json -o ./my-video/out/mix.wav
 ```
 
+If the user wants choices, keep the picture and cue times fixed and offer three contrasting loops from the catalog. For an explainer try `--music loop-letter`, `--music loop-orbit` and `--music loop-horizon`. Then compare effects separately with `--sfx original`, `--sfx soft`, `--sfx bold` or `--sfx none`. The [sound check](https://transcendo.github.io/vibe-motion/audio/compare.html) plays these choices against the same picture.
+
+For a trusted project you authored, pass `--scene ./my-video/skeleton.js` to follow named beats and scene duration. This runs the JS module locally. Review any fixed cue times as well. If the creator will pick a trending track in a publishing app, export `--music none` and leave only the timed effects in the MP4. Use `--music-file` only for an authorized local track. Keep that file out of the repository.
+
 After lint and the sheet, add `--audio ./my-video/out/mix.wav` to preview and final render commands. Use the complete mix even for partial previews. Check the ending and listen for sync before delivery. If audio cannot be monitored, report that limitation. Keep the approval step below.
 
 ### Phase 3: Dual Automated QA & Human Approval Gate (MANDATORY STOP)

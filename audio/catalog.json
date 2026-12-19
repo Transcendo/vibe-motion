@@ -5,15 +5,108 @@
   "license": "MIT",
   "clips": [
     {
+      "id": "loop-letter",
+      "name": "Light Years",
+      "zh": "光年来信",
+      "bpm": 76.8,
+      "key": "D minor",
+      "bars": 8,
+      "style": "Discovery · felt piano",
+      "styleZh": "知识叙事 · 柔音钢琴",
+      "category": "music",
+      "hit": 0,
+      "seconds": 25,
+      "lufs": -11.8,
+      "file": "clips/loop-letter.flac"
+    },
+    {
+      "id": "loop-orbit",
+      "name": "Proof by Night",
+      "zh": "暗夜推演",
+      "bpm": 112.5,
+      "key": "D minor",
+      "bars": 8,
+      "style": "Suspense · clockwork",
+      "styleZh": "悬念推演 · 发条",
+      "category": "music",
+      "hit": 0,
+      "seconds": 17.066666666666666,
+      "lufs": -14.9,
+      "file": "clips/loop-orbit.flac"
+    },
+    {
+      "id": "loop-horizon",
+      "name": "First Light",
+      "zh": "破晓",
+      "bpm": 128,
+      "key": "F major",
+      "bars": 8,
+      "style": "Reveal · electronic lift",
+      "styleZh": "高燃揭晓 · 电子渐强",
+      "category": "music",
+      "hit": 0,
+      "seconds": 15,
+      "lufs": -13.4,
+      "file": "clips/loop-horizon.flac"
+    },
+    {
+      "id": "loop-relay",
+      "name": "Hot Reload",
+      "zh": "热更新",
+      "bpm": 144,
+      "key": "D minor",
+      "bars": 8,
+      "style": "Fast cuts · breakbeat",
+      "styleZh": "代码快剪 · 碎拍",
+      "category": "music",
+      "hit": 0,
+      "seconds": 13.333333333333334,
+      "lufs": -14.2,
+      "file": "clips/loop-relay.flac"
+    },
+    {
+      "id": "loop-lantern",
+      "name": "River Lanterns",
+      "zh": "河灯",
+      "bpm": 100,
+      "key": "D major",
+      "bars": 8,
+      "style": "History · plucked strings",
+      "styleZh": "人文历史 · 拨弦",
+      "category": "music",
+      "hit": 0,
+      "seconds": 19.2,
+      "lufs": -13.9,
+      "file": "clips/loop-lantern.flac"
+    },
+    {
+      "id": "loop-margin",
+      "name": "Room to Speak",
+      "zh": "留白",
+      "bpm": 80,
+      "key": "D minor",
+      "bars": 4,
+      "style": "Voice-over · sparse keys",
+      "styleZh": "旁白打底 · 稀疏琴音",
+      "category": "music",
+      "hit": 0,
+      "seconds": 12,
+      "lufs": -15.8,
+      "file": "clips/loop-margin.flac"
+    },
+    {
       "id": "loop-midnight",
       "name": "Midnight Build",
       "zh": "深夜编译",
       "bpm": 96,
       "key": "D minor",
       "bars": 4,
+      "style": "Coding · electric piano",
+      "styleZh": "深夜编程 · 电钢琴",
       "category": "music",
       "seconds": 10,
       "hit": 0,
+      "lufs": -14,
       "file": "clips/loop-midnight.flac"
     },
     {
@@ -23,9 +116,12 @@
       "bpm": 120,
       "key": "D major",
       "bars": 6,
+      "style": "Launch · bright synths",
+      "styleZh": "产品发布 · 合成器",
       "category": "music",
       "seconds": 12,
       "hit": 0,
+      "lufs": -13.2,
       "file": "clips/loop-prism.flac"
     },
     {
@@ -35,9 +131,12 @@
       "bpm": 80,
       "key": "D minor",
       "bars": 4,
+      "style": "Dreamlike · ambient",
+      "styleZh": "自然科学 · 氛围",
       "category": "music",
       "seconds": 12,
       "hit": 0,
+      "lufs": -12.7,
       "file": "clips/loop-iris.flac"
     },
     {
@@ -47,9 +146,12 @@
       "bpm": 96,
       "key": "F major",
       "bars": 4,
+      "style": "Playful · marimba",
+      "styleZh": "轻喜剧 · 马林巴",
       "category": "music",
       "seconds": 10,
       "hit": 0,
+      "lufs": -16.8,
       "file": "clips/loop-paper.flac"
     },
     {
@@ -321,6 +423,114 @@
       "seconds": 1.83,
       "hit": 0,
       "file": "clips/grains.flac"
+    },
+    {
+      "id": "pencil",
+      "category": "explain",
+      "name": "Pencil underline",
+      "zh": "铅笔划线",
+      "seconds": 0.52,
+      "hit": 0,
+      "file": "clips/pencil.flac"
+    },
+    {
+      "id": "wood",
+      "category": "explain",
+      "name": "Wooden tick",
+      "zh": "木质轻敲",
+      "seconds": 0.22,
+      "hit": 0,
+      "file": "clips/wood.flac"
+    },
+    {
+      "id": "abacus",
+      "category": "explain",
+      "name": "Counting beads",
+      "zh": "算盘计数",
+      "seconds": 0.76,
+      "hit": 0,
+      "file": "clips/abacus.flac"
+    },
+    {
+      "id": "trace",
+      "category": "explain",
+      "name": "Rising graph",
+      "zh": "曲线上扬",
+      "seconds": 0.85,
+      "hit": 0.68,
+      "file": "clips/trace.flac"
+    },
+    {
+      "id": "clock",
+      "category": "explain",
+      "name": "Clock escapement",
+      "zh": "秒针走动",
+      "seconds": 0.23,
+      "hit": 0,
+      "file": "clips/clock.flac"
+    },
+    {
+      "id": "sonar",
+      "category": "explain",
+      "name": "Sonar echo",
+      "zh": "回声定位",
+      "seconds": 1.48,
+      "hit": 0,
+      "file": "clips/sonar.flac"
+    },
+    {
+      "id": "question",
+      "category": "explain",
+      "name": "Open question",
+      "zh": "抛出问题",
+      "seconds": 1.16,
+      "hit": 0,
+      "file": "clips/question.flac"
+    },
+    {
+      "id": "answer",
+      "category": "explain",
+      "name": "Answer bell",
+      "zh": "答案揭晓",
+      "seconds": 1.63,
+      "hit": 0,
+      "file": "clips/answer.flac"
+    },
+    {
+      "id": "bloom",
+      "category": "explain",
+      "name": "Slow bloom",
+      "zh": "柔光扩散",
+      "seconds": 1.94,
+      "hit": 0.96,
+      "file": "clips/bloom.flac"
+    },
+    {
+      "id": "shutter",
+      "category": "explain",
+      "name": "Frame freeze",
+      "zh": "定格快门",
+      "seconds": 0.48,
+      "hit": 0,
+      "file": "clips/shutter.flac"
+    },
+    {
+      "id": "pulse",
+      "category": "explain",
+      "name": "Double pulse",
+      "zh": "双重脉冲",
+      "seconds": 0.74,
+      "hit": 0,
+      "file": "clips/pulse.flac"
+    },
+    {
+      "id": "collapse",
+      "category": "explain",
+      "name": "Reverse particles",
+      "zh": "粒子归位",
+      "seconds": 1.39,
+      "hit": 1.08,
+      "file": "clips/collapse.flac"
     }
   ]
 }

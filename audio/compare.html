@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>vibe-motion · Sound check</title>
+<style>
+:root{--blue:#2639dc;--ink:#13141a;--paper:#f8f7f1;--acid:#f4ff72;--line:#d3d2ca;--mono:"SFMono-Regular",Menlo,Consolas,monospace}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.45 "Helvetica Neue","PingFang SC",system-ui,sans-serif}
+button,select,input,a{font:inherit;color:inherit;accent-color:var(--blue)}
+button,select,a,input[type=range]{cursor:pointer}
+button,a{background:none;border:none;text-decoration:none;padding:0}
+a:hover,nav button:hover{text-decoration:underline;text-underline-offset:.28em}
+:focus-visible{outline:3px solid #fa653e;outline-offset:4px}
+[hidden]{display:none!important}
+.wrap{width:min(92%,1300px);margin:auto}
+header,nav,.brand,.tools,.transport,.split,.slider,.exports,.tracktop{display:flex;align-items:center}
+header,.split,.tracktop{justify-content:space-between;gap:12px}
+header{min-height:74px}
+.brand{font-size:24px;letter-spacing:-.048em;font-weight:700;gap:10px}
+.brand svg{color:var(--blue)}
+h1{font-size:20px;font-weight:500;margin:0;letter-spacing:-.026em}
+h1::before{content:'/';margin-right:12px;color:#9e9e96}
+nav{gap:22px;font-size:15px}
+main{border-top:1px solid var(--ink)}
+.tools{justify-content:space-between;gap:24px;padding:24px 0 20px}
+.tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;width:min(69%,816px)}
+.tabs button{display:flex;align-items:center;gap:12px;min-width:0;border:1px solid #bdbcb6;padding:12px 14px;text-align:left;font-weight:600;letter-spacing:-.02em}
+.tabs button[aria-pressed=true]{background:var(--blue);border-color:var(--blue);color:white}
+.tabs b{font:600 14px var(--mono);display:grid;place-items:center;background:var(--ink);color:white;height:26px;width:26px;flex-shrink:0}
+.tabs button[aria-pressed=true] b{color:var(--ink);background:var(--acid)}
+.tabs span{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+label,.mono,output,#status,summary span{font:13px/1.4 var(--mono);font-variant-numeric:tabular-nums}
+#hint{max-width:390px;font-size:15px;margin:0;color:#45454d}
+.deck{display:grid;grid-template-columns:minmax(0,1.56fr) minmax(360px,1fr);gap:clamp(24px,4vw,62px);align-items:start}
+.view{background:#121319;color:white}
+.frame{width:100%;aspect-ratio:16/9;position:relative;overflow:hidden}
+iframe{border:0;width:100%;height:100%;display:block;pointer-events:none}
+#canvasBtn{position:absolute;inset:0}
+.transport{height:68px;gap:16px;padding-inline:16px}
+#play{display:grid;place-items:center;color:var(--ink);background:var(--acid);border-radius:100%;width:41px;height:41px;flex-shrink:0}
+#play svg{width:20px}
+.transport input{flex:1 1 auto;min-width:0;accent-color:var(--acid);margin:0}
+#repeat{color:#b0afb7}
+#repeat[aria-pressed=true]{color:var(--acid)}
+#repeat svg{display:block}
+#time{white-space:nowrap}
+#status{color:var(--blue);margin:10px 0 0;min-height:1.5em;overflow-wrap:anywhere}
+select{min-width:0;border:1px solid var(--line);border-radius:0;background:var(--paper);padding:10px 8px}
+#scene{font:14px var(--mono);padding:5px 1px;border:none;font-weight:600}
+#sceneLabel{color:#575762}
+.control{border-top:1px solid var(--line);margin:10px 0 19px;padding-top:15px}
+h2{font-size:21px;font-weight:600;letter-spacing:-.03em;margin:0}
+#music{width:100%;font-size:17px;font-weight:560;margin:11px 0 6px;padding:11px 8px;background:#fffefa}
+#tags{font-size:14px;color:#41424c;min-height:22px}
+.slider{display:grid;grid-template-columns:64px 1fr 59px;gap:10px;margin-top:12px}
+.slider input{min-width:0;width:100%;margin:0}
+.slider output{text-align:right}
+#profiles{display:grid;grid-template-columns:repeat(4,1fr);margin-top:11px}
+#profiles button{padding:10px 2px;border:1px solid var(--line);margin-right:-1px;font-size:15px}
+#profiles [aria-pressed=true]{background:var(--ink);color:white;border-color:var(--ink)}
+.helper{font-size:13px;color:var(--blue);font-weight:550}
+.helper:hover{text-decoration:underline}
+.exports{gap:10px;margin-top:18px}
+.exports button{padding:13px 10px;background:var(--blue);color:white;font-weight:550;flex:1}
+.exports button+button{background:none;border:1px solid var(--ink);color:var(--ink)}
+button:disabled{opacity:.45;cursor:default}
+#fileControls{margin:6px 0 0;display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+#start{width:6em;background:transparent;border:1px solid var(--line);padding:4px}
+#fileInfo{font-size:13px;overflow-wrap:anywhere;color:#535456}
+details{border-block:1px solid var(--ink);margin:22px 0;padding-bottom:12px}
+summary{padding:18px 0 6px;font-size:18px;font-weight:620;cursor:pointer}
+summary span{margin-left:10px;color:#60616a;font-weight:400}
+.cue{display:grid;grid-template-columns:110px 1fr minmax(120px,1fr) 62px 70px;gap:16px;align-items:center;border-top:1px solid var(--line);padding:10px 0}
+.cue select{font-size:15px;padding-block:6px}
+.cue input{min-width:0;width:100%}
+.cue button{font:14px var(--mono);color:var(--blue);text-align:left}
+.cue time{margin:0}
+footer{padding:0 0 38px;color:#55555f;font-size:14px}
+body[lang=zh] h2{letter-spacing:0}
+@media(min-width:1500px){.control{padding-top:20px;margin-bottom:24px}.slider{margin-top:18px}}
+@media(max-width:1024px){.tabs{width:100%}.tools{flex-wrap:wrap;gap:10px}#hint{max-width:none}.deck{grid-template-columns:minmax(0,1.4fr) minmax(305px,1fr)}}
+@media(max-width:830px){
+  header{min-height:62px}.brand{font-size:21px;gap:8px}.brand svg{width:26px}h1{display:none}
+  nav{gap:14px;font-size:14px}.tools{padding:14px 0}.tabs{gap:5px}.tabs button{padding:8px 5px;gap:5px;font-size:14px}
+  .tabs b{font-size:12px;width:20px;height:20px}#hint{font-size:13px}
+  .deck{grid-template-columns:1fr;gap:4px}.transport{gap:10px;height:52px;padding-inline:10px}#play{width:34px;height:34px}
+  #time{font-size:11px}.control{padding-top:10px;margin:6px 0 13px}#music{margin-top:9px}
+  .cue{grid-template-columns:64px minmax(0,1fr) 48px;gap:8px}.cue input{grid-column:2;grid-row:2}
+  .cue output{grid-column:3;grid-row:2;font-size:11px}.cue button:last-child{grid-row:1;grid-column:3}
+  summary span{display:block;margin:6px 0 8px}
+}
+</style>
+</head>
+<body>
+<header class="wrap">
+  <div class="brand"><svg width="33" height="32" viewBox="0 0 33 32" aria-hidden="true"><path stroke="currentColor" stroke-width="4" d="M2 12v8 M9 6v20 M16 0v32 M23 10v12 M30 4v24"/></svg>vibe-motion<h1 id="title">Sound check</h1></div>
+  <nav><button id="lang">中文</button><a href="./" id="library">Sound library ↗</a></nav>
+</header>
+<main class="wrap">
+  <div class="tools">
+    <div id="slots" class="tabs"></div>
+    <p id="hint"></p>
+  </div>
+  <div class="deck">
+    <div>
+      <div class="view">
+        <div class="frame"><iframe title="vibe-motion" id="sceneFrame" tabindex="-1"></iframe><button id="canvasBtn" aria-label="Play"></button></div>
+        <div class="transport">
+          <button id="play"></button>
+          <input type="range" min="0" max="12" step="0.001" id="seek" aria-label="Seek">
+          <output id="time"></output>
+          <button id="repeat" aria-pressed="true"><svg width="21" height="21" viewBox="0 0 24 24" stroke-width="2" fill="none" stroke="currentColor" aria-hidden="true"><path d="M3 12V9a4 4 0 0 1 4-4h13m-4-4 4 4-4 4m5 3v3a4 4 0 0 1-4 4H4m4-4-4 4 4 4"/></svg></button>
+        </div>
+      </div>
+      <div id="status" role="status"></div>
+    </div>
+    <div>
+      <div class="split"><label for="scene" id="sceneLabel">Scene</label><select id="scene"></select></div>
+      <div id="settings">
+      <section class="control">
+        <div class="tracktop">
+          <h2 id="musicLabel">BGM</h2><button class="helper" id="fileBtn"></button>
+          <input type="file" id="file" accept="audio/*" hidden>
+        </div>
+        <select id="music" aria-labelledby="musicLabel"></select>
+        <div id="tags"></div>
+        <div id="fileControls" hidden><label for="start" id="offsetLabel"></label><input type="number" id="start" value="0" min="0" step=".1"><span id="fileInfo"></span></div>
+        <div class="slider"><label for="musicGain"></label><input type="range" min="-24" max="6" value="0" step="1" id="musicGain"><output for="musicGain"></output></div>
+      </section>
+      <section class="control">
+        <div class="tracktop"><h2 id="sfxLabel">SFX</h2><button class="helper" id="reset"></button></div>
+        <div id="profiles"></div>
+        <div class="slider"><label for="sfxGain"></label><input type="range" min="-24" max="6" value="0" step="1" id="sfxGain"><output for="sfxGain"></output></div>
+      </section>
+      <div class="exports"><button id="save"></button><button id="score"></button></div>
+      <div class="exports"><button id="fxOnly"></button><button id="bgOnly"></button></div>
+      </div>
+    </div>
+  </div>
+  <details id="editor">
+    <summary><b id="events"></b><span id="help"></span></summary>
+    <div id="cues"></div>
+  </details>
+</main>
+<footer class="wrap" id="note"></footer>
+<script>
+if (location.protocol === 'file:') {
+  const a=document.createElement('a');
+  a.href='https://transcendo.github.io/vibe-motion/audio/compare.html?lang=zh';
+  a.textContent='打开在线试配台 / Open Sound check ↗';
+  document.querySelector('main').replaceChildren(a);
+}
+</script>
+<script src="library.js"></script>
+<script type="module" src="compare.js"></script>
+</body>
+</html>

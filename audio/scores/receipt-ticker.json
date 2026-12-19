@@ -3,15 +3,15 @@
   "music": "loop-paper",
   "musicDb": -3,
   "cues": [
-    {"at": 0.1, "id": "printer", "db": -11},
+    {"at": 0.1, "beat": "print.0", "id": "printer", "db": -11},
     {"at": 1.2, "id": "key", "db": -3},
     {"at": 1.94, "id": "printer", "db": -13},
     {"at": 3.42, "id": "printer", "db": -11},
-    {"at": 5.08, "id": "printer", "db": -12},
-    {"at": 6.25, "id": "paper", "db": -4},
-    {"at": 6.94, "id": "swish", "db": -6},
-    {"at": 7.54, "id": "snap", "db": -6},
-    {"at": 8.10, "id": "stamp"},
-    {"at": 8.44, "id": "save", "db": -6}
+    {"at": 5.08, "beat": "print.1", "offset": -0.92, "id": "printer", "db": -12},
+    {"at": 6.25, "beat": "tear", "id": "paper", "db": -4},
+    {"at": 6.94, "beat": "tear", "offset": 0.69, "id": "swish", "db": -6},
+    {"at": 7.54, "beat": "stamp", "offset": -0.56, "id": "snap", "db": -6},
+    {"at": 8.10, "beat": "stamp", "id": "stamp"},
+    {"at": 8.44, "beat": "stamp", "offset": 0.34, "id": "save", "db": -6}
   ]
 }

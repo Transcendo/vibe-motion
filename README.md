@@ -128,7 +128,7 @@ The [switch geometry](templates/launch/switch-3d/model.js) and [camera path](tem
 
 ## Add sound
 
-[Listen to 30 effects and four loops](https://transcendo.github.io/vibe-motion/audio/) or open `audio/index.html` offline. The [six editable scores](audio/README.md) combine music and timed effects. From the repository root, try the CLI film.
+[Compare three scores on the same picture](https://transcendo.github.io/vibe-motion/audio/compare.html) · [Listen to 42 effects and ten loops](https://transcendo.github.io/vibe-motion/audio/) or open `audio/index.html` offline. The [eight editable scores](audio/README.md) combine music and timed effects. From the repository root, try the CLI film.
 
 ```sh
 node audio/mix.mjs audio/scores/terminal-cli.json -o out/terminal.wav
