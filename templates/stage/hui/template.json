@@ -1,0 +1,12 @@
+{
+  "id": "hui",
+  "pack": "stage",
+  "title": "洄 · HUI",
+  "description": "Twin brocade carp orbit a vermilion sun in a living ink landscape.",
+  "aspect": "16:9",
+  "width": 1920,
+  "height": 1080,
+  "fps": 60,
+  "duration": 18,
+  "tags": ["koi", "ink", "landscape", "generative"]
+}

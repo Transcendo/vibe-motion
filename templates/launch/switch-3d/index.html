@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Inside a switch · vibe-motion</title>
+  <link rel="icon" href="data:,">
+  <style>
+    * { margin: 0; }
+    #stage, canvas { width: 1920px; height: 1080px; display: block; }
+  </style>
+</head>
+<body>
+  <div id="stage">
+    <canvas width="1920" height="1080" aria-label="A keypress, a switch in exploded view and its return to the keyboard."></canvas>
+  </div>
+  <script type="module">
+    import { bootScene } from '../../../runtime/player.js';
+    import { SKELETON as S } from './skeleton.js';
+    import { shot } from './motion.js';
+    import { buildModel } from './model.js';
+    import { createStudio } from './studio.js';
+
+    const canvas = document.querySelector('canvas');
+    window.__SCENE_META__ = {
+      id: 'switch-3d', title: 'Inside a switch', pack: 'launch',
+      width: canvas.width, height: canvas.height, fps: 60,
+      duration: S.duration, keyframes: S.keyframes
+    };
+    const draw = createStudio(canvas, buildModel(S), S.palette);
+    window.seek = t => draw(shot(t, S));
+    bootScene();
+  </script>
+</body>
+</html>

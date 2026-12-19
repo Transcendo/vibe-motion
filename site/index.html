@@ -75,7 +75,7 @@
   .tpl { grid-column: span 6; }
   .tpl.big { grid-column: span 8; }
   .tpl.tall { grid-column: auto; }
-  .side { grid-column: 9 / -1; grid-row: 3 / span 2; align-self: stretch; grid-template: auto 1fr / minmax(0, 1fr); display: grid; gap: clamp(32px, 3.4vw, 60px); }
+  .side { grid-column: 9 / -1; grid-row: 4 / span 2; align-self: stretch; grid-template: auto 1fr / minmax(0, 1fr); display: grid; gap: clamp(32px, 3.4vw, 60px); }
   .screen { position: relative; display: block; aspect-ratio: 16/9; background: var(--ink); overflow: hidden; cursor: ew-resize; touch-action: pan-y; }
   .tall .screen { aspect-ratio: 9/16; }
   .screen iframe { position: absolute; inset: -1px; width: calc(100% + 2px); height: calc(100% + 2px); border: 0; pointer-events: none; }
@@ -129,7 +129,7 @@
     .clips span { font-size: 0; padding: 0; }
     .tpl.lead, .edit { grid-column: 1 / -1; }
     .tpl.lead { margin-bottom: calc(-1 * clamp(32px, 3.4vw, 60px)); }
-    .side { grid-row: 4 / span 2; }
+    .side { grid-row: 5 / span 2; }
   }
   @media (max-width: 820px), (max-aspect-ratio: 1/1) {
     .say { width: auto; right: var(--edge); bottom: calc(var(--hud) + 22px); gap: 14px; }
@@ -165,7 +165,7 @@
     <div class="pitch">
       <p>Motion templates your coding agent edits, checks and renders to MP4, one exact frame at a time. MIT, with no API key to set up.</p>
       <button class="cmd" data-copy="npx skills add Transcendo/vibe-motion"><span>npx skills add Transcendo/vibe-motion</span><b>Copy</b></button>
-      <div class="links"><a href="https://github.com/Transcendo/vibe-motion">GitHub</a><a href="https://github.com/Transcendo/vibe-motion/blob/main/README.zh-CN.md" lang="zh-CN">中文说明</a><span>Scroll to take the playhead</span></div>
+      <div class="links"><a href="#templates">See all templates</a><a href="https://github.com/Transcendo/vibe-motion">GitHub</a><a href="https://github.com/Transcendo/vibe-motion/blob/main/README.zh-CN.md" lang="zh-CN">中文说明</a><span>Scroll to take the playhead</span></div>
     </div>
   </section>
 
@@ -202,8 +202,8 @@
 
   <section id="templates">
     <div class="head">
-      <h2>Six templates, running&nbsp;now.</h2>
-      <p>These are the real pages, not recordings. Move across one to scrub it. Copy one into your project and it brings its own runtime along.</p>
+      <h2>Eight templates, running&nbsp;now.</h2>
+      <p>Move across a scene to scrub it. Open it to play full size, or copy the init command for a standalone version with its own runtime.</p>
     </div>
     <div class="wall" id="wall"></div>
   </section>
@@ -258,6 +258,16 @@ $('sounds').href = ROOT + 'audio/';
 const CLI = 'node dist/cli.js';
 const TEMPLATES = [
   { id: 'keynote-glass', dir: 'launch', cls: 'big lead' },
+  {
+    id: 'switch-3d', dir: 'launch', poster: 4.83,
+    text: 'One keypress, five moving parts. Follow the spring in WebGL 2 or export the animated switch to Blender.',
+    prompt: 'Use vibe-motion to init switch-3d. Give the key a cobalt finish, a six-arm white inlay and a nine-turn spring. Keep the 12-second loop. Show me six stills and export the animated GLB.'
+  },
+  {
+    id: 'hui', dir: 'stage', poster: 11.84,
+    text: 'Two koi circle a red sun. Fly through it to a river in the mountains. Canvas draws every scale and reflection.',
+    prompt: 'Use vibe-motion to init hui. Thin the school to 120 fish, turn the sun amber and change the title to 潮. Keep the 18-second camera move and show me six stills before rendering.'
+  },
   { id: 'terminal-cli', dir: 'launch', text: 'Giant terminal type, then every frame of the render on one screen. For command-line tools.' },
   { id: 'swiss-grid', dir: 'launch', text: 'Red, black, white and one set of rings on a real grid. For a manifesto or a claim.' },
   { id: 'true-diffusion', dir: 'compute', cls: 'big', text: 'A picture is scattered into noise and sampled back, square by square. Real diffusion, computed in the page.' },
@@ -269,14 +279,45 @@ const side = Object.assign(document.createElement('div'), { className: 'side' })
 const screens = TEMPLATES.map((tpl) => {
   const url = `${ROOT}templates/${tpl.dir}/${tpl.id}/index.html`;
   const el = document.createElement('article');
+  el.id = tpl.id;
   el.className = `tpl ${tpl.cls || ''}`;
-  const links = `<div class="links"><a href="${url}">Open</a><button class="plain" data-copy="${CLI} init ${tpl.id} ./my-video">Copy init command</button></div>`;
+  const source = `https://github.com/Transcendo/vibe-motion/tree/main/templates/${tpl.dir}/${tpl.id}`;
+  const links = `<div class="links"><a href="${url}">Open</a><button class="plain" data-copy="${CLI} init ${tpl.id} ./my-video">Copy init command</button><a href="${source}">Source</a></div>`;
   el.innerHTML = `<div class="screen"><iframe title="${tpl.id} template" tabindex="-1"></iframe><i></i><output></output></div>`
     + (tpl.text ? `<h3>${tpl.id}</h3><p>${tpl.text}</p>${links}` : '');
   (tpl.cls === 'tall' ? side : wall).append(el);
   const screen = el.querySelector('.screen');
+  if (tpl.prompt) {
+    const button = document.createElement('button');
+    button.className = 'plain';
+    button.textContent = 'Copy remix prompt';
+    button.dataset.copy = tpl.prompt;
+    el.querySelector('.links').append(button);
+  }
+  if (tpl.id === 'switch-3d') {
+    const download = document.createElement('button');
+    download.className = 'plain';
+    download.textContent = 'Download GLB';
+    download.onclick = async () => {
+      download.disabled = true;
+      try {
+        const { switchGlb } = await import(ROOT + 'templates/launch/switch-3d/glb.js');
+        const link = document.createElement('a');
+        link.download = 'switch-3d.glb';
+        link.href = URL.createObjectURL(new Blob([switchGlb()], { type: 'model/gltf-binary' }));
+        link.click();
+        setTimeout(() => URL.revokeObjectURL(link.href), 30000);
+        download.textContent = 'Download GLB';
+      } catch {
+        download.textContent = 'Retry GLB download';
+      } finally {
+        download.disabled = false;
+      }
+    };
+    el.querySelector('.links').append(download);
+  }
   if (!tpl.text) el.after(editor(tpl.id, links));
-  const s = { id: tpl.id, dir: `${ROOT}templates/${tpl.dir}/${tpl.id}/`, screen, frame: el.querySelector('iframe'), line: el.querySelector('i'), out: el.querySelector('output'), url: `${url}?embed=1&paused=1`, seen: false, held: null, part: null, from: 0 };
+  const s = { id: tpl.id, dir: `${ROOT}templates/${tpl.dir}/${tpl.id}/`, poster: tpl.poster, screen, frame: el.querySelector('iframe'), line: el.querySelector('i'), out: el.querySelector('output'), url: `${url}?embed=1&paused=1`, seen: false, held: null, part: null, from: 0 };
   const hold = (e) => {
     const r = screen.getBoundingClientRect();
     s.held = clamp((e.clientX - r.left) / r.width);
@@ -287,7 +328,7 @@ const screens = TEMPLATES.map((tpl) => {
   for (const n of ['pointerleave', 'pointercancel']) screen.addEventListener(n, () => { s.held = null; screen.classList.remove('held'); });
   return s;
 });
-side.insertAdjacentHTML('beforeend', `<div class="own"><h3>Write the seventh.</h3><p>A scene is one HTML file that can answer a question: what does the picture look like at t?</p><pre>window.seek = (t) => {
+side.insertAdjacentHTML('beforeend', `<div class="own"><h3>Build your own.</h3><p>Start with one HTML page. Give it a time and draw the scene at that instant.</p><pre>window.seek = (t) => {
   ball.style.top = bounce(t);
 };</pre><p><a href="https://github.com/Transcendo/vibe-motion/blob/main/skills/vibe-motion/references/scene-contract.md">Read the scene contract</a></p></div>`);
 wall.append(side);
@@ -371,7 +412,7 @@ document.addEventListener('click', async (e) => {
   const label = b.querySelector('b') || b;
   const was = (label.dataset.was ??= label.textContent);
   try { await navigator.clipboard.writeText(b.dataset.copy); label.textContent = 'Copied'; }
-  catch { label.textContent = 'Press ⌘C'; getSelection().selectAllChildren(b.firstElementChild || b); }
+  catch { window.prompt('Copy this text', b.dataset.copy); }
   clearTimeout(b.timer);
   b.timer = setTimeout(() => (label.textContent = was), 1400);
 });
@@ -552,14 +593,21 @@ function tick(now) {
 
   if (t > CUES.gallery - 1) for (const s of screens) {
     if (!s.seen) continue;
+    // Preload nearby scenes but only draw those on screen.
+    const rect = s.screen.getBoundingClientRect();
+    if (rect.bottom <= 0 || rect.top >= vh) continue;
     const w = s.frame.contentWindow;
     if (!w || typeof w.seek !== 'function' || !w.__VIBE_READY__) continue;
     const dur = w.__SCENE_META__?.duration || 12;
     const p = s.part;
     const at = s.held !== null ? s.held * dur
       : p ? (still ? p.read : p.part[0] + (p.read - p.part[0] + (now - s.from) / 1000) % (p.part[1] - p.part[0]))
-      : still ? dur * 0.8 : (now / 1000) % dur;
-    w.seek(at);
+      : still ? s.poster ?? dur * 0.8 : (now / 1000) % dur;
+    if (at !== s.drawnAt || s.drawnFrame !== s.frame) {
+      w.seek(at);
+      s.drawnAt = at;
+      s.drawnFrame = s.frame;
+    }
     if (s.held !== null) { s.line.style.left = `calc(${s.held * 100}% - 1px)`; s.out.textContent = `seek(${at.toFixed(2)})`; }
   }
   requestAnimationFrame(tick);
