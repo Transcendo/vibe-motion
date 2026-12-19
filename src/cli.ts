@@ -93,7 +93,12 @@ async function main(): Promise<void> {
       console.log(`Initialized "${res.template.id}" into ${res.targetDir}`);
       // However this file was started, starting it the same way again works.
       const self = `node ${path.relative(process.cwd(), process.argv[1]) || process.argv[1]}`;
-      console.log(`Next:\n  1. Edit ${res.targetDir}/skeleton.js\n  2. Run: ${self} lint ${res.entryHtml}\n  3. Run: ${self} sheet ${res.entryHtml}\n  4. Run: ${self} render ${res.entryHtml}`);
+      const pkgRoot = path.resolve(path.dirname(process.argv[1]), '..');
+      const mixCli = `node ${path.relative(process.cwd(), path.join(pkgRoot, 'audio', 'mix.mjs')) || path.join(pkgRoot, 'audio', 'mix.mjs')}`;
+      const audioHint = res.scorePath
+        ? `\n  Optional sound: ${mixCli} ${res.scorePath} --scene ${path.join(res.targetDir, 'skeleton.js')} -o ${path.join(res.targetDir, 'out', 'mix.wav')}`
+        : '';
+      console.log(`Next:\n  1. Edit ${res.targetDir}/skeleton.js\n  2. Run: ${self} lint ${res.entryHtml}\n  3. Run: ${self} sheet ${res.entryHtml}\n  4. Run: ${self} render ${res.entryHtml}${audioHint}`);
     }
     return;
   }

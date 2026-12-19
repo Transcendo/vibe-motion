@@ -5,19 +5,25 @@
 <h1 align="center">vibe-motion</h1>
 
 <p align="center">
-  一套 HTML 动画模板：编程 Agent 来改、来查，再一帧一帧精确渲染成 MP4。
+  把你正在用的编程 Agent 变成确定性 60 帧有声视频工作室——专攻<strong>产品宣传片</strong>、<strong>Vibe Coding 硬核科普</strong>与 <strong>3D 机械拆解讲解</strong>。
 </p>
 
 <p align="center">
   <a href="https://transcendo.github.io/vibe-motion/"><strong>在线看效果</strong></a> ·
   <a href="README.md">English</a> ·
+  <a href="PLAN.zh-CN.md">总体规划</a> ·
+  <a href="skills/vibe-motion/references/ecosystem-and-3d-index.md">3D 与开源生态索引</a> ·
   <a href="skills/vibe-motion/SKILL.md">Agent 技能</a> ·
   <a href="LICENSE">MIT</a>
 </p>
 
-选一个模板，在一个文件里改字，看六张定帧点头，拿到 1080p60 的 MP4。想要声音，就用仓库里 52 个原创声音配上。
+直接让裸模型写网页录屏，往往卡在**重计算掉帧、文字重叠出框、纯手搓复杂 3D 易崩、哑巴无声**四道坎。`vibe-motion` 不重复造轮子——把 Web / Three.js / 参数化 CAD / 数学可视化等成熟开源巨轮接入纯函数 `window.seek(t)` 帧时钟，配上无头浏览器排版防撞检查（`lint`）、3D 工程引线标注（`runtime/callout.js`）、六帧审片图（`sheet`）和 52 个 MIT 原创合成声音（`audio/`），重点帮你快速搞定三件事：
 
-它就跑在你现在用的 Agent 里（Claude Code、Codex、Gemini CLI、Cursor、Cline），不用另配 API key。
+1. **产品宣发与宣传片**：新产品、开源项目、CLI 工具或活动上线，从 `README` 快速编译出带踩点配乐的 `16:9` 发布大片或 `9:16` 竖屏宣发卡。
+2. **Vibe Coding 日更科普**：今天讲透一个 AI 采样直觉、明天演算一个数理或系统机制，真代码逐帧精确驱动，告别盲盒抽卡。
+3. **3D 机械与小玩意儿拆解**：拆解机械轴体、齿轮机构或硬件产品（支持参数化建模、直接桥接外部 CC0 `.glb` 模型，或一键导出带动画 `.glb` 进 Blender），既是高完播率硬核讲解，也是极具质感的硬科技产品宣传。
+
+它就跑在你现在用的 Agent 里（Claude Code、Codex、Gemini / Antigravity、Cursor、Cline），**无需另配任何模型 API Key**。
 
 ## 八个模板
 
@@ -179,16 +185,24 @@ export const SKELETON = {
 
 每条命令都支持 `--json`。
 
+## 站在巨人肩膀上：开源生态接入与 3D 资源索引
+
+我们不重复造轮子——`vibe-motion` 只提供确定性帧编译母机、3D/2D 防碰撞排版检查与采样级配乐混音，你可以直接把海量成熟开源轮子和免版权 3D 资产接进 `window.seek(t)`（详见[生态桥接与 CC0 资源索引](skills/vibe-motion/references/ecosystem-and-3d-index.md)）：
+
+- **3D 机械与 CAD 生态**：直接接入 **Three.js**（`GLTFLoader` + `AnimationMixer.setTime(t)`）拆解多节点 `.glb` 机械总成，或用 **`@jscad/modeling` / `replicad` / `manifold-3d`** 生成参数化齿轮与剖切件，配合 `./runtime/callout.js` 自动排布不重叠的 2D 工程引线标签，并与 **Blender** 双向互通 `.glb`。
+- **海量免版权（CC0 / Public Domain）模型与材质直查**：索引直达 [Khronos `glTF-Sample-Assets`](https://github.com/KhronosGroup/glTF-Sample-Assets)、[Poly Haven](https://polyhaven.com/)（影棚 HDRI 与金属贴图）、[ambientCG](https://ambientcg.com/)、[Kenney 3D](https://kenney.nl/assets/category:3D)、[NASA 3D](https://github.com/nasa/NASA-3D-Resources) 与 [Smithsonian 3D](https://3d.si.edu/)（精密钟表与科学仪器扫描）。
+- **2D 动效、公式与图表**：无缝衔接 **Anime.js v4**（MIT，`.seek(t * 1000)`）、**KaTeX**、**D3**、**Shiki** 与 **Lucide / Simple Icons**（附许可证排雷指南，保持 100% 商用合规）。
+
 ## 自己写模板
 
-先读[场景约定](skills/vibe-motion/references/scene-contract.md)，只有一页。想把模板收进这个仓库，再读 [AGENTS.md](AGENTS.md)；后续计划在 [PLAN.md](PLAN.md)。
+先读[场景约定](skills/vibe-motion/references/scene-contract.md)，只有一页；接入外部 3D/动效库可查[生态索引](skills/vibe-motion/references/ecosystem-and-3d-index.md)。想把模板收进这个仓库，再读 [AGENTS.md](AGENTS.md)；总体路线图与多模型分工见 [PLAN.zh-CN.md](PLAN.zh-CN.md)。
 
 ```text
-templates/   launch, compute, stage, pulse
-runtime/     播放器、缓动、带种子的随机数、可重复的文字绘制
+templates/   launch, compute, stage, pulse（共 8 套首发模板）
+runtime/     播放器、缓动、带种子的随机数、可重复文字绘制、3D 投影防撞引线(callout.js)
 audio/       52 个原创声音、每个模板一份混音时间表、混音脚本、试听页和配乐比较页
 src/         命令行：Chrome 截帧、lint、审片图、ffmpeg
-skills/      Agent 技能和参考文档
+skills/      Agent 技能、场景约定与开源 3D/动效生态索引
 site/        主页
 tests/       npm run verify 会构建、测试并检查每个模板
 ```

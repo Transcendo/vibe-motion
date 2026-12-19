@@ -6,6 +6,7 @@ import { TemplateManifest, TemplatePack } from './types.js';
 const PKG_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const TEMPLATES_DIR = path.join(PKG_ROOT, 'templates');
 const RUNTIME_DIR = path.join(PKG_ROOT, 'runtime');
+const SCORES_DIR = path.join(PKG_ROOT, 'audio', 'scores');
 
 const PACKS: TemplatePack[] = ['launch', 'compute', 'stage', 'pulse'];
 
@@ -60,10 +61,12 @@ export interface InitTemplateResult {
   template: TemplateManifest;
   targetDir: string;
   entryHtml: string;
+  scorePath?: string;
 }
 
 /**
- * Copies a template + self-contained runtime/ directory into user's project (`shadcn/ui` style).
+ * Copies a template + self-contained runtime/ directory (+ editable score.json when available)
+ * into user's project (`shadcn/ui` style).
  */
 export function initTemplate(templateId: string, targetDirArg?: string): InitTemplateResult {
   const tpl = findTemplate(templateId);
@@ -82,6 +85,14 @@ export function initTemplate(templateId: string, targetDirArg?: string): InitTem
   copyDirRecursive(tpl.dirPath, targetDir);
   copyDirRecursive(RUNTIME_DIR, path.join(targetDir, 'runtime'));
 
+  let scorePath: string | undefined;
+  const bundledScore = path.join(SCORES_DIR, `${tpl.id}.json`);
+  const targetScore = path.join(targetDir, 'score.json');
+  if (fs.existsSync(bundledScore) && !fs.existsSync(targetScore)) {
+    fs.copyFileSync(bundledScore, targetScore);
+    scorePath = targetScore;
+  }
+
   // Rewrite any ../../../runtime/ relative paths to local ./runtime/ so copied folder is 100% standalone
   for (const fileName of fs.readdirSync(targetDir)) {
     if (!/\.(html|js|mjs)$/.test(fileName)) continue;
@@ -97,6 +108,7 @@ export function initTemplate(templateId: string, targetDirArg?: string): InitTem
   return {
     template: tpl,
     targetDir,
-    entryHtml: path.join(targetDir, 'index.html')
+    entryHtml: path.join(targetDir, 'index.html'),
+    scorePath
   };
 }

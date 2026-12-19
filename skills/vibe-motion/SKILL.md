@@ -28,6 +28,7 @@ Zero LLM API keys are required—all reasoning and code edits happen natively in
    - **`stage` pack** (`sitcom-dialogue`): 2D character dialogue scenes and episodic shorts (compatible with SoulReel `script.json`, see [references/soulreel-adapter.md](references/soulreel-adapter.md)).
    - **`stage` pack** (`hui`): An 18-second Canvas ink film. Edit the two koi palettes, school size, seed, title and seal in `skeleton.js`. Use one short title and two seal glyphs.
    - **`pulse` pack** (`receipt-ticker`): Vertical `1080x1920` (`9:16`) fast-paced event promos and social cards.
+   - **External 3D / CAD / Math / UI Wheels**: Do **not** reinvent raw WebGL loaders, CAD kernels, or math typesetters from scratch when dismantling 3D gizmos or building complex explainers—check [references/ecosystem-and-3d-index.md](references/ecosystem-and-3d-index.md) for drop-in `window.seek(t)` bridges (Three.js + `.glb`, `@jscad/modeling`, Anime.js, KaTeX, D3), `runtime/callout.js` collision-free 3D leader labels, and CC0 mechanical asset repositories.
 3. Scaffold a self-contained working directory (`shadcn/ui` style—includes its own `./runtime/`):
    ```bash
    node ~/.vibe-motion/dist/cli.js init <template-id> ./my-video
@@ -44,10 +45,10 @@ Zero LLM API keys are required—all reasoning and code edits happen natively in
 
 ### Optional sound before review
 
-When sound is requested, start with the bundled audio kit. From the CLI checkout, read `audio/catalog.json` for IDs and `audio/scores/<template-id>.json` for an editable example when available. Copy the score to the project. Match its duration and cue times to the edited scene. Each `at` is the accent in seconds, including for effects with a lead-in. Omit `music` for effects only.
+When sound is requested, start with the bundled audio kit (`init` automatically drops an editable `./my-video/score.json` when the template has one; read `~/.vibe-motion/audio/catalog.json` for all 52 sound IDs). Match its duration and cue times to the edited scene—or pass `--scene ./my-video/skeleton.js` to follow named beats automatically. Each `at` is the accent in seconds, including for effects with a lead-in. Omit `music` for effects only.
 
 ```bash
-node ~/.vibe-motion/audio/mix.mjs ./my-video/score.json -o ./my-video/out/mix.wav
+node ~/.vibe-motion/audio/mix.mjs ./my-video/score.json --scene ./my-video/skeleton.js -o ./my-video/out/mix.wav
 ```
 
 If the user wants choices, keep the picture and cue times fixed and offer three contrasting loops from the catalog. For an explainer try `--music loop-letter`, `--music loop-orbit` and `--music loop-horizon`. Then compare effects separately with `--sfx original`, `--sfx soft`, `--sfx bold` or `--sfx none`. The [sound check](https://transcendo.github.io/vibe-motion/audio/compare.html) plays these choices against the same picture.

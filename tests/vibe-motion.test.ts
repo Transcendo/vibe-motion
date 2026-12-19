@@ -3,6 +3,8 @@ import os from 'node:os';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 // @ts-expect-error plain ESM runtime module
+import { layoutCallouts, projectMat4 } from '../runtime/callout.js';
+// @ts-expect-error plain ESM runtime module
 import { clamp, easeOutCubic, mulberry32, seg, spring } from '../runtime/easing.js';
 import { lintScene } from '../src/browser/dom-lint.js';
 import { runDoctor } from '../src/browser/locate-chrome.js';
@@ -42,7 +44,7 @@ describe('template registry & standalone init', () => {
     ]);
   });
 
-  it('scaffolds a standalone template copy with vendored ./runtime/', () => {
+  it('scaffolds a standalone template copy with vendored ./runtime/ and editable score.json', () => {
     const tmpRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'vibe-init-test-'));
     const target = path.join(tmpRoot, 'my-keynote');
     try {
@@ -50,6 +52,9 @@ describe('template registry & standalone init', () => {
       expect(fs.existsSync(res.entryHtml)).toBe(true);
       expect(fs.existsSync(path.join(target, 'runtime', 'player.js'))).toBe(true);
       expect(fs.existsSync(path.join(target, 'runtime', 'easing.js'))).toBe(true);
+      expect(fs.existsSync(path.join(target, 'runtime', 'callout.js'))).toBe(true);
+      expect(res.scorePath).toBe(path.join(target, 'score.json'));
+      expect(fs.existsSync(path.join(target, 'score.json'))).toBe(true);
 
       const html = fs.readFileSync(res.entryHtml, 'utf8');
       expect(html).toContain('./runtime/player.js');
@@ -57,6 +62,34 @@ describe('template registry & standalone init', () => {
     } finally {
       fs.rmSync(tmpRoot, { recursive: true, force: true });
     }
+  });
+});
+
+describe('runtime/callout 3D-to-2D engineering labels', () => {
+  it('projects 3D coordinates deterministically and separates bunched mechanical part labels inside safe margins', () => {
+    const identity = [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1];
+    const center = projectMat4([0, 0, 0], identity, 1920, 1080);
+    expect(center).toEqual({ x: 960, y: 540, ndcZ: 0, visible: true });
+
+    const bunched = [
+      { id: 'cap', x: 1120, y: 520 },
+      { id: 'housing', x: 1118, y: 525 },
+      { id: 'stem', x: 1124, y: 530 },
+      { id: 'spring', x: 1115, y: 535 },
+      { id: 'leaf', x: 780, y: 1060 }
+    ];
+    const placed = layoutCallouts(bunched, { width: 1920, height: 1080, minGap: 88 });
+    const right = placed.filter((p: { side: string }) => p.side === 'right').sort((a: { labelY: number }, b: { labelY: number }) => a.labelY - b.labelY);
+    expect(right).toHaveLength(4);
+    for (let i = 1; i < right.length; i++) {
+      expect(right[i].labelY - right[i - 1].labelY).toBeGreaterThanOrEqual(87.9);
+    }
+    for (const item of placed) {
+      expect(item.labelY).toBeGreaterThanOrEqual(Math.round(1080 * 0.13));
+      expect(item.labelY).toBeLessThanOrEqual(Math.round(1080 * 0.87));
+    }
+    // Identical regardless of repeated calls
+    expect(layoutCallouts(bunched, { width: 1920, height: 1080, minGap: 88 })).toEqual(placed);
   });
 });
 

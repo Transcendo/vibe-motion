@@ -5,19 +5,25 @@
 <h1 align="center">vibe-motion</h1>
 
 <p align="center">
-  HTML motion templates your coding agent edits, checks and renders to MP4, one exact frame at a time.
+  Turn the coding agent you already use into a deterministic 60fps scored video studio—built for <strong>Product Launch Trailers</strong>, <strong>Daily Vibe Coding Explainers</strong>, and <strong>3D Mechanical Teardowns</strong>.
 </p>
 
 <p align="center">
   <a href="https://transcendo.github.io/vibe-motion/"><strong>See it run</strong></a> ·
   <a href="README.zh-CN.md">简体中文</a> ·
+  <a href="PLAN.md">Master plan</a> ·
+  <a href="skills/vibe-motion/references/ecosystem-and-3d-index.md">3D &amp; ecosystem index</a> ·
   <a href="skills/vibe-motion/SKILL.md">Agent skill</a> ·
   <a href="LICENSE">MIT</a>
 </p>
 
-Pick a template. Change the words in one file. Approve six stills. Get a 1080p60 MP4, scored from 52 original sounds if you want sound.
+Raw LLM webpage recordings fail in production: heavy frames drop, copy collides off-screen, handwritten 3D shaders get brittle, and mute clips lose viewers. Instead of reinventing existing ecosystems, `vibe-motion` connects the web's best permissive wheels (HTML/Canvas, Three.js `.glb` assemblies, parametric CAD, math &amp; chart libraries) to a pure `window.seek(t)` frame clock, headless Chrome layout linting (`lint`), collision-free 3D engineering callouts (`runtime/callout.js`), 6-frame review sheets (`sheet`), and 52 MIT synthesized sounds (`audio/`) for three high-impact jobs:
 
-It runs inside the agent you already use (Claude Code, Codex, Gemini CLI, Cursor, Cline), so there is no API key to set up.
+1. **Product Launch &amp; Promo Videos**: Turn a `README`, feature brief, CLI demo, or UI showcase into a scored `16:9` launch trailer or `9:16` social promo in minutes.
+2. **Daily Vibe Coding Explainers**: Ship continuous technical, mathematical, and AI visual explainers driven by real per-frame computation.
+3. **3D Mechanical &amp; Gizmo Teardowns**: Dismantle switches, gear trains, shutters, or hardware products in exploded 3D views (bridge external CC0 `.glb` assemblies or export animated `.glb`s straight to Blender)—doubling as viral explainers and crisp hardware promos.
+
+It runs inside the agent you already use (Claude Code, Codex, Gemini / Antigravity, Cursor, Cline), with **zero LLM API keys** to set up.
 
 ## Eight templates
 
@@ -179,16 +185,24 @@ A template is a page with one function, `window.seek(t)`. Give it a time and it 
 
 Every command takes `--json`.
 
+## Don't reinvent the wheel: 3D, CAD & motion ecosystem index
+
+`vibe-motion` provides the deterministic capture, layout lint, 3D callout projection, and `48 kHz` audio-sync glue so your agent can plug straight into mature MIT / CC0 ecosystems (see the [Ecosystem Bridges & Permissive 3D Index](skills/vibe-motion/references/ecosystem-and-3d-index.md)):
+
+- **3D & Parametric Mechanical CAD**: Drive multi-node `.glb` exploded views with **Three.js** (`GLTFLoader` + `AnimationMixer.setTime(t)`), generate gears and boolean cutaways with **`@jscad/modeling` / `replicad` / `manifold-3d`**, attach collision-free 2D leader labels via `./runtime/callout.js`, and round-trip animated `.glb` files with **Blender**.
+- **Curated CC0 / Public Domain 3D & PBR Repositories**: Direct lookup index for [Khronos `glTF-Sample-Assets`](https://github.com/KhronosGroup/glTF-Sample-Assets), [Poly Haven](https://polyhaven.com/) (studio HDRIs & metals), [ambientCG](https://ambientcg.com/), [Kenney 3D](https://kenney.nl/assets/category:3D), [NASA 3D](https://github.com/nasa/NASA-3D-Resources), and [Smithsonian Open Access 3D](https://3d.si.edu/).
+- **2D Motion, Math & Code**: Drop-in `window.seek(t)` patterns for **Anime.js v4** (MIT, `.seek(t * 1000)`), **KaTeX**, **D3**, **Shiki**, and **Lucide / Simple Icons**, complete with license guardrails to keep every project 100% commercial-safe.
+
 ## Write your own
 
-Read the [scene contract](skills/vibe-motion/references/scene-contract.md). It is one page. If you want a template in this repository, read [AGENTS.md](AGENTS.md) too; planned work is in [PLAN.md](PLAN.md).
+Read the [scene contract](skills/vibe-motion/references/scene-contract.md) (one page) and the [3D & ecosystem index](skills/vibe-motion/references/ecosystem-and-3d-index.md). If you want a template in this repository, read [AGENTS.md](AGENTS.md) too; the full roadmap and multi-model studio workflow are in [PLAN.md](PLAN.md).
 
 ```text
-templates/   launch, compute, stage, pulse
-runtime/     player, easing, seeded random, repeatable type
+templates/   launch, compute, stage, pulse (8 founding templates)
+runtime/     player, easing, seeded random, repeatable type, 3D callout leaders (callout.js)
 audio/       52 original sounds, a score per template, the mixer, the listening and comparison pages
 src/         the command line: Chrome capture, lint, contact sheet, ffmpeg
-skills/      the agent skill and its references
+skills/      the agent skill, scene contract, and 3D/ecosystem index
 site/        the home page
 tests/       npm run verify builds, tests and lints every template
 ```
