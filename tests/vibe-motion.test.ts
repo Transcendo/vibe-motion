@@ -99,7 +99,9 @@ describe('headless DOM linter', () => {
       expect(report.errors, `Lint errors in ${tpl.id}: ${JSON.stringify(report.errors)}`).toEqual([]);
       expect(report.ok).toBe(true);
     }
-  });
+    // keynote-glass ray-traces its glass in WebGL. On a CI runner with no GPU that runs on the CPU,
+    // and linting it alone can take most of the default 30 s.
+  }, 180_000);
 
   it.skipIf(!hasChrome)('catches forbidden CSS transition and overlapping text', async () => {
     const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'vibe-lint-bad-'));
