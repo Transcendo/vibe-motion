@@ -15,7 +15,7 @@
   <a href="LICENSE">MIT</a>
 </p>
 
-Pick a template. Change the words in one file. Approve six stills. Get a 1080p60 MP4.
+Pick a template. Change the words in one file. Approve six stills. Get a 1080p60 MP4, scored from 34 original sounds if you want sound.
 
 It runs inside the agent you already use (Claude Code, Codex, Gemini CLI, Cursor, Cline), so there is no API key to set up.
 
@@ -60,7 +60,7 @@ It runs inside the agent you already use (Claude Code, Codex, Gemini CLI, Cursor
   </tr>
 </table>
 
-These previews are small and run at 10 to 15 frames a second. On the [home page](https://transcendo.github.io/vibe-motion/) the real templates run at full speed, and you can type your own words into one.
+These previews are small and run at 10 to 15 frames a second. On the [home page](https://transcendo.github.io/vibe-motion/) the real templates run at full speed with their scores, and you can type your own words into one.
 
 ## Start
 
@@ -72,7 +72,7 @@ npx skills add Transcendo/vibe-motion
 
 Then ask for a film:
 
-> Use vibe-motion to turn our README into a 12-second launch video. Show me the contact sheet before you render.
+> Use vibe-motion to turn our README into a 12-second launch video with sound. Show me the contact sheet before you render.
 
 The skill tells the agent to stop at the contact sheet and wait for your yes.
 
@@ -105,6 +105,8 @@ node audio/mix.mjs audio/scores/terminal-cli.json -o out/terminal.wav
 node dist/cli.js render templates/launch/terminal-cli/index.html --preview --audio out/terminal.wav -o out/terminal.mp4
 ```
 
+A score is a short JSON list of sounds and the seconds they land on. When you change a scene's timing in `skeleton.js`, move the matching cues in your copy of the score. For a film in another tool, `node audio/mix.mjs --export out/wav` writes every sound as its own WAV.
+
 ## What you edit
 
 Each template keeps its words and timing in `skeleton.js` and its look in `index.html`. Most films only need the first one.
@@ -129,7 +131,7 @@ Type sizes itself to the frame, so a longer headline gets smaller instead of spi
 
 A template is a page with one function, `window.seek(t)`. Give it a time and it draws that moment, whatever it drew before. There are no CSS transitions, no timers and no unseeded randomness.
 
-- **`render`** sets `t`, waits for the paint, takes the picture and pipes it to ffmpeg. A slow computer takes longer. It doesn't drop frames.
+- **`render`** sets `t`, waits for the paint, takes the picture and pipes it to ffmpeg. A slow computer takes longer. It doesn't drop frames. A sound written for second 9.4 starts at sample 451,200 of 48,000 a second, so it lands on the frame drawn for 9.4.
 - **`lint`** opens the page in headless Chrome and measures every line of text at the key frames and between them. It reports collisions, text outside the frame and forbidden CSS transitions, so even a model that can't see images can fix its own layout.
 - **`sheet`** puts the key frames on one PNG, so you can say no before anyone waits for a full render.
 
@@ -154,6 +156,7 @@ Read the [scene contract](skills/vibe-motion/references/scene-contract.md). It i
 ```text
 templates/   launch, compute, stage, pulse
 runtime/     player, easing, seeded random, repeatable type
+audio/       34 original sounds, a score per template, the mixer and the listening page
 src/         the command line: Chrome capture, lint, contact sheet, ffmpeg
 skills/      the agent skill and its references
 site/        the home page

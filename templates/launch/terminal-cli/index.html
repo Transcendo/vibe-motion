@@ -142,7 +142,9 @@
     function card(t, x, y, w) {
       const z = w / W;
       rect(INK, x, y, w, H * z + 1);
-      for (let k = 0; k < 4; k++) frame((k + (((t - filled) / 3.2) % 1)) / 4, x + k * strip * z, y, strip * z);
+      // The card shows up a few frames before `filled`, so keep the phase positive.
+      const phase = ((((t - filled) / 3.2) % 1) + 1) % 1;
+      for (let k = 0; k < 4; k++) frame((k + phase) / 4, x + k * strip * z, y, strip * z);
       print(output, x + M * z, y + outBase * z, outSize * z, SCREEN);
       print(note, x + M * z, y + (H - M) * z, noteSize * z, PAPER);
     }

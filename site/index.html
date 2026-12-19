@@ -195,7 +195,7 @@
 
   <section class="say" data-in="55.4" data-out="62.4">
     <h2>Every frame is stepped. None is&nbsp;recorded.</h2>
-    <p>The renderer sets <code>t</code>, waits for the paint, takes the picture and pipes it to ffmpeg. A slow laptop takes longer. It doesn’t drop frames.</p>
+    <p>The renderer sets <code>t</code>, waits for the paint, takes the picture and pipes it to ffmpeg. Sound is mixed to the sample on the same clock. A slow laptop takes longer. It doesn’t drop frames.</p>
   </section>
 
   <div id="reel"></div>
@@ -203,7 +203,7 @@
   <section id="templates">
     <div class="head">
       <h2>Six templates, running&nbsp;now.</h2>
-      <p>These are the real pages, not recordings. Move across one to scrub it. Copy one into your project and it brings its own runtime along.</p>
+      <p>These are the real pages, not recordings. Move across one to scrub it, or play it with its own score, mixed here from <a id="library" href="../audio/">34 original sounds</a>. Copy one into your project and it brings its own runtime along.</p>
     </div>
     <div class="wall" id="wall"></div>
   </section>
@@ -218,7 +218,7 @@
         </div>
         <div>
           <h3>Then ask Claude Code, Codex, Gemini or Cursor</h3>
-          <button class="cmd wrap" data-copy="Use vibe-motion to turn our README into a 12-second launch video. Show me the contact sheet before you render."><span>Use vibe-motion to turn our README into a 12-second launch video. Show me the contact sheet before you render.</span><b>Copy</b></button>
+          <button class="cmd wrap" data-copy="Use vibe-motion to turn our README into a 12-second launch video with sound. Show me the contact sheet before you render."><span>Use vibe-motion to turn our README into a 12-second launch video with sound. Show me the contact sheet before you render.</span><b>Copy</b></button>
         </div>
         <div>
           <h3>Or run it yourself, with Node 22, Chrome and ffmpeg</h3>
@@ -252,7 +252,7 @@ const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
 // On GitHub Pages this file sits next to templates/; in the repo it is one level down.
 const ROOT = /\/site\/[^/]*$/.test(location.pathname) ? '../' : './';
 
-$('sounds').href = ROOT + 'audio/';
+$('sounds').href = $('library').href = ROOT + 'audio/';
 
 /* ---------- templates */
 const CLI = 'node dist/cli.js';
@@ -270,7 +270,7 @@ const screens = TEMPLATES.map((tpl) => {
   const url = `${ROOT}templates/${tpl.dir}/${tpl.id}/index.html`;
   const el = document.createElement('article');
   el.className = `tpl ${tpl.cls || ''}`;
-  const links = `<div class="links"><a href="${url}">Open</a><button class="plain" data-copy="${CLI} init ${tpl.id} ./my-video">Copy init command</button></div>`;
+  const links = `<div class="links"><a href="${url}">Open</a><button class="plain" data-copy="${CLI} init ${tpl.id} ./my-video">Copy init command</button><button class="plain" data-sound="${tpl.id}" aria-pressed="false">Play with sound</button></div>`;
   el.innerHTML = `<div class="screen"><iframe title="${tpl.id} template" tabindex="-1"></iframe><i></i><output></output></div>`
     + (tpl.text ? `<h3>${tpl.id}</h3><p>${tpl.text}</p>${links}` : '');
   (tpl.cls === 'tall' ? side : wall).append(el);
@@ -278,6 +278,7 @@ const screens = TEMPLATES.map((tpl) => {
   if (!tpl.text) el.after(editor(tpl.id, links));
   const s = { id: tpl.id, dir: `${ROOT}templates/${tpl.dir}/${tpl.id}/`, screen, frame: el.querySelector('iframe'), line: el.querySelector('i'), out: el.querySelector('output'), url: `${url}?embed=1&paused=1`, seen: false, held: null, part: null, from: 0 };
   const hold = (e) => {
+    if (sound.on === s) return; // the score has the playhead
     const r = screen.getBoundingClientRect();
     s.held = clamp((e.clientX - r.left) / r.width);
     screen.classList.add('held');
@@ -294,6 +295,7 @@ wall.append(side);
 const seer = new IntersectionObserver((es) => es.forEach((e) => {
   const s = screens.find((q) => q.screen === e.target);
   s.seen = e.isIntersecting;
+  if (!s.seen && sound.on === s) stopSound();
   if (s.seen && !s.loaded) { s.loaded = true; s.frame.src = s.url; }
 }), { rootMargin: '60% 0px' });
 screens.forEach((s) => seer.observe(s.screen));
@@ -330,7 +332,7 @@ const form = document.querySelector('.edit');
     if (f.name === 'value') box.append(row);
     (f.part[0] === 3.2 ? row : box).append(label);
     const show = () => { lead.part = f; lead.from = performance.now(); };
-    f.input.addEventListener('focus', show);
+    f.input.addEventListener('focus', () => { if (sound.on === lead) stopSound(); show(); });
     f.input.addEventListener('blur', () => { lead.part = null; });
     f.input.addEventListener('input', () => { clearTimeout(form.timer); form.timer = setTimeout(() => rebuild(show), 220); });
   }
@@ -361,7 +363,100 @@ const form = document.querySelector('.edit');
 })().catch((err) => { console.warn('Editing unavailable:', err.message); form.querySelector('fieldset').remove(); });
 form.addEventListener('submit', (e) => e.preventDefault());
 
-const byHand = `git clone https://github.com/Transcendo/vibe-motion\ncd vibe-motion\nnpm ci && npm run build\n${CLI} init true-diffusion ./my-video\n${CLI} render ./my-video/index.html -o launch.mp4`;
+const byHand = `git clone https://github.com/Transcendo/vibe-motion\ncd vibe-motion\nnpm ci && npm run build\n${CLI} init true-diffusion ./my-video\nnode audio/mix.mjs audio/scores/true-diffusion.json -o mix.wav\n${CLI} render ./my-video/index.html --audio mix.wav -o film.mp4`;
+
+/* ---------- sound: a template's score, mixed here by the rules of audio/mix.mjs */
+const sound = { ctx: null, decoder: null, catalog: null, clips: new Map(), mixes: new Map(), on: null, node: null, zero: 0, dur: 1 };
+const RATE = 48000;
+const level = (db = 0) => 10 ** (db / 20);
+function clip(item) {
+  if (!sound.clips.has(item.id)) {
+    sound.clips.set(item.id, fetch(`${ROOT}audio/${item.file}`)
+      .then((r) => { if (!r.ok) throw new Error(`${item.file}: ${r.status}`); return r.arrayBuffer(); })
+      .then((b) => sound.decoder.decodeAudioData(b)));
+  }
+  return sound.clips.get(item.id);
+}
+async function mix(id) {
+  sound.decoder ??= new OfflineAudioContext(2, 1, RATE);
+  sound.catalog ??= fetch(`${ROOT}audio/catalog.json`).then((r) => r.json());
+  const [{ clips }, score] = await Promise.all([sound.catalog, fetch(`${ROOT}audio/scores/${id}.json`).then((r) => r.json())]);
+  const byId = new Map(clips.map((c) => [c.id, c]));
+  const n = Math.round(score.duration * RATE);
+  const bus = new OfflineAudioContext(2, n, RATE);
+  const add = (buffer, db, when, from, loop) => {
+    const src = bus.createBufferSource();
+    const gain = bus.createGain();
+    src.buffer = buffer;
+    src.loop = loop;
+    gain.gain.value = level(db);
+    src.connect(gain).connect(bus.destination);
+    src.start(when, from);
+    return gain.gain;
+  };
+  if (score.music) {
+    const g = add(await clip(byId.get(score.music)), score.musicDb ?? -5, 0, 0, true);
+    // The loop fades in over 240 samples and out over the last quarter of the scene, at most 0.32 s.
+    const top = level(score.musicDb ?? -5);
+    const fade = Math.min(n / 4, RATE * 0.32) / RATE;
+    g.setValueAtTime(0, 0);
+    g.linearRampToValueAtTime(top, 240 / RATE);
+    g.setValueAtTime(top, score.duration - fade);
+    g.linearRampToValueAtTime(0, score.duration);
+  }
+  for (const c of score.cues ?? []) {
+    const item = byId.get(c.id);
+    // `at` is where the accent lands, so a clip with a lead-in starts early.
+    const start = Math.round(c.at * RATE) - Math.round(item.hit * RATE);
+    add(await clip(item), c.db ?? 0, Math.max(0, start) / RATE, Math.max(0, -start) / RATE, false);
+  }
+  const out = await bus.startRendering();
+  const ch = [out.getChannelData(0), out.getChannelData(1)];
+  let peak = 0;
+  for (const d of ch) for (const v of d) peak = Math.max(peak, Math.abs(v));
+  const k = Math.min(1, 26000 / 32768 / peak); // the headroom mix.mjs leaves
+  for (const d of ch) for (let i = 0; i < d.length; i++) d[i] *= k;
+  return out;
+}
+const label = (id, text, on) => document.querySelectorAll(`[data-sound="${id}"]`).forEach((b) => { b.textContent = text; b.setAttribute('aria-pressed', on); });
+function stopSound() {
+  if (!sound.on) return;
+  sound.node?.stop();
+  label(sound.on.id, 'Play with sound', false);
+  sound.on.screen.classList.remove('held');
+  sound.on = sound.node = null;
+}
+/** Seconds into the score that are reaching the speakers now. */
+const heard = () => {
+  const c = sound.ctx;
+  return Math.max(0, c.currentTime - (c.outputLatency || 0) - sound.zero) % sound.dur;
+};
+document.addEventListener('click', async (e) => {
+  const b = e.target.closest('[data-sound]');
+  if (!b) return;
+  const s = screens.find((q) => q.id === b.dataset.sound);
+  if (sound.on === s) return stopSound();
+  stopSound();
+  try {
+    sound.ctx ??= new AudioContext();
+    sound.ctx.resume();
+    label(s.id, 'Loading sound…', true);
+    if (!sound.mixes.has(s.id)) sound.mixes.set(s.id, mix(s.id));
+    const buffer = await sound.mixes.get(s.id);
+    if (b.textContent !== 'Loading sound…') return; // stopped or switched while loading
+    const node = sound.ctx.createBufferSource();
+    node.buffer = buffer;
+    node.loop = true;
+    node.connect(sound.ctx.destination);
+    Object.assign(sound, { on: s, node, zero: sound.ctx.currentTime + 0.06, dur: buffer.duration });
+    node.start(sound.zero);
+    label(s.id, 'Stop sound', true);
+  } catch (err) {
+    console.warn('Sound unavailable:', err.message);
+    sound.mixes.delete(s.id);
+    label(s.id, 'No sound in this browser', false);
+  }
+});
 $('byhand').dataset.copy = byHand;
 $('byhand').firstElementChild.textContent = byHand;
 
@@ -550,17 +645,24 @@ function tick(now) {
     $('play').querySelector('path').setAttribute('d', rolling ? ICON.pause : ICON.play);
   }
 
+  if (sound.on && t < CUES.gallery - 1) stopSound();
   if (t > CUES.gallery - 1) for (const s of screens) {
     if (!s.seen) continue;
     const w = s.frame.contentWindow;
     if (!w || typeof w.seek !== 'function' || !w.__VIBE_READY__) continue;
     const dur = w.__SCENE_META__?.duration || 12;
     const p = s.part;
-    const at = s.held !== null ? s.held * dur
+    const ear = sound.on === s ? heard() : null;
+    const at = ear !== null ? ear : s.held !== null ? s.held * dur
       : p ? (still ? p.read : p.part[0] + (p.read - p.part[0] + (now - s.from) / 1000) % (p.part[1] - p.part[0]))
       : still ? dur * 0.8 : (now / 1000) % dur;
-    w.seek(at);
-    if (s.held !== null) { s.line.style.left = `calc(${s.held * 100}% - 1px)`; s.out.textContent = `seek(${at.toFixed(2)})`; }
+    // A template that throws must not stop the rest of the page.
+    try { w.seek(at); } catch (err) { if (!s.failed) console.warn(`${s.id} at ${at}:`, err); s.failed = true; }
+    if (ear !== null || s.held !== null) {
+      s.screen.classList.add('held');
+      s.line.style.left = `calc(${(at / dur) * 100}% - 1px)`;
+      s.out.textContent = `seek(${at.toFixed(2)})`;
+    }
   }
   requestAnimationFrame(tick);
 }
@@ -655,7 +757,7 @@ if (start) {
   goTo(clamp(+start[1], 0, DUR));
   t = goal;
 } else goal = t = timeOf(scrollY);
-window.vibe = { seek: goTo, get t() { return t; } };
+window.vibe = { seek: goTo, get t() { return t; }, sound };
 requestAnimationFrame(tick);
 </script>
 <noscript><style>.say{position:static;padding:48px var(--edge)}#reel{display:none}#hud{display:none}</style></noscript>

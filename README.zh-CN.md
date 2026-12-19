@@ -15,7 +15,7 @@
   <a href="LICENSE">MIT</a>
 </p>
 
-选一个模板，在一个文件里改字，看六张定帧点头，拿到 1080p60 的 MP4。
+选一个模板，在一个文件里改字，看六张定帧点头，拿到 1080p60 的 MP4。想要声音，就用仓库里 34 个原创声音配上。
 
 它就跑在你现在用的 Agent 里（Claude Code、Codex、Gemini CLI、Cursor、Cline），不用另配 API key。
 
@@ -60,7 +60,7 @@
   </tr>
 </table>
 
-上面是缩小的预览，每秒只有 10 到 15 帧。[主页](https://transcendo.github.io/vibe-motion/)上跑的是全速的真模板，还能直接打字，看你自己的文案动起来。
+上面是缩小的预览，每秒只有 10 到 15 帧。[主页](https://transcendo.github.io/vibe-motion/)上跑的是全速的真模板，每个都能带着配乐播放，还能直接打字，看你自己的文案动起来。
 
 ## 开始用
 
@@ -72,7 +72,7 @@ npx skills add Transcendo/vibe-motion
 
 装好后直接说：
 
-> 用 vibe-motion 把我们的 README 做成一支 12 秒的发布视频。渲染之前，先给我看审片图。
+> 用 vibe-motion 把我们的 README 做成一支 12 秒、带声音的发布视频。渲染之前，先给我看审片图。
 
 这个技能要求 Agent 出完审片图就停下，等你点头再渲染。
 
@@ -105,6 +105,8 @@ node audio/mix.mjs audio/scores/terminal-cli.json -o out/terminal.wav
 node dist/cli.js render templates/launch/terminal-cli/index.html --preview --audio out/terminal.wav -o out/terminal.mp4
 ```
 
+混音时间表是一小段 JSON，写着哪个声音落在第几秒。在 `skeleton.js` 里改了节奏，就在你那份时间表里把对应的声音一起挪过去。要拿到别的剪辑软件里用，`node audio/mix.mjs --export out/wav` 会把每个声音导出成单独的 WAV。
+
 ## 改哪里
 
 文案和时间都在 `skeleton.js`，画面长什么样在 `index.html`。大多数时候只改前一个就够。
@@ -129,7 +131,7 @@ export const SKELETON = {
 
 每个模板都是一个网页，对外只有一个函数 `window.seek(t)`。给它一个时间，它就画出那一刻，和之前画过什么无关。里面没有 CSS 过渡、没有定时器，也没有不带种子的随机数。
 
-- **`render`**：设好 `t`，等画面画完，截图，送进 ffmpeg。电脑慢就多等一会儿，但不会丢帧。
+- **`render`**：设好 `t`，等画面画完，截图，送进 ffmpeg。电脑慢就多等一会儿，但不会丢帧。写在第 9.4 秒的声音从第 451,200 个采样点（每秒 48,000 个）开始，正好落在 9.4 秒画出的那一帧上。
 - **`lint`**：在无界面的 Chrome 里打开页面，在关键帧和它们之间量每一行字，报告文字重叠、出框和违规的 CSS 过渡。看不了图的模型也能据此自己修排版。
 - **`sheet`**：把关键帧拼成一张图。不满意当场就能说，不用等整片渲完。
 
@@ -154,6 +156,7 @@ export const SKELETON = {
 ```text
 templates/   launch, compute, stage, pulse
 runtime/     播放器、缓动、带种子的随机数、可重复的文字绘制
+audio/       34 个原创声音、每个模板一份混音时间表、混音脚本和试听页
 src/         命令行：Chrome 截帧、lint、审片图、ffmpeg
 skills/      Agent 技能和参考文档
 site/        主页
