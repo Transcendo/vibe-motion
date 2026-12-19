@@ -4,133 +4,29 @@
   <meta charset="utf-8" />
   <title>Receipt Ticker — vibe-motion</title>
   <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; }
     #stage {
-      width: 1080px;
-      height: 1920px;
-      background: #141417;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-family: "JetBrains Mono", "SF Mono", ui-monospace, monospace;
-      position: relative;
-      overflow: hidden;
+      --wall: #FF86C8; --shadow: #E4579F;
+      --paper: #FFFFFF; --fold: #E2D8F2; --ink: #16101F;
+      --back: #FFDD33; --back-mid: #F2B90C; --back-low: #C98A00;
+      --stamp: #FF3B1F;
+      --case: #16101F; --lid: #3B3050; --light: #3BE477;
     }
-    .paper {
-      width: 860px;
-      background: #f7f5ef;
-      color: #111113;
-      padding: 72px 64px;
-      border-radius: 12px;
-      box-shadow: 0 36px 90px rgba(0,0,0,0.55);
-      position: relative;
-    }
-    .merchant {
-      font-size: 24px;
-      letter-spacing: 0.16em;
-      color: #52525b;
-      margin-bottom: 12px;
-    }
-    .serial {
-      font-size: 20px;
-      color: #71717a;
-      margin-bottom: 28px;
-    }
-    .headline {
-      font-size: 52px;
-      font-weight: 900;
-      line-height: 1.12;
-      letter-spacing: -0.02em;
-      padding-bottom: 32px;
-      border-bottom: 3px dashed #18181b;
-      margin-bottom: 36px;
-    }
-    .items {
-      display: flex;
-      flex-direction: column;
-      gap: 28px;
-      padding-bottom: 36px;
-      border-bottom: 3px dashed #18181b;
-      margin-bottom: 36px;
-    }
-    .row {
-      display: flex;
-      justify-content: space-between;
-      align-items: baseline;
-      font-size: 25px;
-    }
-    .row-key { color: #52525b; font-weight: 600; }
-    .row-val { color: #111113; font-weight: 800; }
-    .total-row {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      font-size: 36px;
-      font-weight: 900;
-      margin-bottom: 44px;
-    }
-    .stamp-row {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 36px;
-    }
-    .stamp {
-      display: inline-block;
-      padding: 12px 24px;
-      border: 4px solid #dc2626;
-      border-radius: 10px;
-      color: #dc2626;
-      font-size: 28px;
-      font-weight: 900;
-      letter-spacing: 0.1em;
-    }
-    .barcode {
-      height: 58px;
-      width: 300px;
-      background: repeating-linear-gradient(
-        90deg,
-        #111113 0px,
-        #111113 5px,
-        transparent 5px,
-        transparent 9px,
-        #111113 9px,
-        #111113 12px,
-        transparent 12px,
-        transparent 18px
-      );
-    }
-    .footer-note {
-      font-size: 18px;
-      color: #71717a;
-      text-align: center;
-      letter-spacing: 0.08em;
-    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    #stage { width: 1080px; height: 1920px; position: relative; overflow: hidden; background: var(--wall); font-family: "Avenir Next Condensed", "Roboto Condensed", "Arial Narrow", "Helvetica Neue", Arial, "PingFang SC", "Noto Sans CJK SC", sans-serif; }
+    #roll { position: absolute; left: 0; top: 0; width: 100%; height: 100%; }
   </style>
 </head>
 <body>
   <div id="stage">
-    <div id="paper" class="paper">
-      <div id="merchant" class="merchant"></div>
-      <div id="serial" class="serial"></div>
-      <h1 id="headline" class="headline"></h1>
-      <div id="items" class="items"></div>
-      <div id="total-row" class="total-row">
-        <span id="total-label"></span>
-        <span id="total-val"></span>
-      </div>
-      <div class="stamp-row">
-        <div id="stamp" class="stamp"></div>
-        <div class="barcode"></div>
-      </div>
-      <div id="footer" class="footer-note"></div>
-    </div>
+    <canvas id="roll" width="1080" height="1920"></canvas>
   </div>
 
   <script type="module">
-    import { seg, eo, spring } from '../../../runtime/easing.js';
+    import { clamp, lerp, mulberry32, seg, eo, eio, easeOutQuart } from '../../../runtime/easing.js';
     import { bootScene } from '../../../runtime/player.js';
-    import { SKELETON } from './skeleton.js';
+    import { createPrinter } from '../../../runtime/print.js';
+    import { SKELETON as S } from './skeleton.js';
 
     window.__SCENE_META__ = {
       id: 'receipt-ticker',
@@ -139,54 +35,382 @@
       width: 1080,
       height: 1920,
       fps: 60,
-      duration: SKELETON.duration,
-      keyframes: SKELETON.keyframes
+      duration: S.duration,
+      keyframes: S.keyframes
     };
 
-    const elPaper = document.getElementById('paper');
-    document.getElementById('merchant').textContent = SKELETON.merchant;
-    document.getElementById('serial').textContent = SKELETON.serialNo;
-    document.getElementById('headline').textContent = SKELETON.headline;
-    document.getElementById('total-label').textContent = SKELETON.totalLabel;
-    document.getElementById('total-val').textContent = SKELETON.totalValue;
-    const elStamp = document.getElementById('stamp');
-    elStamp.textContent = SKELETON.stampText;
-    document.getElementById('footer').textContent = SKELETON.footerNote;
+    const W = 1080;
+    const H = 1920;
+    const css = getComputedStyle(document.getElementById('stage'));
+    const color = (name) => css.getPropertyValue(`--${name}`).trim();
+    const [WALL, SHADOW, PAPER, FOLD, INK, STAMP, CASE, LID, LIGHT] = ['wall', 'shadow', 'paper', 'fold', 'ink', 'stamp', 'case', 'lid', 'light'].map(color);
+    const BACK = ['back', 'back-mid', 'back-low'].map(color);
+    const { ctx, clear, line, paint, place, measure } = createPrinter(document.getElementById('roll'), { family: css.fontFamily, weight: 800 });
 
-    const elItems = document.getElementById('items');
-    const rowEls = SKELETON.items.map((item) => {
-      const r = document.createElement('div');
-      r.className = 'row';
-      r.innerHTML = `<span class="row-key">${item.name}</span><span class="row-val">${item.val}</span>`;
-      elItems.appendChild(r);
-      return r;
+    /* ------------------------------------------------------- the receipt */
+
+    const PW = 900;
+    const IN = 54;
+    const SMALL = 50;
+    const small = { weight: 700, tracking: 0.04 };
+
+    /** Panels from the top of the receipt down. Folds only ever fall between them. */
+    const panels = [];
+    const texts = [];
+    let length = 0;
+    const panel = (h, marks = []) => {
+      panels.push({ y: length, h, marks });
+      length += h;
+    };
+    const text = (str, size, x, y, align, style) => texts.push({ line: line(str, { ...style, bleed: true }), size, x, y: length + y, align });
+    const wide = (str, most) => Math.min(most, (PW - 2 * IN) / measure(str).width);
+
+    const merchant = Math.min(62, (PW - 2 * IN) / measure(S.merchant, small).width);
+    text(S.merchant, merchant, PW / 2, 124, 0.5, small);
+    text(S.serialNo, SMALL * 0.9, PW / 2, 192, 0.5, small);
+    panel(240, ['rule']);
+    // One word to a line. Chinese has no spaces, so words are gathered into lines of up to four characters.
+    const words = S.headline.split(/\s+/).flatMap((part) => {
+      if (!/\p{Script=Han}/u.test(part)) return part;
+      const rows = [''];
+      for (const { segment } of new Intl.Segmenter('zh', { granularity: 'word' }).segment(part)) {
+        if (rows.at(-1) && rows.at(-1).length + segment.length > 4) rows.push('');
+        rows[rows.length - 1] += segment;
+      }
+      return rows;
     });
+    for (const w of words) {
+      const s = wide(w, 420);
+      const cap = measure(w).cap * s;
+      text(w, s, PW / 2, 36 + cap, 0.5);
+      panel(cap + 72);
+    }
+    panels[panels.length - 1].marks.push('rule');
+    for (const item of S.items) {
+      const s = wide(item.val, 190);
+      const cap = measure(item.val).cap * s;
+      text(item.name, SMALL, IN, 36 + 38, 0, small);
+      text(item.val, s, IN, 74 + 34 + cap, 0);
+      panel(74 + 34 + cap + 40, ['rule']);
+    }
+    {
+      const s = wide(S.totalValue, 320);
+      const cap = measure(S.totalValue).cap * s;
+      text(S.totalLabel, 76, IN, 44 + 54, 0, small);
+      text(S.totalValue, s, PW / 2, 98 + 40 + cap, 0.5);
+      panel(98 + 40 + cap + 50, ['solid']);
+    }
+    panel(330, ['bars']);
+    text(S.footerNote, Math.min(SMALL, (PW - 2 * IN) / measure(S.footerNote, small).width), PW / 2, 74, 0.5, small);
+    panel(130);
 
-    const elTotal = document.getElementById('total-row');
+    const stampPanel = panels.length - 2;
+    const stampAt = panels[stampPanel].y + 168;
+    const stampLine = line(S.stampText, { bleed: true });
+    const stampSize = Math.min(210, 690 / stampLine.width);
+    const stampTilt = -0.07;
+
+    /** The stamp, centred on the origin. */
+    function stamp(to) {
+      const w = stampLine.width * stampSize + 90;
+      const h = stampLine.cap * stampSize + 84;
+      to.rotate(stampTilt);
+      to.fillStyle = STAMP;
+      to.fillRect(-w / 2, -h / 2, w, h);
+      to.strokeStyle = PAPER;
+      to.lineWidth = 7;
+      to.strokeRect(-w / 2 + 15, -h / 2 + 15, w - 30, h - 30);
+      paint(stampLine, 0, (stampLine.cap * stampSize) / 2, stampSize, PAPER, { align: 0.5, to });
+    }
+
+    /** Print the whole receipt once, before and after it is stamped. The film only bends it. */
+    function sheet(stamped) {
+      const c = document.createElement('canvas');
+      c.width = PW;
+      c.height = Math.ceil(length);
+      const to = c.getContext('2d', { willReadFrequently: true });
+      to.fillStyle = PAPER;
+      const teeth = 25;
+      to.beginPath();
+      for (let i = 0; i <= teeth * 2; i++) to.lineTo((i * PW) / (teeth * 2), i % 2 ? 16 : 0);
+      for (let i = teeth * 2; i >= 0; i--) to.lineTo((i * PW) / (teeth * 2), c.height - (i % 2 ? 16 : 0));
+      to.fill();
+      to.fillStyle = INK;
+      for (const { y, h, marks } of panels) {
+        for (const m of marks) {
+          if (m === 'rule') for (let x = IN; x < PW - IN - 4; x += 36) to.fillRect(x, y + h - 5, 20, 5);
+          if (m === 'solid') to.fillRect(IN, y + h - 14, PW - 2 * IN, 14);
+          if (m === 'bars') {
+            const r = mulberry32(42);
+            for (let x = IN; x < PW - IN; ) {
+              const w = 5 + Math.floor(r() * 4) * 5;
+              to.fillRect(x, y + 34, Math.min(w, PW - IN - x), h - 64);
+              x += w + 5 + Math.floor(r() * 3) * 5;
+            }
+          }
+        }
+      }
+      for (const { line: l, size, x, y, align } of texts) paint(l, x, y, size, INK, { align, to });
+      if (stamped) {
+        to.save();
+        to.translate(PW / 2, stampAt);
+        stamp(to);
+        to.restore();
+      }
+      return c;
+    }
+    const sheets = [sheet(false), sheet(true)];
+
+    /* ------------------------------------------------------------- feed */
+
+    // The motor: one jerk per row of type, longer for taller rows.
+    const stops = [];
+    for (const { y, h } of panels) {
+      const n = h > 220 ? 2 : 1;
+      for (let i = 1; i <= n; i++) stops.push(y + (h * i) / n);
+    }
+    const out = panels[0].h + 40;
+    const feeds = stops.filter((s) => s > out);
+    const body = panels[1 + words.length].y;
+    const cost = feeds.map((s, i) => (130 + s - (i ? feeds[i - 1] : out)) * (s <= body ? 0.55 : 1));
+    const sum = cost.reduce((a, b) => a + b, 0);
+
+    /** How much paper is out at time t, and whether the motor is running. */
+    function fed(t) {
+      const [a, b] = S.beats.print;
+      let at = a;
+      let from = out;
+      for (let i = 0; i < feeds.length; i++) {
+        const d = (cost[i] / sum) * (b - a);
+        if (t < at + d) {
+          const p = clamp((t - at) / (d * 0.62));
+          return { len: lerp(from, feeds[i], t < at ? 0 : eio(p)), busy: t >= at && p < 1 };
+        }
+        at += d;
+        from = feeds[i];
+      }
+      return { len: length, busy: false };
+    }
+
+    /* ------------------------------------------------------------ paper */
+
+    /** Depth shows as a sideways step: a point z towards the camera is drawn z * SLANT to the right. */
+    const SLANT = 0.34;
+    const SLOT = 1530;
+    const CORE = 78;
+
+    /**
+     * Draw the receipt. Its bottom edge is at (x, y); `flat` px of it stand up from there, pleated by
+     * `theta`, and the rest is wound towards the camera into a roll. Only the first `len` px exist.
+     */
+    function paper({ x, y, scale, len, flat, theta, sheet, shadow }) {
+      const runs = [];
+      let py = 0;
+      let pz = 0;
+      let s = len;
+      const stop = len - flat;
+      for (let i = panels.length - 1; i >= 0 && s > stop; i--) {
+        const { y: top } = panels[i];
+        if (top >= s) continue;
+        const a = Math.max(top, stop);
+        const way = i % 2 ? 1 : -1;
+        const dy = Math.cos(theta);
+        const dz = way * Math.sin(theta);
+        runs.push({ a, b: s, py, pz, dy, dz, shade: way > 0 && theta > 0.02 });
+        py -= (s - a) * dy;
+        pz += (s - a) * dz;
+        s = a;
+      }
+
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.scale(scale, scale);
+      const wound = s;
+      const R = Math.sqrt(CORE * CORE + (12 * wound) / Math.PI) + 22;
+      const slices = [];
+      for (let w = 0, phi = 0; w < wound; ) {
+        const r = Math.max(30, R - (12 * phi) / (2 * Math.PI));
+        const step = Math.min(4, wound - w);
+        const next = phi + step / r;
+        slices.push({ s: wound - w, step, y0: py - r * Math.sin(phi), y1: py - r * Math.sin(next), z: pz + R - r * Math.cos((phi + next) / 2), phi });
+        w += step;
+        phi = next;
+      }
+      slices.sort((p, q) => p.z - q.z);
+
+      if (shadow) {
+        ctx.fillStyle = SHADOW;
+        ctx.save();
+        ctx.translate(46 / scale, 52 / scale);
+        for (const r of runs) skew(r, () => ctx.fillRect(-PW / 2, r.a, PW, r.b - r.a + 1));
+        for (const c of slices) ctx.fillRect(-PW / 2 + c.z * SLANT, Math.min(c.y0, c.y1) - 1, PW, Math.abs(c.y1 - c.y0) + 2);
+        ctx.restore();
+      }
+
+      const texture = sheets[sheet];
+      for (const r of runs) {
+        skew(r, () => {
+          ctx.drawImage(texture, 0, r.a, PW, r.b - r.a, -PW / 2, r.a, PW, r.b - r.a);
+          if (r.shade) tint(r.a, r.b);
+        });
+      }
+      // Where the roll hangs over the sheet it throws a hard shadow on it.
+      const hang = slices.length ? clamp((wound / R - 1.8) / 1.3) : 0;
+      if (hang > 0 && runs.length) {
+        const h = Math.min(R * 1.5 * hang, flat);
+        ctx.globalCompositeOperation = 'multiply';
+        ctx.fillStyle = FOLD;
+        ctx.fillRect(-PW / 2 + pz * SLANT, py, PW, h);
+        ctx.globalCompositeOperation = 'source-over';
+      }
+      for (const c of slices) {
+        const top = Math.min(c.y0, c.y1);
+        const h = Math.abs(c.y1 - c.y0);
+        const front = c.y1 < c.y0;
+        const left = -PW / 2 + c.z * SLANT;
+        if (front && c.phi < 1.6) ctx.drawImage(texture, 0, c.s - c.step, PW, c.step, left, top - 0.7, PW, h + 1.4);
+        else if (front) {
+          ctx.fillStyle = FOLD;
+          ctx.fillRect(left, top - 0.7, PW, h + 1.4);
+        } else {
+          const turn = (c.phi % (2 * Math.PI)) / Math.PI;
+          ctx.fillStyle = BACK[turn < 0.72 ? 0 : turn < 1.1 ? 1 : 2];
+          ctx.fillRect(left, top - 0.7, PW, h + 1.4);
+        }
+      }
+      ctx.restore();
+
+      // The type on the standing part, for the linter and for screen readers.
+      for (const { line: l, size, x: tx, y: ty, align } of texts) {
+        const r = runs.find((r) => ty <= r.b && ty > r.a + size * 0.6);
+        if (!r) continue;
+        const sy = y + (r.py - (r.b - ty) * r.dy) * scale;
+        const sx = x + (tx - PW / 2 + (r.pz + (r.b - ty) * r.dz) * SLANT) * scale;
+        if (sy - size * scale > 0 && sy < H) place(l, sx, sy, size * scale, INK, { align, bend: [-r.dz * SLANT, r.dy] });
+      }
+      return runs;
+    }
+
+    /** Run `draw` in sheet coordinates mapped onto a tilted panel. */
+    function skew(r, draw) {
+      ctx.save();
+      ctx.translate((r.pz + r.b * r.dz) * SLANT, r.py - r.b * r.dy);
+      ctx.transform(1, 0, -r.dz * SLANT, r.dy, 0, 0);
+      draw();
+      ctx.restore();
+    }
+
+    function tint(a, b) {
+      ctx.globalCompositeOperation = 'multiply';
+      ctx.fillStyle = FOLD;
+      ctx.fillRect(-PW / 2, a, PW, b - a);
+      ctx.globalCompositeOperation = 'source-over';
+    }
+
+    /* ------------------------------------------------------- the machine */
+
+    const poly = (fill, ...p) => {
+      ctx.fillStyle = fill;
+      ctx.beginPath();
+      p.forEach(([x, y]) => ctx.lineTo(x, y));
+      ctx.fill();
+    };
+
+    function lid(y) {
+      poly(LID, [10, y + 40], [70, y - 40], [W - 10, y - 40], [W - 30, y + 40]);
+      poly(INK, [60, y + 6], [66, y - 8], [W - 40, y - 8], [W - 46, y + 6]);
+    }
+
+    function machine(y, busy) {
+      poly(CASE, [10, y + 2], [W - 30, y + 2], [W - 30, H + 80], [10, H + 80]);
+      poly(LID, [W - 30, y + 2], [W - 10, y - 40], [W - 10, H + 80], [W - 30, H + 80]);
+      // Cutter teeth along the slot.
+      ctx.fillStyle = LID;
+      ctx.beginPath();
+      for (let i = 0; i <= 50; i++) ctx.lineTo(60 + i * 19.1, y + (i % 2 ? 22 : 2));
+      ctx.lineTo(1015, y + 40);
+      ctx.lineTo(60, y + 40);
+      ctx.fill();
+      ctx.fillStyle = busy ? LIGHT : LID;
+      ctx.fillRect(84, y + 110, 54, 54);
+      for (let i = 0; i < 5; i++) {
+        ctx.fillStyle = LID;
+        ctx.fillRect(W - 420, y + 104 + i * 32, 300, 14);
+      }
+    }
+
+    /* -------------------------------------------------------------- film */
+
+    const PLEAT = 0.74;
+    const END = Math.min(1.02, (H - 190) / (length * Math.cos(PLEAT)));
 
     window.seek = function seek(t) {
-      // Paper feed slide-in
-      const feed = eo(seg(t, 0.0, 0.9));
-      elPaper.style.opacity = String(Math.max(0.15, feed));
-      elPaper.style.transform = `translateY(${(1 - feed) * 140}px)`;
+      const { tear, stamp: hit } = S.beats;
+      clear(WALL);
 
-      // Thermal line-by-line print feed
-      rowEls.forEach((row, idx) => {
-        const t0 = 1.0 + idx * 0.85;
-        const p = eo(seg(t, t0, t0 + 0.55));
-        row.style.opacity = String(p);
-        row.style.transform = `translateX(${(1 - p) * -22}px)`;
-      });
+      if (t < tear) {
+        const { len, busy } = fed(t);
+        const jolt = busy ? Math.sin(t * 95) * 3 : 0;
+        // Paper stands up from the slot until it is tall enough to fall over, then winds up.
+        const room = SLOT - 390;
+        const tail = Math.min(170, len * 0.36);
+        const flat = Math.min(len - tail, room);
+        ctx.fillStyle = SHADOW;
+        ctx.fillRect(56, SLOT, W, H);
+        lid(SLOT + jolt);
+        ctx.save();
+        ctx.beginPath();
+        ctx.rect(0, 0, W, SLOT + jolt);
+        ctx.clip();
+        paper({ x: W / 2, y: SLOT + jolt, scale: 1, len, flat, theta: 0, sheet: 0, shadow: true });
+        ctx.restore();
+        machine(SLOT + jolt, busy);
+        return;
+      }
 
-      // Total row reveal
-      const pTot = eo(seg(t, 5.6, 6.3));
-      elTotal.style.opacity = String(pTot);
+      // Torn off: the roll runs up the sheet, the camera backs away, the folds snap in.
+      const free = t - tear;
+      const open = eio(seg(free, 0.05, 1.05));
+      const since = t - hit;
+      const fold = seg(free, 0.55, 0.95);
+      const settle = fold < 1 ? eo(fold) : 1 + 0.28 * Math.exp(-5 * (free - 0.95)) * Math.sin(16 * (free - 0.95));
+      const squash = since > 0 ? 0.26 * Math.exp(-5.5 * since) * Math.cos(17 * since) : 0;
+      const breathe = 0.02 * Math.sin((t - tear) * 2.2) * open;
+      const theta = clamp(PLEAT * settle + squash + breathe * seg(free, 0.95, 1.6), 0, 1.2);
+      const scale = lerp(1, END, open);
+      const flat = lerp(SLOT - 390, length, open);
+      const tall = length * Math.cos(theta) * END;
+      const y = lerp(SLOT, (H + tall) / 2, open);
 
-      // Stamp punch impact
-      const pStamp = spring(seg(t, 6.6, 7.3), 0.65, 14);
-      const aStamp = eo(seg(t, 6.6, 6.85));
-      elStamp.style.opacity = String(aStamp);
-      elStamp.style.transform = `scale(${1.6 - 0.6 * pStamp}) rotate(-4deg)`;
+      const stamped = since >= 0;
+      const runs = paper({ x: W / 2 - 12 * open, y, scale, len: length, flat, theta, sheet: stamped ? 1 : 0, shadow: true });
+      const drop = eio(seg(free, 0, 0.55));
+      if (drop < 1) machine(SLOT + drop * 520, false);
+
+      // The stamp comes from the camera side and stops on the paper.
+      if (since > -0.22) {
+        const r = runs.find((r) => stampAt <= r.b && stampAt > r.a);
+        const q = seg(since, -0.22, 0);
+        const high = 1 - q * q;
+        const cx = W / 2 - 12 + (r.pz + (r.b - stampAt) * r.dz) * SLANT * scale;
+        const cy = y + (r.py - (r.b - stampAt) * r.dy) * scale;
+        if (!stamped) {
+          const z = scale * (1 + 0.45 * high);
+          for (const cast of [true, false]) {
+            ctx.save();
+            ctx.translate(cx + (cast ? 150 * high : 0), cy - 300 * high + (cast ? 420 * high : 0));
+            ctx.scale(z, z * lerp(r.dy, 1, high));
+            if (cast) {
+              ctx.rotate(stampTilt);
+              ctx.fillStyle = 'rgba(22,16,31,0.22)';
+              const w = stampLine.width * stampSize + 90;
+              const h = stampLine.cap * stampSize + 84;
+              ctx.fillRect(-w / 2, -h / 2, w, h);
+            } else stamp(ctx);
+            ctx.restore();
+          }
+        } else place(stampLine, cx, cy + (stampLine.cap * stampSize * scale) / 2, stampSize * scale, PAPER, { align: 0.5, angle: stampTilt });
+      }
     };
 
     bootScene();

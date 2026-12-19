@@ -4,90 +4,23 @@
   <meta charset="utf-8" />
   <title>Swiss Grid — vibe-motion</title>
   <style>
+    #stage { --red: #E8112D; --black: #0B0B0B; --white: #FFFFFF; }
+
     * { box-sizing: border-box; margin: 0; padding: 0; }
-    #stage {
-      width: 1920px;
-      height: 1080px;
-      background: #f4f3ee;
-      color: #111111;
-      font-family: "Helvetica Neue", "Inter", -apple-system, sans-serif;
-      padding: 84px 112px;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      overflow: hidden;
-    }
-    .top-rule {
-      display: flex;
-      justify-content: space-between;
-      padding-bottom: 24px;
-      border-bottom: 2px solid #111111;
-      font-family: ui-monospace, "SF Mono", monospace;
-      font-size: 20px;
-      letter-spacing: 0.1em;
-    }
-    .hero-zone {
-      padding: 20px 0;
-    }
-    .stmt-a {
-      font-size: 108px;
-      font-weight: 900;
-      letter-spacing: -0.035em;
-      line-height: 1.05;
-      color: #71717a;
-      margin-bottom: 12px;
-    }
-    .stmt-b {
-      font-size: 116px;
-      font-weight: 900;
-      letter-spacing: -0.035em;
-      line-height: 1.05;
-      color: #111111;
-    }
-    .pillars {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      border-top: 2px solid #111111;
-      padding-top: 38px;
-      gap: 48px;
-    }
-    .pillar-num {
-      font-family: ui-monospace, monospace;
-      font-size: 20px;
-      color: #dc2626;
-      font-weight: 700;
-      margin-bottom: 12px;
-    }
-    .pillar-title {
-      font-size: 30px;
-      font-weight: 800;
-      letter-spacing: -0.01em;
-      margin-bottom: 12px;
-    }
-    .pillar-body {
-      font-size: 22px;
-      line-height: 1.45;
-      color: #3f3f46;
-    }
+    #stage { width: 1920px; height: 1080px; position: relative; overflow: hidden; background: var(--red); font-family: "Helvetica Neue", Helvetica, Inter, Arial, "PingFang SC", "Noto Sans CJK SC", sans-serif; }
+    #poster { position: absolute; left: 0; top: 0; width: 100%; height: 100%; }
   </style>
 </head>
 <body>
   <div id="stage">
-    <div id="top-rule" class="top-rule">
-      <span id="idx-code"></span>
-      <span id="date-stamp"></span>
-    </div>
-    <div class="hero-zone">
-      <div id="stmt-a" class="stmt-a"></div>
-      <div id="stmt-b" class="stmt-b"></div>
-    </div>
-    <div id="pillars" class="pillars"></div>
+    <canvas id="poster" width="1920" height="1080"></canvas>
   </div>
 
   <script type="module">
-    import { seg, eo } from '../../../runtime/easing.js';
+    import { clamp, lerp, seg, eo, eio, easeOutQuart } from '../../../runtime/easing.js';
     import { bootScene } from '../../../runtime/player.js';
-    import { SKELETON } from './skeleton.js';
+    import { createPrinter } from '../../../runtime/print.js';
+    import { SKELETON as S } from './skeleton.js';
 
     window.__SCENE_META__ = {
       id: 'swiss-grid',
@@ -96,44 +29,225 @@
       width: 1920,
       height: 1080,
       fps: 60,
-      duration: SKELETON.duration,
-      keyframes: SKELETON.keyframes
+      duration: S.duration,
+      keyframes: S.keyframes
     };
 
-    document.getElementById('idx-code').textContent = SKELETON.indexCode;
-    document.getElementById('date-stamp').textContent = SKELETON.dateStamp;
-    const elA = document.getElementById('stmt-a');
-    const elB = document.getElementById('stmt-b');
-    elA.textContent = SKELETON.statementA;
-    elB.textContent = SKELETON.statementB;
+    const W = 1920;
+    const H = 1080;
+    /** The module. 16 x 9 of them fill the frame, and everything at rest sits on their edges. */
+    const U = 120;
+    const TAU = Math.PI * 2;
+    const deg = Math.PI / 180;
+    const css = getComputedStyle(document.getElementById('stage'));
+    const [RED, BLACK, WHITE] = ['--red', '--black', '--white'].map((v) => css.getPropertyValue(v).trim());
+    const { ctx, clear, line, print, measure } = createPrinter(document.getElementById('poster'), { family: css.fontFamily, weight: 700 });
+    const tight = { tracking: -0.045 };
 
-    const elPillars = document.getElementById('pillars');
-    const pillarEls = SKELETON.pillars.map((p) => {
-      const col = document.createElement('div');
-      col.innerHTML = `
-        <div class="pillar-num">${p.num}</div>
-        <div class="pillar-title">${p.title}</div>
-        <div class="pillar-body">${p.body}</div>
-      `;
-      elPillars.appendChild(col);
-      return col;
-    });
+    /* ------------------------------------------------------------ rings */
+
+    const n = S.pillars.length;
+    const colW = (14 - (n - 1)) / n;
+    const colX = (c) => 1 + c * (colW + 1);
+    const R = Math.min(2.25, colW / 2);
+    const titleY = 2.35 + 2 * R;
+
+    /**
+     * One set of rings plays the whole film. Radii are in modules, angles in degrees.
+     * loose: how it wanders in the first part. held: the quarter it locks to in the second.
+     */
+    const rings = [
+      { r: [0, 1], loose: [200, 180, 40], held: [0, 90] },
+      { r: [1.5, 2], loose: [20, 120, -95], held: [180, 180] },
+      { r: [2.5, 3], loose: [250, 210, 70], held: [270, 90] },
+      { r: [3.5, 4], loose: [100, 90, -130], held: [0, 180] },
+      { r: [5, 6], loose: [300, 160, 55], held: [90, 90] },
+      { r: [7, 9], loose: [150, 80, -45], held: [270, 180] },
+      { r: [10, 11], loose: [10, 110, 60], held: [0, 90] },
+      { r: [12, 14], loose: [190, 60, -30], held: [90, 180] }
+    ];
+
+    const loosePivot = [10.5, 4.5];
+    const heldPivot = [12, 6];
+
+    /** Where ring i is at time t: centre and radii in px, start angle and sweep in degrees. */
+    function ring(i, t) {
+      const { hold, pillars } = S.beats;
+      const { r, loose, held } = rings[i];
+      const grow = easeOutQuart(seg(t, 0.06 * i, 0.06 * i + 0.9));
+      const wander = loose[2] * (t + 0.35 * t * t * 0.5);
+      const lock = easeOutQuart(seg(t, hold + 0.04 * i, hold + 1 + 0.04 * i));
+      // Take the short way round to the held angle, plus one whole turn so the stop is felt.
+      const from = loose[0] + wander - 120 * (1 - grow);
+      const turns = Math.round((from - held[0]) / 360) + Math.sign(loose[2]) * 0.5;
+      const target = held[0] + 360 * Math.round(turns);
+      let a = lerp(from, target, lock);
+      let sweep = lerp(loose[1] * grow, held[1], lock);
+      let cx = lerp(loosePivot[0], heldPivot[0], lock);
+      let cy = lerp(loosePivot[1], heldPivot[1], lock);
+      let [r0, r1] = r;
+
+      // Third part: rings leave in pairs, one pair to a column, and count the columns in quarters.
+      const c = Math.floor(i / 2);
+      const go = eio(seg(t, pillars + 0.05 * i, pillars + 0.85 + 0.05 * i));
+      if (go > 0) {
+        const inner = i % 2 === 0;
+        const here = c < n;
+        const tick = [1.9, 2.75].reduce((s, at) => s + eio(seg(t, pillars + at + c * 0.09, pillars + at + 0.45 + c * 0.09)), 0);
+        a = lerp(a, target + 360 + (inner ? 0 : 270 - held[0] + 90 * tick), go);
+        sweep = lerp(sweep, inner ? 360 : Math.min(360, 90 * (c + 1)), go);
+        cx = lerp(cx, here ? colX(c) + R : 17 + r1, go);
+        cy = lerp(cy, 1 + R, go);
+        r0 = lerp(r0, inner ? 0 : R * 0.62, go);
+        r1 = lerp(r1, inner ? R * 0.5 : R, go);
+      }
+      return { cx: cx * U, cy: cy * U, r0: r0 * U, r1: r1 * U, a: a * deg, sweep: clamp(sweep, 0, 360) * deg };
+    }
+
+    function trace({ cx, cy, r0, r1, a, sweep }) {
+      ctx.moveTo(cx + r1 * Math.cos(a), cy + r1 * Math.sin(a));
+      ctx.arc(cx, cy, r1, a, a + sweep);
+      if (r0 > 0.5) ctx.arc(cx, cy, r0, a + sweep, a, true);
+      else ctx.lineTo(cx, cy);
+      ctx.closePath();
+    }
+
+    /* ------------------------------------------------------------- type */
+
+    /** Split a statement into its last word and what comes before it. */
+    const halves = (text) => {
+      const at = text.lastIndexOf(' ');
+      return at < 0 ? [text] : [text.slice(0, at), text.slice(at + 1)];
+    };
+    const fit = (texts, width, max) => Math.min(max, ...texts.map((x) => width / measure(x, tight).width));
+    const A = halves(S.statementA).map((x) => line(x, { ...tight, bleed: true }));
+    const B = halves(S.statementB).map((x) => line(x, { ...tight, bleed: true }));
+    const sizeA = fit(A.map((l) => l.text), 14 * U, 400);
+    const sizeB = fit(B.map((l) => l.text), 14 * U, 400);
+    const marks = [S.indexCode, S.dateStamp].map((x) => line(x, { weight: 500 }));
+
+    const pillars = S.pillars.map((p) => ({
+      num: line(p.num, tight),
+      title: line(p.title, tight),
+      body: wrap(p.body, 42, colW * U).map((x) => line(x, { weight: 500 }))
+    }));
+    const titleSize = fit(S.pillars.map((p) => p.title), colW * U, 84);
+
+    function wrap(text, size, width) {
+      const out = [''];
+      const parts = /\p{Script=Han}/u.test(text) ? text.match(/.[\p{Po}\p{Pe}\p{Pf}]*/gu) : text.split(/(?<= )/);
+      for (const w of parts) {
+        const next = out[out.length - 1] + w;
+        if (measure(next.trimEnd(), { weight: 500 }).width * size > width) out.push(w);
+        else out[out.length - 1] = next;
+      }
+      return out.map((x) => x.trim());
+    }
+
+    /* ------------------------------------------------------------ parts */
+
+    const ground = [RED, WHITE, BLACK];
+
+    /** Paint part k of the film as it stands at time t. The rings are shared; the colours are not. */
+    function part(k, t) {
+      const { hold, pillars: third } = S.beats;
+      ctx.fillStyle = ground[k];
+      ctx.fillRect(0, 0, W, H);
+      const at = rings.map((_, i) => ring(i, t));
+
+      if (k === 1) {
+        // The grid itself, drawn once the rings have locked to it.
+        ctx.fillStyle = BLACK;
+        for (let x = 1; x < 16; x++) {
+          const p = eio(seg(t, hold + 0.85 + x * 0.02, hold + 1.4 + x * 0.02));
+          ctx.fillRect(x * U - 1, 0, 2, H * p);
+        }
+        for (let y = 1; y < 9; y++) {
+          const p = eio(seg(t, hold + 0.95 + y * 0.03, hold + 1.5 + y * 0.03));
+          ctx.fillRect(0, y * U - 1, W * p, 2);
+        }
+      }
+
+      at.forEach((shape, i) => {
+        ctx.fillStyle = k === 0 ? BLACK : k === 1 ? RED : i % 2 ? WHITE : RED;
+        ctx.beginPath();
+        trace(shape);
+        ctx.fill();
+      });
+
+      if (k === 0) {
+        // The first words swing in on the wheel and stop. The last one does not stay stopped.
+        const [px, py] = loosePivot.map((v) => v * U);
+        A.forEach((l, i) => {
+          const last = i === A.length - 1;
+          const come = easeOutQuart(seg(t, 0.12 + 0.1 * i, 1 + 0.1 * i));
+          const slip = last ? Math.pow(seg(t, 1.25, hold + 0.7), 2.2) : 0;
+          const angle = -90 * deg * (1 - come) - 58 * deg * slip;
+          const x = U - px;
+          const y = (i === 0 && A.length > 1 ? 4 : 7) * U - py;
+          const c = Math.cos(angle);
+          const s = Math.sin(angle);
+          print(l, px + x * c - y * s, py + x * s + y * c, sizeA, WHITE, { angle });
+        });
+      }
+
+      if (k === 1) {
+        // Counterchange: black on white, white where a ring passes behind.
+        const set = (color) => B.forEach((l, i) => print(l, U, (i === 0 && B.length > 1 ? 4 : 7) * U, sizeB, color));
+        set(BLACK);
+        ctx.save();
+        ctx.beginPath();
+        at.forEach(trace);
+        ctx.clip();
+        set(WHITE);
+        ctx.restore();
+        B.forEach((l) => (l.el.style.color = BLACK));
+        print(marks[0], U, U - 24, 44, BLACK);
+        print(marks[1], 15 * U, U - 24, 44, BLACK, { align: 1 });
+      }
+
+      if (k === 2) {
+        pillars.forEach((p, c) => {
+          const x = colX(c) * U;
+          const { cx, cy } = at[2 * c];
+          const num = R * 0.52 * U * easeOutQuart(seg(t, third + 0.7 + c * 0.1, third + 1.1 + c * 0.1));
+          print(p.num, cx, cy + (p.num.cap * num) / 2, num, WHITE, { align: 0.5 });
+          rise(p.title, x, titleY * U, titleSize, WHITE, seg(t, third + 0.5 + c * 0.12, third + 1 + c * 0.12));
+          p.body.forEach((l, i) => rise(l, x, (titleY + 0.7) * U + i * 54, 42, WHITE, seg(t, third + 0.7 + c * 0.12 + i * 0.07, third + 1.2 + c * 0.12 + i * 0.07)));
+        });
+      }
+    }
+
+    /** Type that comes up from behind its own baseline. */
+    function rise(l, x, y, size, color, p) {
+      if (p <= 0) return;
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(0, y - size, W, size * 1.28);
+      ctx.clip();
+      print(l, x, y + size * 1.25 * (1 - easeOutQuart(p)), size, color);
+      ctx.restore();
+    }
+
+    /** Open part k over the last one like the hand of a clock turning about (x, y). */
+    function wipe(k, t, p, [x, y], from) {
+      ctx.save();
+      ctx.beginPath();
+      ctx.moveTo(x * U, y * U);
+      ctx.arc(x * U, y * U, 2400, from * deg, from * deg + TAU * p);
+      ctx.closePath();
+      ctx.clip();
+      part(k, t);
+      ctx.restore();
+    }
 
     window.seek = function seek(t) {
-      const pA = eo(seg(t, 0.3, 1.3));
-      elA.style.opacity = String(pA);
-      elA.style.transform = `translateY(${(1 - pA) * 36}px)`;
-
-      const pB = eo(seg(t, 1.5, 2.6));
-      elB.style.opacity = String(pB);
-      elB.style.transform = `translateY(${(1 - pB) * 40}px)`;
-
-      pillarEls.forEach((col, i) => {
-        const t0 = 3.2 + i * 0.7;
-        const p = eo(seg(t, t0, t0 + 0.85));
-        col.style.opacity = String(p);
-        col.style.transform = `translateY(${(1 - p) * 26}px)`;
-      });
+      clear(RED);
+      const second = eio(seg(t, S.beats.hold, S.beats.hold + 0.75));
+      const third = eio(seg(t, S.beats.pillars, S.beats.pillars + 0.75));
+      if (second < 1) part(0, t);
+      if (second > 0 && third < 1) second < 1 ? wipe(1, t, second, heldPivot, 180) : part(1, t);
+      if (third > 0) third < 1 ? wipe(2, t, third, heldPivot, 270) : part(2, t);
     };
 
     bootScene();

@@ -4,154 +4,36 @@
   <meta charset="utf-8" />
   <title>Keynote Glass — vibe-motion</title>
   <style>
+    /* One wall per beat, five flat colours each: the wall, the wall seen through glass,
+       the wall in shadow, the type, the small type. Nothing on screen is mixed from them. */
+    .open { --wall: #FF4F1F; --through: #FF7A4A; --shade: #D8270C; --ink: #1C0A30; --accent: #FFFFFF; }
+    .m0   { --wall: #C6B4FF; --through: #DED4FF; --shade: #9A7FF2; --ink: #1C0A30; --accent: #1C0A30; }
+    .m1   { --wall: #1C0A30; --through: #3A1A63; --shade: #0B0216; --ink: #DDF93F; --accent: #C6B4FF; }
+    .m2   { --wall: #DDF93F; --through: #F0FFA0; --shade: #AFCF05; --ink: #5B1FE0; --accent: #1C0A30; }
+    .m3   { --wall: #FFFFFF; --through: #F1ECFF; --shade: #C6B4FF; --ink: #FF4F1F; --accent: #1C0A30; }
+    .run  { --wall: #5B1FE0; --through: #7F4DF7; --shade: #3D0DAE; --ink: #FFFFFF; --accent: #DDF93F; }
+
     * { box-sizing: border-box; margin: 0; padding: 0; }
-    #stage {
-      width: 1920px;
-      height: 1080px;
-      background: #07080c;
-      color: #f8fafc;
-      font-family: -apple-system, BlinkMacSystemFont, "Inter", "SF Pro Display", "Segoe UI", sans-serif;
-      position: relative;
-      overflow: hidden;
-    }
-    .orb {
-      position: absolute;
-      border-radius: 50%;
-      filter: blur(110px);
-      pointer-events: none;
-    }
-    #orb-a { width: 760px; height: 760px; background: rgba(56, 189, 248, 0.22); left: -120px; top: -180px; }
-    #orb-b { width: 680px; height: 680px; background: rgba(99, 102, 241, 0.20); right: -100px; bottom: -180px; }
-    .grid-bg {
-      position: absolute;
-      inset: 0;
-      background-image:
-        linear-gradient(rgba(255,255,255,0.035) 1px, transparent 1px),
-        linear-gradient(90deg, rgba(255,255,255,0.035) 1px, transparent 1px);
-      background-size: 64px 64px;
-      pointer-events: none;
-    }
-    .shell {
-      position: absolute;
-      inset: 96px 140px;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-    }
-    .hero-block {
-      max-width: 1380px;
-    }
-    .eyebrow {
-      display: inline-block;
-      padding: 10px 20px;
-      border-radius: 999px;
-      border: 1px solid rgba(56, 189, 248, 0.35);
-      background: rgba(15, 23, 42, 0.72);
-      color: #7dd3fc;
-      font-size: 20px;
-      font-weight: 600;
-      letter-spacing: 0.12em;
-      margin-bottom: 28px;
-    }
-    .headline {
-      font-size: 84px;
-      font-weight: 800;
-      line-height: 1.08;
-      letter-spacing: -0.03em;
-      color: #ffffff;
-      margin-bottom: 24px;
-    }
-    .subheadline {
-      font-size: 30px;
-      line-height: 1.45;
-      color: #94a3b8;
-      max-width: 1220px;
-    }
-    .bento-row {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 28px;
-      margin-top: 20px;
-    }
-    .card {
-      padding: 34px 36px;
-      border-radius: 24px;
-      background: rgba(255, 255, 255, 0.04);
-      border: 1px solid rgba(255, 255, 255, 0.10);
-      backdrop-filter: blur(18px);
-    }
-    .card-label {
-      font-size: 17px;
-      font-weight: 600;
-      letter-spacing: 0.1em;
-      color: #64748b;
-      margin-bottom: 14px;
-    }
-    .card-val {
-      font-size: 64px;
-      font-weight: 800;
-      letter-spacing: -0.02em;
-      color: #38bdf8;
-      margin-bottom: 10px;
-    }
-    .card-note {
-      font-size: 21px;
-      color: #cbd5e1;
-    }
-    .cta-bar {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 26px 36px;
-      border-radius: 20px;
-      background: rgba(15, 23, 42, 0.88);
-      border: 1px solid rgba(56, 189, 248, 0.30);
-    }
-    .cmd-wrap {
-      display: flex;
-      align-items: center;
-      gap: 16px;
-      font-family: "JetBrains Mono", "SF Mono", ui-monospace, monospace;
-      font-size: 28px;
-      color: #e2e8f0;
-    }
-    .prompt-char {
-      color: #38bdf8;
-      font-weight: 700;
-    }
-    .footer-tag {
-      font-family: ui-monospace, monospace;
-      font-size: 22px;
-      color: #64748b;
-    }
+    #stage { width: 1920px; height: 1080px; position: relative; overflow: hidden; background: #1C0A30; }
+    .wall { position: absolute; inset: 0; background: var(--wall); color: var(--ink); overflow: hidden; font-family: "Helvetica Neue", Helvetica, Inter, Arial, sans-serif; font-weight: 700; }
+    .wall > div { position: absolute; }
+    .wall [data-print] { display: block; width: max-content; white-space: pre; }
+    .wall [data-print="accent"] { color: var(--accent); }
+    .mono { font-family: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, monospace; }
+    #glass { position: absolute; inset: 0; width: 100%; height: 100%; }
   </style>
 </head>
 <body>
   <div id="stage">
-    <div id="orb-a" class="orb"></div>
-    <div id="orb-b" class="orb"></div>
-    <div class="grid-bg"></div>
-    <div class="shell">
-      <div class="hero-block">
-        <div id="eyebrow" class="eyebrow"></div>
-        <h1 id="headline" class="headline"></h1>
-        <p id="subheadline" class="subheadline"></p>
-      </div>
-      <div id="bento" class="bento-row"></div>
-      <div id="cta" class="cta-bar">
-        <div class="cmd-wrap">
-          <span class="prompt-char">$</span>
-          <span id="cmd-text"></span>
-        </div>
-        <div id="footer-tag" class="footer-tag"></div>
-      </div>
-    </div>
+    <div id="walls"></div>
+    <canvas id="glass" width="1920" height="1080"></canvas>
   </div>
 
   <script type="module">
-    import { seg, eo, eio, spring } from '../../../runtime/easing.js';
+    import { lerp, seg, eo, eio, easeOutBack, easeOutExpo } from '../../../runtime/easing.js';
     import { bootScene } from '../../../runtime/player.js';
-    import { SKELETON } from './skeleton.js';
+    import { SKELETON as S } from './skeleton.js';
+    import { createGlass, printWall, rod, ball, block } from './glass.js';
 
     window.__SCENE_META__ = {
       id: 'keynote-glass',
@@ -160,72 +42,269 @@
       width: 1920,
       height: 1080,
       fps: 60,
-      duration: SKELETON.duration,
-      keyframes: SKELETON.keyframes
+      duration: S.duration,
+      keyframes: S.keyframes
     };
 
-    const elEyebrow = document.getElementById('eyebrow');
-    const elHeadline = document.getElementById('headline');
-    const elSub = document.getElementById('subheadline');
-    const elBento = document.getElementById('bento');
-    const elCta = document.getElementById('cta');
-    const elCmd = document.getElementById('cmd-text');
-    const elFooter = document.getElementById('footer-tag');
-    const orbA = document.getElementById('orb-a');
-    const orbB = document.getElementById('orb-b');
+    const W = 1920;
+    const H = 1080;
+    const M = 84;
+    const stage = document.getElementById('stage');
 
-    elEyebrow.textContent = SKELETON.eyebrow;
-    elHeadline.textContent = SKELETON.headline;
-    elSub.textContent = SKELETON.subheadline;
-    elFooter.textContent = SKELETON.footerTag;
+    /* ------------------------------------------------------------- walls */
 
-    const cardEls = SKELETON.metrics.map((m) => {
-      const card = document.createElement('div');
-      card.className = 'card';
-      card.innerHTML = `
-        <div class="card-label">${m.label}</div>
-        <div class="card-val">${m.value}</div>
-        <div class="card-note">${m.note}</div>
-      `;
-      elBento.appendChild(card);
-      return card;
+    const pen = document.createElement('canvas').getContext('2d');
+
+    const CJK = /[\u3000-\u9fff\uf900-\uff60]/;
+    /** Chinese and Japanese have no spaces to break at; let the browser find the words. */
+    const wordsOf = (text, split) =>
+      CJK.test(text)
+        ? [...new Intl.Segmenter('zh', { granularity: 'word' }).segment(text)].reduce((out, w) => {
+            if (out.length && !w.isWordLike) out[out.length - 1] += w.segment;
+            else out.push(w.segment);
+            return out;
+          }, [])
+        : text.split(split);
+
+    /** Every way of breaking `words` into `n` lines, widest line as short as possible. */
+    function breakLines(words, n) {
+      if (n === 1) return [words.join('')];
+      let best = null;
+      for (let i = 1; i <= words.length - n + 1; i++) {
+        const lines = [words.slice(0, i).join(''), ...breakLines(words.slice(i), n - 1)];
+        const worst = Math.max(...lines.map((l) => pen.measureText(l.trimEnd()).width));
+        if (!best || worst < best.worst) best = { lines, worst };
+      }
+      return best.lines;
+    }
+
+    /**
+     * Set `text` as large as it goes inside w x h, trying every sensible line break.
+     * `flush` sets it from the right edge instead of x. Returns where each line ended up.
+     */
+    function set(wall, text, { x, y, w, h, max = 2000, lead = 0.9, print = 'ink', track = -0.045, split = /(?<=\s)/, lines = 4, cls = '', weight = 700, from = 'top', flush = 0 }) {
+      const box = document.createElement('div');
+      box.className = cls;
+      wall.append(box);
+      if (CJK.test(text)) [track, lead] = [track / 3, Math.max(lead, 1.14)];
+      const css = getComputedStyle(box);
+      const font = (px) => `${weight} ${px}px ${css.fontFamily}`;
+      pen.font = font(100);
+      pen.letterSpacing = `${track * 100}px`;
+      const cap = pen.measureText(CJK.test(text) ? '国' : 'H').actualBoundingBoxAscent / 100;
+      const words = wordsOf(text, split);
+      let best = null;
+      for (let n = 1; n <= Math.min(lines, words.length); n++) {
+        const set = breakLines(words, n).map((l) => l.trimEnd());
+        const wide = Math.max(...set.map((l) => pen.measureText(l).width)) / 100 - track;
+        const size = Math.min(max, w / wide, h / (cap + (n - 1) * lead));
+        if (!best || size > best.size * 1.02) best = { set, size };
+      }
+      const { set: rows, size } = best;
+      pen.font = font(size);
+      pen.letterSpacing = `${track * size}px`;
+      // Letterspacing also trails the last letter; take it off to get the edge of the ink.
+      const inked = (row) => pen.measureText(row).width - track * size;
+      const f = pen.measureText('H');
+      const step = lead * size;
+      const base = (step - f.fontBoundingBoxAscent - f.fontBoundingBoxDescent) / 2 + f.fontBoundingBoxAscent;
+      const tall = cap * size + (rows.length - 1) * step;
+      const top = from === 'top' ? y : y + h - tall;
+      if (flush) x = flush - Math.max(...rows.map(inked));
+      box.style.cssText = `left:${x}px;top:${top - base + cap * size}px;font-size:${size}px;line-height:${step}px;letter-spacing:${track}em;font-weight:${weight};`;
+      return rows.map((row, i) => {
+        const el = document.createElement('span');
+        el.dataset.print = print;
+        el.textContent = row;
+        // Placed by cap height, so big type fits even where the font's own line box does not.
+        if (size > 300) el.dataset.allowBleed = '';
+        box.append(el);
+        return { top: top + i * step, bottom: top + i * step + cap * size, left: x, right: x + inked(row), size, el };
+      });
+    }
+
+    const walls = document.getElementById('walls');
+    const addWall = (cls) => {
+      const el = document.createElement('section');
+      el.className = `wall ${cls}`;
+      walls.append(el);
+      return el;
+    };
+
+    const blank = addWall('open');
+    const open = addWall('open');
+    set(open, S.headline, { x: M - 20, y: M, w: W - 2 * M + 20, h: 780, lead: 0.95, track: -0.055 });
+    set(open, S.subheadline, { x: M, y: 950, w: 1300, h: 46, max: 60, lines: 1, track: -0.02, print: 'accent', from: 'bottom' });
+    set(open, S.brand, { x: 1560, y: 950, w: 276, h: 46, max: 60, lines: 1, track: -0.03, from: 'bottom' });
+
+    const metrics = S.metrics.slice(0, 4).map((m, i) => {
+      const el = addWall(`m${i}`);
+      const top = M + 10;
+      // The number takes the height of the frame and the words take whatever width is left.
+      // A number too wide for that runs the full width instead, with the words underneath.
+      pen.font = `700 100px ${getComputedStyle(el).fontFamily}`;
+      pen.letterSpacing = '-6px';
+      const wide = pen.measureText(m.value).width / pen.measureText('0').width > 3.2;
+      const flip = i % 2 === 1 && !wide;
+      const [row] = set(el, m.value, { x: M - 10, y: top, w: wide ? W - 2 * M + 10 : 1290, h: wide ? 560 : H - 2 * top, lines: 1, track: -0.06, flush: flip ? W - M + 10 : 0 });
+      const x = wide || flip ? M : row.right + 60;
+      const w = wide ? 1080 : flip ? row.left - 70 - M : W - M - x;
+      const y = wide ? row.bottom + 90 : top;
+      set(el, m.label, { x: x - 6, y, w, h: wide ? H - top - y : 420, max: 210, lines: wide ? 2 : 3, lead: 0.95, track: -0.05 });
+      const nx = wide ? 1240 : x;
+      const nw = Math.min(wide ? W - M - nx : w, 860);
+      set(el, m.note, { x: nx, y: 640, w: nw, h: H - top - 640, max: nw > 560 ? 60 : 46, lines: 7, lead: 1.14, track: -0.02, print: 'accent', from: 'bottom', weight: 500 });
+      // Where the glass comes to rest: the middle of the last character.
+      const range = document.createRange();
+      const node = row.el.firstChild;
+      range.setStart(node, node.length - 1);
+      range.setEnd(node, node.length);
+      const r = range.getBoundingClientRect();
+      return { el, row, spot: [r.left + r.width / 2 - row.size * 0.03, (row.top + row.bottom) / 2] };
     });
 
+    const run = addWall('run');
+    const lines = set(run, S.command, { x: M, y: M + 10, w: W - 2 * M, h: 760, max: 330, cls: 'mono', lead: 1.16, track: -0.05, split: /(?<=[\s/])(?=\S{6,})/, lines: 3, weight: 600 });
+    set(run, S.footerTag, { x: M, y: 950, w: 1300, h: 46, max: 60, lines: 1, track: -0.02, print: 'accent', from: 'bottom' });
+
+    /* -------------------------------------------------------------- glass */
+
+    const pane = document.getElementById('glass');
+    const glass = createGlass(pane, W, H);
+    if (!glass) pane.remove();
+    /** Full size when captured; in a small preview, no more pixels than are on screen. */
+    const fitPane = () => {
+      const k = Math.min(1, (stage.getBoundingClientRect().width / W) * devicePixelRatio);
+      const [w, h] = [Math.round(W * k), Math.round(H * k)];
+      if (pane.width !== w || pane.height !== h) Object.assign(pane, { width: w, height: h });
+    };
+    const prints = new Map(glass ? [...walls.children].map((el) => [el, glass.load(printWall(el, stage))]) : []);
+
+    /** The order of play: each act ends on `to`, brought in by `by` over `take` seconds. */
+    const length = (S.beats.command - S.beats.metrics) / metrics.length;
+    const acts = [
+      { at: S.beats.headline, from: blank, to: open, by: 'curtain', take: 1.9 },
+      ...metrics.map((m, i) => ({
+        at: S.beats.metrics + i * length,
+        from: i ? metrics[i - 1].el : open,
+        to: m.el,
+        spot: m.spot,
+        row: m.row,
+        size: m.row.size,
+        by: ['roller', 'bubble', 'cube', 'roller'][i],
+        take: 0.95
+      })),
+      { at: S.beats.command, from: metrics.at(-1).el, to: run, by: 'beads', take: 0.8 }
+    ];
+    acts.forEach((a, i) => (a.life = (acts[i + 1]?.at ?? S.duration) - a.at));
+
+    /** The line through a rod, with the next wall on one side of it. */
+    const edgeAt = (b, side) => {
+      const n = [-b.m[1] * side, b.m[0] * side];
+      return [...n, n[0] * b.c[0] + n[1] * b.c[1]];
+    };
+    const ALL = [1, 0, -1e6];
+    /** Small pieces pop in at `on` and are gone by `off`; everything else comes from off screen. */
+    const pop = (s, on, off) => easeOutBack(seg(s, on, on + 0.4), 1.2) * (1 - eio(seg(s, off - 0.3, off)));
+
+    /**
+     * Each act returns the glass that carries the change, the glass that stays to play with
+     * the print, and where the old wall ends. `s` is seconds since the act began.
+     */
+    const PLAY = {
+      /** A row of rods, thick and thin, crosses the frame and leaves the headline behind it. */
+      curtain({ s, life }) {
+        const r = [58, 150, 40, 104, 196, 44, 124];
+        let x = -330;
+        const bodies = r.map((R, i) => {
+          x += R;
+          const p = eio(seg(s + 1.2, (6 - i) * 0.07, 2.95 + (6 - i) * 0.07));
+          const away = eio(seg(s, life - 1.25, life + 0.2)) * 800;
+          const c = x - 900 + lerp(0, 2750, p) + (6 - i) * lerp(0, 34, p) + away;
+          x += R;
+          return rod(c, H / 2, R, { z: R * (i % 2 ? 2.5 : 1.25), tilt: lerp(5, 11, p) });
+        });
+        return { bodies, edge: edgeAt(bodies[4], -1) };
+      },
+
+      /** One great cylinder rolls up the wall. Two thin ones follow and keep combing the number. */
+      roller({ s, life, take, row }) {
+        const y = lerp(H + 440, -480, eio(seg(s, 0, take)));
+        const big = rod(W / 2, y, 330, { z: 480, tilt: 95 });
+        const rest = lerp(row.bottom, row.top, 0.36);
+        const comb = lerp(H + 300, rest, easeOutExpo(seg(s, 0.15, 1.5))) - 70 * seg(s, 0.5, life) - 1100 * eio(seg(s, life - 0.45, life + 0.2));
+        return { bodies: [big, rod(W / 2, comb, 74, { z: 170, tilt: 95 }), rod(W / 2, comb + 122, 28, { tilt: 95 })], edge: s >= take ? ALL : edgeAt(big, 1) };
+      },
+
+      /** The next wall arrives inside a ball, which swells until it is the wall. A marble stays. */
+      bubble({ s, life, take, spot, size }) {
+        const p = eio(seg(s, 0.15, take));
+        const R = 170 * easeOutBack(seg(s, 0, 0.3)) + 1130 * p;
+        const big = ball(lerp(1180, W / 2, p), lerp(560, H / 2, p), R, { z: R * lerp(5, 1.05, p), ior: s >= take ? 1 : lerp(1.5, 1.002, eio(seg(s, 0.35, take))), inside: 1 });
+        const turn = -1.2 + 4.2 * seg(s, take - 0.35, life + 0.4);
+        const r = size * 0.125 * pop(s, take, life + 0.3);
+        const marble = ball(spot[0] + Math.cos(turn) * size * 0.2, spot[1] + Math.sin(turn) * size * 0.27, r, { z: r * 1.3 });
+        return { bodies: r > 4 ? [big, marble] : [big], edge: s >= take ? ALL : undefined };
+      },
+
+      /** A cube taller than the frame tumbles through. A small one stays on the number. */
+      cube({ s, life, take, spot, size }) {
+        const p = eio(seg(s, 0, take));
+        const x = lerp(-1050, W + 1050, p);
+        const big = block(x, H / 2, 1180, { z: 1200, turn: [24 + 30 * p, -70 + 150 * p, 8] });
+        const q = easeOutExpo(seg(s, 0.45, 1.5));
+        const h = size * 0.27 * (1 - eio(seg(s, life, life + 0.3)));
+        const small = block(lerp(-500, spot[0] + size * 0.17, q), spot[1] - size * 0.2, h, { z: h * 1.1, turn: [28 + 14 * s, 260 * (1 - q) + 34 * s, 16] });
+        return { bodies: h > 12 ? [big, small] : [big], edge: s >= take ? ALL : [-1, 0, -x] };
+      },
+
+      /** Rods sweep back the other way, then a bead rolls out each line of the command. */
+      beads({ s, take }) {
+        const sweep = eio(seg(s, 0, take));
+        const bodies = [150, 60, 190, 70, 110].map((R, i) => rod(lerp(W + 180, -1300, sweep) + [0, 230, 500, 780, 980][i], H / 2, R, { z: R * (i % 2 ? 1.2 : 2.4), tilt: -8 }));
+        const edge = s >= take ? ALL : edgeAt(bodies[2], 1);
+        const rows = lines.map((l, i) => {
+          const R = Math.min(l.size * 0.46, 110);
+          const last = i === lines.length - 1;
+          const p = seg(s, 0.4 + i * 0.26, (last ? 1.5 : 1.25) + i * 0.26);
+          const go = last ? eo(p) : p;
+          const x = lerp(-R * 2, last ? l.right + R * 1.25 : W + R * 3, go);
+          // The last bead then lifts off the wall and holds the whole command, upside down.
+          const up = last ? eio(seg(s, 1.75, 2.7)) : 0;
+          const r = lerp(R, 165, up);
+          const room = l.right + 2 * r + 50 < W - M;
+          const home = room ? [l.right + r + 70, 800] : [W - M - r, Math.min(l.bottom + r + 110, H - M - r)];
+          bodies.push(ball(lerp(x, home[0], up), lerp(l.bottom - R, home[1] - 8 * s, up), r, { z: r * lerp(1.15, 6.5, up) }));
+          return [l.top - l.size * 0.3, l.bottom + l.size * 0.3, p < 1 ? x : W];
+        });
+        return { bodies: s >= take ? bodies.slice(5) : bodies, edge, rows };
+      }
+    };
+
     window.seek = function seek(t) {
-      // Gentle deterministic ambient drift for light orbs
-      orbA.style.transform = `translate(${Math.sin(t * 0.45) * 60}px, ${Math.cos(t * 0.35) * 40}px)`;
-      orbB.style.transform = `translate(${Math.cos(t * 0.4) * -55}px, ${Math.sin(t * 0.3) * -45}px)`;
+      const i = Math.max(0, acts.findLastIndex((a) => t >= a.at));
+      const act = acts[i];
+      const s = t - act.at;
+      const shown = s > act.take * 0.5 ? act.to : act.from;
+      for (const el of walls.children) el.style.visibility = el === shown ? 'visible' : 'hidden';
+      if (!glass) return;
+      fitPane();
 
-      // Beat 1: Eyebrow + Headline + Subheadline
-      const pEye = eo(seg(t, 0.15, 0.85));
-      elEyebrow.style.opacity = String(pEye);
-      elEyebrow.style.transform = `translateY(${(1 - pEye) * 20}px)`;
-
-      const pHead = eo(seg(t, 0.55, 1.55));
-      elHeadline.style.opacity = String(pHead);
-      elHeadline.style.transform = `translateY(${(1 - pHead) * 32}px)`;
-
-      const pSub = eo(seg(t, 1.35, 2.35));
-      elSub.style.opacity = String(pSub);
-      elSub.style.transform = `translateY(${(1 - pSub) * 24}px)`;
-
-      // Beat 2: Staggered Bento Cards (t = 2.6s -> 6.0s)
-      cardEls.forEach((card, i) => {
-        const start = 2.6 + i * 0.55;
-        const p = eo(seg(t, start, start + 0.95));
-        const sp = spring(seg(t, start, start + 1.1), 0.78, 10);
-        card.style.opacity = String(p);
-        card.style.transform = `translateY(${(1 - sp) * 38}px) scale(${0.96 + 0.04 * p})`;
+      const { bodies, edge, rows } = PLAY[act.by]({ ...act, s });
+      // Whatever the last act left on the wall is still there while this one sweeps over it.
+      const last = acts[i - 1];
+      const left = last && s < 0.3 ? PLAY[last.by]({ ...last, s: last.life + s }).bodies.slice(-3) : [];
+      const settle = 1 + 0.16 * (1 - easeOutExpo(seg(s, act.take * 0.3, act.take + 0.6)));
+      const drift = 1 + 0.006 * s;
+      glass.draw({
+        from: prints.get(act.from),
+        to: prints.get(act.to),
+        viewFrom: [W / 2, H / 2, last ? 1 + 0.006 * (last.life + s) : 1],
+        viewTo: [W / 2, H / 2, i ? settle * drift : drift],
+        bodies: [...bodies, ...left],
+        edge,
+        rows
       });
-
-      // Beat 3: Command bar reveal & deterministic typewriter (t = 6.5s -> 10.4s)
-      const pCta = eio(seg(t, 6.4, 7.2));
-      elCta.style.opacity = String(pCta);
-      elCta.style.transform = `translateY(${(1 - pCta) * 28}px)`;
-
-      const typeProgress = seg(t, 7.2, 9.8);
-      const chars = Math.floor(typeProgress * SKELETON.command.length + 1e-6);
-      elCmd.textContent = SKELETON.command.slice(0, chars);
     };
 
     bootScene();

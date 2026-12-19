@@ -4,95 +4,24 @@
   <meta charset="utf-8" />
   <title>True Diffusion — vibe-motion</title>
   <style>
+    #stage { --ground: #2433F5; --label: #0B0F45; --type: #FFFFFF; }
+
     * { box-sizing: border-box; margin: 0; padding: 0; }
-    #stage {
-      width: 1920px;
-      height: 1080px;
-      background: #060911;
-      color: #f1f5f9;
-      font-family: -apple-system, BlinkMacSystemFont, "Inter", sans-serif;
-      position: relative;
-      overflow: hidden;
-    }
-    canvas {
-      position: absolute;
-      inset: 0;
-      width: 1920px;
-      height: 1080px;
-    }
-    .hud-top {
-      position: absolute;
-      top: 72px;
-      left: 96px;
-      right: 96px;
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-start;
-      pointer-events: none;
-    }
-    .tag {
-      font-family: ui-monospace, "SF Mono", monospace;
-      font-size: 18px;
-      letter-spacing: 0.12em;
-      color: #38bdf8;
-      margin-bottom: 12px;
-    }
-    .title {
-      font-size: 46px;
-      font-weight: 750;
-      letter-spacing: -0.02em;
-      color: #f8fafc;
-    }
-    .telemetry {
-      padding: 20px 28px;
-      border-radius: 16px;
-      background: rgba(15, 23, 42, 0.82);
-      border: 1px solid rgba(148, 163, 184, 0.18);
-      font-family: ui-monospace, "SF Mono", monospace;
-      min-width: 340px;
-    }
-    .tele-row {
-      display: flex;
-      justify-content: space-between;
-      font-size: 20px;
-      line-height: 1.65;
-      color: #cbd5e1;
-    }
-    .tele-val { color: #38bdf8; font-weight: 700; }
-    .caption-pill {
-      position: absolute;
-      bottom: 68px;
-      left: 96px;
-      padding: 18px 30px;
-      border-radius: 14px;
-      background: rgba(15, 23, 42, 0.86);
-      border: 1px solid rgba(56, 189, 248, 0.28);
-      font-size: 26px;
-      color: #e2e8f0;
-    }
+    #stage { width: 1920px; height: 1080px; position: relative; overflow: hidden; background: var(--ground); font-family: "Avenir Next", "SF Pro Rounded", "Nunito", "Helvetica Neue", Arial, "PingFang SC", "Noto Sans CJK SC", sans-serif; }
+    #plate { position: absolute; left: 0; top: 0; width: 100%; height: 100%; }
   </style>
 </head>
 <body>
   <div id="stage">
-    <canvas id="sim" width="1920" height="1080"></canvas>
-    <div class="hud-top">
-      <div>
-        <div id="tag" class="tag"></div>
-        <h1 id="title" class="title"></h1>
-      </div>
-      <div class="telemetry">
-        <div class="tele-row"><span>NOISE SIGMA</span><span id="val-sigma" class="tele-val">1.000</span></div>
-        <div class="tele-row"><span>SOLVER STEP</span><span id="val-step" class="tele-val">0 / 64</span></div>
-        <div class="tele-row"><span>MEAN ERROR</span><span id="val-err" class="tele-val">0.842</span></div>
-      </div>
-    </div>
-    <div id="caption" class="caption-pill"></div>
+    <canvas id="plate" width="1920" height="1080"></canvas>
   </div>
 
   <script type="module">
-    import { seg, eio, eo, lerp, mulberry32 } from '../../../runtime/easing.js';
+    import { clamp, lerp, seg, eio, easeOutQuart, easeOutExpo } from '../../../runtime/easing.js';
     import { bootScene } from '../../../runtime/player.js';
-    import { SKELETON } from './skeleton.js';
+    import { createPrinter } from '../../../runtime/print.js';
+    import { diffuse } from './diffusion.js';
+    import { SKELETON as S } from './skeleton.js';
 
     window.__SCENE_META__ = {
       id: 'true-diffusion',
@@ -101,90 +30,166 @@
       width: 1920,
       height: 1080,
       fps: 60,
-      duration: SKELETON.duration,
-      keyframes: SKELETON.keyframes
+      duration: S.duration,
+      keyframes: S.keyframes
     };
 
-    document.getElementById('tag').textContent = SKELETON.tag;
-    document.getElementById('title').textContent = SKELETON.title;
+    const W = 1920;
+    const H = 1080;
+    const [COLS, ROWS] = S.grid;
+    const CELL = W / COLS;
+    const css = getComputedStyle(document.getElementById('stage'));
+    const [GROUND, LABEL, TYPE] = ['--ground', '--label', '--type'].map((v) => css.getPropertyValue(v).trim());
+    const { ctx, clear, line, setText, print } = createPrinter(document.getElementById('plate'), { family: css.fontFamily, weight: 700 });
 
-    const elSigma = document.getElementById('val-sigma');
-    const elStep = document.getElementById('val-step');
-    const elErr = document.getElementById('val-err');
-    const elCaption = document.getElementById('caption');
-    const canvas = document.getElementById('sim');
-    const ctx = canvas.getContext('2d');
+    /* ------------------------------------------------------------- data */
 
-    // Precompute deterministic initial Gaussian samples & target manifold points (6-petal harmonic curve)
-    const rand = mulberry32(SKELETON.seed);
-    const gauss = () => {
-      const u1 = Math.max(1e-7, rand());
-      const u2 = rand();
-      return Math.sqrt(-2 * Math.log(u1)) * Math.cos(2 * Math.PI * u2);
-    };
+    const inks = Object.values(S.colors);
+    const rgb = inks.map((c) => [1, 3, 5].map((i) => parseInt(c.slice(i, i + 2), 16)));
+    const sketch = new OffscreenCanvas(COLS, ROWS).getContext('2d', { willReadFrequently: true });
 
-    const particles = Array.from({ length: SKELETON.particleCount }, (_, i) => {
-      const x0 = gauss() * 340;
-      const y0 = gauss() * 250;
-      const theta = (i / SKELETON.particleCount) * Math.PI * 2;
-      const ring = i % 3 === 0 ? 135 : 265 + 48 * Math.cos(6 * theta);
-      const x1 = Math.cos(theta) * ring + gauss() * 4.5;
-      const y1 = Math.sin(theta) * ring + gauss() * 4.5;
-      const swirl = (rand() - 0.5) * 180;
-      const hue = i % 3 === 0 ? '#a78bfa' : '#38bdf8';
-      return { x0, y0, x1, y1, swirl, hue };
-    });
+    /** The picture as one colour index per square, 255 where it is empty. */
+    function raster(turn) {
+      sketch.clearRect(0, 0, COLS, ROWS);
+      sketch.save();
+      S.picture(sketch, S.colors, turn);
+      sketch.restore();
+      const px = sketch.getImageData(0, 0, COLS, ROWS).data;
+      const labels = new Uint8Array(COLS * ROWS).fill(255);
+      const mixed = [];
+      const off = (i, k) => (px[4 * i] - rgb[k][0]) ** 2 + (px[4 * i + 1] - rgb[k][1]) ** 2 + (px[4 * i + 2] - rgb[k][2]) ** 2;
+      for (let i = 0; i < labels.length; i++) {
+        const a = px[4 * i + 3];
+        if (a < 110) continue;
+        const k = rgb.findIndex((_, k) => off(i, k) < 60);
+        if (k >= 0) labels[i] = k;
+        else mixed.push(i);
+      }
+      // An antialiased edge becomes one of the colours that meet there, never a third one.
+      const edge = mixed.map((i) => {
+        const near = new Set();
+        for (const d of [-COLS - 1, -COLS, -COLS + 1, -1, 1, COLS - 1, COLS, COLS + 1]) if (labels[i + d] < 255) near.add(labels[i + d]);
+        const from = near.size ? [...near] : rgb.map((_, k) => k);
+        return from.reduce((best, k) => (off(i, k) < off(i, best) ? k : best));
+      });
+      mixed.forEach((i, j) => (labels[i] = edge[j]));
+      return labels;
+    }
+
+    const model = diffuse({ labels: raster(0), cols: COLS, rows: ROWS, classes: inks.length, steps: S.steps, seed: S.seed });
+    const { n, cls, start, noise, path, end, sigmas, shrink, spread } = model;
+    const order = inks.map((_, k) => [...cls.keys()].filter((i) => cls[i] === k));
+
+    /* ------------------------------------------------------------- type */
+
+    const M = 84;
+    const size = 92;
+    const row = 124;
+    const fill = (text, step = 0) =>
+      text
+        .replace('{steps}', S.steps)
+        .replace('{step}', String(step))
+        .replace('{total}', n.toLocaleString('en-US'))
+        .replace('{moved}', model.moved.toLocaleString('en-US'));
+    const captions = S.captions.map((c, i) => ({
+      from: c.at,
+      to: S.captions[i + 1]?.at ?? Infinity,
+      rows: c.lines.map((text) => ({ text, line: line(fill(text)) }))
+    }));
+
+    /** Labels are solid: type always has its own ground, whatever the squares behind it do. */
+    function caption(t, step) {
+      for (const { from, to, rows } of captions) {
+        if (t < from || t >= to) continue;
+        rows.forEach(({ text, line }, i) => {
+          const p = from === 0 ? 1 : easeOutExpo(seg(t, from + i * 0.07, from + 0.4 + i * 0.07)) ;
+          const q = easeOutExpo(seg(to - t, 0, 0.16));
+          if (p <= 0) return;
+          setText(line, fill(text, step));
+          const full = line.width * size + 56;
+          const w = full * p * q;
+          const y = M + i * row;
+          ctx.save();
+          ctx.beginPath();
+          ctx.rect(M, y, w, row + 1);
+          ctx.clip();
+          ctx.fillStyle = LABEL;
+          ctx.fillRect(M, y, w, row + 1);
+          print(line, M + 28 - (full - w), y + row / 2 + (line.cap * size) / 2, size, TYPE);
+          ctx.restore();
+        });
+      }
+    }
+
+    /* ------------------------------------------------------------- film */
+
+    const at = new Float32Array(2 * n);
+
+    /** Draw every square through a lens centred on (fx, fy), in squares from the middle of the picture. */
+    function squares(side, zoom, fx, fy) {
+      const k = CELL * zoom;
+      const s = side * k;
+      const ox = W / 2 - fx * k - s / 2;
+      const oy = H / 2 - fy * k - s / 2;
+      order.forEach((list, c) => {
+        ctx.fillStyle = inks[c];
+        for (const i of list) {
+          const x = ox + at[2 * i] * k;
+          const y = oy + at[2 * i + 1] * k;
+          if (x < W && y < H && x + s > 0 && y + s > 0) ctx.fillRect(x, y, s, s);
+        }
+      });
+    }
+
+    /** Squares are drawn larger while they are scattered, so the noise has weight. */
+    const dust = (a) => lerp(1.55, 1, Math.pow(a, 1.5));
+
+    function still(turn) {
+      const labels = raster(turn);
+      for (let y = 0; y < ROWS; y++)
+        for (let x = 0; x < COLS; ) {
+          const c = labels[y * COLS + x];
+          let e = x + 1;
+          while (e < COLS && labels[y * COLS + e] === c) e++;
+          if (c !== 255) {
+            ctx.fillStyle = inks[c];
+            ctx.fillRect(x * CELL, y * CELL, (e - x) * CELL, CELL);
+          }
+          x = e;
+        }
+    }
 
     window.seek = function seek(t) {
-      const flow = eio(seg(t, 1.8, 9.2));
-      const sigma = 1 - flow * 0.985;
-      const stepIdx = Math.round(flow * 64);
+      const { noise: out, denoise: back, snap, ride } = S.beats;
+      clear(GROUND);
+      let step = 0;
 
-      ctx.fillStyle = '#060911';
-      ctx.fillRect(0, 0, 1920, 1080);
-
-      const cx = 960;
-      const cy = 560;
-
-      // Subtle coordinate crosshair
-      ctx.strokeStyle = 'rgba(148, 163, 184, 0.10)';
-      ctx.lineWidth = 1;
-      ctx.beginPath();
-      ctx.arc(cx, cy, 265, 0, Math.PI * 2);
-      ctx.stroke();
-
-      let errAcc = 0;
-      const arcBend = Math.sin(flow * Math.PI);
-
-      for (let i = 0; i < particles.length; i++) {
-        const p = particles[i];
-        // Probability-flow curved trajectory from prior x0 to manifold x1
-        const px = lerp(p.x0, p.x1, flow) - p.swirl * arcBend * 0.45;
-        const py = lerp(p.y0, p.y1, flow) + p.swirl * arcBend * 0.45;
-        const dx = px - p.x1;
-        const dy = py - p.y1;
-        errAcc += Math.sqrt(dx * dx + dy * dy);
-
-        ctx.fillStyle = p.hue;
-        ctx.globalAlpha = 0.45 + 0.5 * flow;
-        const r = 2.2 + 1.1 * flow;
-        ctx.beginPath();
-        ctx.arc(cx + px, cy + py, r, 0, Math.PI * 2);
-        ctx.fill();
+      if (t < back[0]) {
+        // Forward: the closed form y = a (x0 + s e), from no noise at all to the sampler's first level.
+        const p = eio(seg(t, out[0], out[1]));
+        const s = 0.15 * (Math.pow(sigmas[0] / 0.15 + 1, p) - 1);
+        const a = shrink(s);
+        for (let i = 0; i < 2 * n; i++) at[i] = a * (start[i] + s * noise[i]);
+        const pull = eio(seg(t, 0.35, 1.9));
+        const zoom = Math.exp(lerp(Math.log(S.focus.zoom), 0, pull));
+        const k = (1 / zoom - 1 / S.focus.zoom) / (1 - 1 / S.focus.zoom);
+        squares(zoom > 1.02 ? lerp(0.86, 1, k) : dust(a), zoom, lerp(S.focus.x - COLS / 2, 0, k), lerp(S.focus.y - ROWS / 2, 0, k));
+      } else if (t < ride) {
+        // Back: between two sampler steps a square moves in a straight line.
+        const p = seg(t, back[0], back[1]);
+        const f = lerp(p, eio(p), 0.35) * S.steps;
+        const k = Math.min(S.steps - 1, Math.floor(f));
+        const u = f - k;
+        step = Math.min(S.steps, Math.ceil(f - 1e-6));
+        const drop = eio(seg(t, snap, snap + 0.5));
+        for (let i = 0; i < 2 * n; i++) at[i] = lerp(lerp(path[k][i], path[k + 1][i], u), end[i], drop);
+        squares(lerp(dust(lerp(shrink(sigmas[k]), shrink(sigmas[k + 1]), u)), 1, drop), 1, 0, 0);
+      } else {
+        // The picture is whole again, so it may as well go somewhere.
+        const r = t - ride;
+        still(r < 0.5 ? 2.2 * r * r : 2.2 * (r - 0.25));
       }
-      ctx.globalAlpha = 1;
-
-      const meanErr = errAcc / particles.length / 320;
-      elSigma.textContent = sigma.toFixed(3);
-      elStep.textContent = `${stepIdx} / 64`;
-      elErr.textContent = meanErr.toFixed(3);
-
-      const activeCap =
-        SKELETON.captions.find((c) => t >= c[0] && t < c[1]) ||
-        SKELETON.captions[SKELETON.captions.length - 1];
-      const capFade = eo(seg(t, activeCap[0], activeCap[0] + 0.35));
-      elCaption.textContent = activeCap[2];
-      elCaption.style.opacity = String(Math.max(0.2, capFade));
+      caption(t, step);
     };
 
     bootScene();

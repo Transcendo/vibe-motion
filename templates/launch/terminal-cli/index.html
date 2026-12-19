@@ -4,105 +4,24 @@
   <meta charset="utf-8" />
   <title>Terminal CLI — vibe-motion</title>
   <style>
+    /* Three flat colours. Every state of the screen is one of them on another. */
+    #stage { --screen: #19E36F; --ink: #06140C; --paper: #FFFFFF; }
+
     * { box-sizing: border-box; margin: 0; padding: 0; }
-    #stage {
-      width: 1920px;
-      height: 1080px;
-      background: radial-gradient(circle at 50% 25%, #162033, #090b10 72%);
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 44px;
-      font-family: "JetBrains Mono", "SF Mono", ui-monospace, monospace;
-      color: #e2e8f0;
-      overflow: hidden;
-    }
-    .term-win {
-      width: 1520px;
-      min-height: 620px;
-      border-radius: 22px;
-      background: rgba(11, 15, 25, 0.94);
-      border: 1px solid rgba(148, 163, 184, 0.22);
-      box-shadow: 0 40px 100px rgba(0, 0, 0, 0.65);
-      overflow: hidden;
-    }
-    .titlebar {
-      height: 58px;
-      padding: 0 26px;
-      background: rgba(30, 41, 59, 0.55);
-      border-bottom: 1px solid rgba(148, 163, 184, 0.14);
-      display: flex;
-      align-items: center;
-      gap: 12px;
-    }
-    .dot { width: 14px; height: 14px; border-radius: 50%; }
-    .dot-r { background: #ef4444; }
-    .dot-y { background: #f59e0b; }
-    .dot-g { background: #10b981; }
-    .win-title {
-      margin-left: 18px;
-      font-size: 18px;
-      color: #94a3b8;
-    }
-    .term-body {
-      padding: 44px 52px;
-      display: flex;
-      flex-direction: column;
-      gap: 26px;
-      font-size: 25px;
-      line-height: 1.5;
-    }
-    .cmd-line {
-      display: flex;
-      align-items: center;
-      gap: 16px;
-      color: #f8fafc;
-      font-weight: 600;
-    }
-    .prompt { color: #38bdf8; }
-    .log-line {
-      display: flex;
-      gap: 18px;
-      color: #cbd5e1;
-    }
-    .log-status {
-      min-width: 98px;
-      font-weight: 700;
-    }
-    .banner {
-      font-family: -apple-system, BlinkMacSystemFont, "Inter", sans-serif;
-      font-size: 40px;
-      font-weight: 750;
-      letter-spacing: -0.02em;
-      color: #f8fafc;
-    }
+    #stage { width: 1920px; height: 1080px; position: relative; overflow: hidden; background: var(--screen); color: var(--ink); font-family: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, monospace; font-weight: 700; }
+    #film { position: absolute; left: 0; top: 0; width: 100%; height: 100%; }
   </style>
 </head>
 <body>
   <div id="stage">
-    <div id="win" class="term-win">
-      <div class="titlebar">
-        <span class="dot dot-r"></span>
-        <span class="dot dot-y"></span>
-        <span class="dot dot-g"></span>
-        <span id="win-title" class="win-title"></span>
-      </div>
-      <div class="term-body">
-        <div class="cmd-line">
-          <span class="prompt">$</span>
-          <span id="cmd"></span>
-        </div>
-        <div id="logs" style="display:flex;flex-direction:column;gap:22px;"></div>
-      </div>
-    </div>
-    <div id="banner" class="banner"></div>
+    <canvas id="film" width="1920" height="1080"></canvas>
   </div>
 
   <script type="module">
-    import { seg, eo } from '../../../runtime/easing.js';
+    import { clamp, lerp, seg, eo, eio, easeOutExpo, easeOutQuart } from '../../../runtime/easing.js';
     import { bootScene } from '../../../runtime/player.js';
-    import { SKELETON } from './skeleton.js';
+    import { createPrinter } from '../../../runtime/print.js';
+    import { SKELETON as S } from './skeleton.js';
 
     window.__SCENE_META__ = {
       id: 'terminal-cli',
@@ -111,42 +30,223 @@
       width: 1920,
       height: 1080,
       fps: 60,
-      duration: SKELETON.duration,
-      keyframes: SKELETON.keyframes
+      duration: S.duration,
+      keyframes: S.keyframes
     };
 
-    document.getElementById('win-title').textContent = SKELETON.windowTitle;
-    const elWin = document.getElementById('win');
-    const elCmd = document.getElementById('cmd');
-    const elLogs = document.getElementById('logs');
-    const elBanner = document.getElementById('banner');
-    elBanner.textContent = SKELETON.banner;
+    const W = 1920;
+    const H = 1080;
+    const M = 84;
+    const css = getComputedStyle(document.getElementById('stage'));
+    const [SCREEN, INK, PAPER] = ['--screen', '--ink', '--paper'].map((v) => css.getPropertyValue(v).trim());
+    const { ctx, clear, line, setText, print, measure } = createPrinter(document.getElementById('film'), { family: css.fontFamily });
 
-    const logEls = SKELETON.logs.map((l) => {
-      const row = document.createElement('div');
-      row.className = 'log-line';
-      row.innerHTML = `<span class="log-status" style="color:${l.color}">${l.status}</span><span>${l.text}</span>`;
-      elLogs.appendChild(row);
-      return { el: row, at: l.at };
+    /* -------------------------------------------------------------- type */
+
+    const { width: CELL, cap: CAP } = measure('0');
+    const widthOf = (text) => measure(text).width;
+
+    function rect(color, x, y, w, h) {
+      ctx.fillStyle = color;
+      ctx.fillRect(x, y, w, h);
+    }
+
+    // The command, as big as the frame allows.
+    const rows = S.command;
+    const size = Math.min((W - 2 * M) / (CELL * (Math.max(...rows.map((r) => r.length)) + 1)), (H - 2 * M) / (CAP + 1.16 * (rows.length - 1)));
+    const step = 1.16 * size;
+    const cw = CELL * size;
+    const firstBase = M + CAP * size + (H - 2 * M - CAP * size - step * (rows.length - 1)) / 2;
+    const typed = rows.map((r, i) => line(r, { bleed: true }));
+    const keys = rows.flatMap((r, i) => [...r].map((_, c) => [i, c + 1]));
+
+    // The facts: each band is as tall as its own type, and together they fill the frame.
+    const fit = S.facts.map((f) => (W - 2 * M) / widthOf(f));
+    const tall = S.facts.map((f) => CAP + Math.max(0, measure(f).drop - 0.02));
+    const ink = fit.reduce((a, s, i) => a + s * tall[i], 0);
+    const gap = Math.max(34, (H - ink) / (2 * fit.length));
+    const squeeze = Math.min(1, (H - 2 * gap * fit.length) / ink);
+    let y = 0;
+    const bands = S.facts.map((f, i) => {
+      const s = fit[i] * squeeze;
+      const h = s * tall[i] + 2 * gap;
+      const [paper, ink] = [[INK, SCREEN], [PAPER, INK], [SCREEN, INK], [INK, PAPER]][i % 4];
+      const band = { top: y, h, paper, ink, size: s, baseline: y + gap + s * CAP, type: line(f, { bleed: true }) };
+      y += h;
+      return band;
     });
 
+    /* -------------------------------------------------------------- film */
+
+    const N = S.frames;
+    const cols = Math.ceil(Math.sqrt(N));
+    const fw = W / cols;
+    const fh = (fw * 9) / 16;
+
+    /** The film being rendered, at 0 <= u < 1: four shots, one shape each, drawn in a 16 x 9 box. */
+    function frame(u, x, y, w) {
+      const shot = Math.min(3, Math.floor(u * 4));
+      const p = u * 4 - shot;
+      const k = w / 16;
+      const X = (v) => x + v * k;
+      const Y = (v) => y + v * k;
+      const [bg, fg] = [[INK, SCREEN], [PAPER, INK], [INK, PAPER], [SCREEN, INK]][shot];
+      ctx.fillStyle = bg;
+      ctx.fillRect(x, y, w + 0.6, w * 0.5625 + 0.6);
+      ctx.fillStyle = fg;
+      ctx.beginPath();
+      if (shot === 0) {
+        const a = p * Math.PI * 12 - Math.PI / 2;
+        ctx.moveTo(X(8), Y(4.5));
+        ctx.arc(X(8), Y(4.5), 3.6 * k, a, a + Math.PI * 1.25);
+      } else if (shot === 1) {
+        const r = 1.5;
+        const hop = Math.abs(Math.sin(p * Math.PI * 6));
+        const go = 1 - Math.abs(1 - ((p * 3) % 2));
+        ctx.arc(X(lerp(2, 14, go)), Y(9 - r - 5.4 * hop), r * k, 0, Math.PI * 2);
+      } else if (shot === 2) {
+        const off = (p * 24) % 4;
+        for (let s = -3; s < 6; s++) {
+          const from = clamp(s * 4 + off, 0, 16);
+          const to = clamp(s * 4 + off + 2, 0, 16);
+          ctx.rect(X(from), Y(0), (to - from) * k, 9 * k);
+        }
+      } else {
+        const a = p * Math.PI * 5;
+        const s = 2.2 + 1.1 * Math.sin(p * Math.PI * 4);
+        for (let c = 0; c < 4; c++) ctx.lineTo(X(8 + s * 1.414 * Math.cos(a + (c * Math.PI) / 2)), Y(4.5 + s * 1.414 * Math.sin(a + (c * Math.PI) / 2)));
+      }
+      ctx.fill();
+    }
+
+    // The last cell holds the end card, so the camera can fall into it.
+    const lastAt = [((N - 1) % cols) * fw, Math.floor((N - 1) / cols) * fh];
+    const outSize = Math.min((W - 2 * M) / widthOf(S.output), 420);
+    const strip = W / 4;
+    const stripH = (strip * 9) / 16;
+    const noteSize = Math.min(58, (W - 2 * M) / widthOf(S.outputNote));
+    const outBase = (stripH + H - M - noteSize) / 2 + (CAP * outSize) / 2;
+    const output = line(S.output, { bleed: true });
+    const note = line(S.outputNote);
+
+    const countSize = 210;
+    const digits = String(N).length;
+    const count = line('');
+    const countW = widthOf('0'.repeat(digits)) * countSize + 0.36 * countSize;
+    const countH = 1.3 * countSize;
+
+    const bandBeat = (0.8 * (S.beats.render - S.beats.facts - 0.35)) / bands.length;
+    const lastLanding = bandBeat * (bands.length - 1) + 0.36;
+
+    /** The end card, drawn at (x, y) as wide as w: the finished film across the top, its name below. */
+    function card(t, x, y, w) {
+      const z = w / W;
+      rect(INK, x, y, w, H * z + 1);
+      for (let k = 0; k < 4; k++) frame((k + (((t - filled) / 3.2) % 1)) / 4, x + k * strip * z, y, strip * z);
+      print(output, x + M * z, y + outBase * z, outSize * z, SCREEN);
+      print(note, x + M * z, y + (H - M) * z, noteSize * z, PAPER);
+    }
+
+    const filled = S.beats.output - 0.42;
+
     window.seek = function seek(t) {
-      const pWin = eo(seg(t, 0.0, 0.7));
-      elWin.style.opacity = String(Math.max(0.2, pWin));
-      elWin.style.transform = `translateY(${(1 - pWin) * 32}px)`;
+      const { type, facts, render } = S.beats;
+      clear(SCREEN);
 
-      const typed = Math.floor(seg(t, 0.4, 2.0) * SKELETON.command.length + 1e-6);
-      elCmd.textContent = SKELETON.command.slice(0, typed);
+      /* Typing. The lens starts on the first key and lets go as the line grows. */
+      if (t < facts + lastLanding) {
+        const span = facts - 0.45 - type;
+        const at = clamp(((t - type) / span) * keys.length, 0, keys.length);
+        const where = (k) => {
+          const [r, c] = k === 0 ? [0, 0] : keys[Math.min(k, keys.length) - 1];
+          const wrap = c === rows[r].length && r < rows.length - 1;
+          return wrap ? [r + 1, 0] : [r, c];
+        };
+        const [row, col] = where(Math.floor(at + 1e-6));
 
-      logEls.forEach(({ el, at }) => {
-        const p = eo(seg(t, at, at + 0.45));
-        el.style.opacity = String(p);
-        el.style.transform = `translateX(${(1 - p) * -16}px)`;
-      });
+        // The lens follows an average of the last few keys, so it glides where the cursor jumps.
+        let ax = 0;
+        let ay = 0;
+        for (let k = 0; k < 12; k++) {
+          const [r, c] = where(Math.max(0, Math.floor(at - k * 0.35 + 1e-6)));
+          ax += (M + (c + 0.5) * cw) / 12;
+          ay += (firstBase + r * step - (CAP / 2) * size) / 12;
+        }
+        const out = eio(seg(t, type + span * 0.3, type + span));
+        const z = Math.exp(lerp(Math.log(3.6), 0, out));
+        // Return: the page is thrown up before the answer lands.
+        const kick = -step * 0.5 * easeOutExpo(seg(t, facts - 0.2, facts + 0.1));
+        const ox = W / 2 - lerp(ax - cw * 0.35, W / 2, out) * z;
+        const oy = H / 2 - lerp(ay, H / 2, out) * z + kick;
+        typed.forEach((l, i) => {
+          setText(l, i < row ? rows[i] : i === row ? rows[i].slice(0, col) : '');
+          print(l, ox + M * z, oy + (firstBase + i * step) * z, size * z, INK);
+        });
+        const top = firstBase + row * step - (CAP + 0.17) * size;
+        rect(INK, ox + (M + col * cw) * z, oy + top * z, cw * z, (CAP + 0.34) * size * z);
+      }
 
-      const pBan = eo(seg(t, 7.6, 8.6));
-      elBanner.style.opacity = String(pBan);
-      elBanner.style.transform = `translateY(${(1 - pBan) * 20}px)`;
+      /* Render. Frames land one after another; the lens backs off until all of them fit. */
+      if (t >= render) {
+        const p = seg(t, render + 0.1, filled);
+        const made = Math.round(1 + (N - 1) * Math.pow(p, 2.1));
+        const head = made - 1;
+        const wide = eio(seg(t, render + 0.25, filled - 0.15));
+        const dive = eio(seg(t, S.beats.output - 0.05, S.beats.output + 0.75));
+        let z = Math.exp(lerp(Math.log(cols / 1.9), 0, wide));
+        // While close, look at the frame being made; when wide, at the whole sheet.
+        const near = Math.pow(1 - wide, 0.6);
+        let fx = Math.max(W / 2 / z, lerp(W / 2, Math.min((head % cols) * fw + fw / 2, W / 2 / z + fw * 2.2), near));
+        let fy = Math.max(H / 2 / z, lerp(H / 2, Math.floor(head / cols) * fh + fh / 2, near));
+        if (dive > 0) {
+          z = Math.exp(Math.log(cols) * dive);
+          const k = (1 - 1 / z) / (1 - 1 / cols);
+          fx = lerp(W / 2, lastAt[0] + fw / 2, k);
+          fy = lerp(H / 2, lastAt[1] + fh / 2, k);
+        }
+        const sx = W / 2 - fx * z;
+        const sy = H / 2 - fy * z;
+
+        if (dive < 1) {
+          for (let i = 0; i < made; i++) {
+            const x = sx + (i % cols) * fw * z;
+            const top = sy + Math.floor(i / cols) * fh * z;
+            if (x > W || top > H || x + fw * z < 0 || top + fh * z < 0) continue;
+            frame(i / N, x, top, fw * z);
+          }
+          // What is left under the sheet is the progress bar.
+          const floor = sy + Math.ceil(N / cols) * fh * z;
+          if (floor < H) rect(INK, sx, floor, W * z * (made / N), H - floor + 1);
+        }
+
+        // The last cell is the end card, and the lens falls into it until it is the frame.
+        if (made >= N) {
+          if (dive < 1) card(t, sx + lastAt[0] * z, sy + lastAt[1] * z, fw * z);
+          else card(t, 0, 0, W);
+        }
+
+        // Counter, pinned to the corner while the sheet fills.
+        const on = eo(seg(t, render + 0.5, render + 0.8)) * (1 - eio(seg(t, filled + 0.02, filled + 0.3)));
+        if (on > 0) {
+          const top = H - countH * on;
+          rect(INK, 0, top, countW, countH);
+          setText(count, String(made).padStart(digits, ' '));
+          print(count, 0.18 * countSize, top + (countH + CAP * countSize) / 2, countSize, SCREEN);
+        }
+      }
+
+      /* Facts. Bands slam in from alternate sides, then split to let the film through. */
+      if (t >= facts && t < render + 0.6) {
+        bands.forEach((band, i) => {
+          const side = i % 2 ? -1 : 1;
+          const come = easeOutQuart(seg(t, facts + i * bandBeat, facts + i * bandBeat + 0.36));
+          const go = eio(seg(t, render + i * 0.05, render + 0.42 + i * 0.05));
+          if (come <= 0 || go >= 1) return;
+          const x = side * W * (1 - come - go);
+          rect(band.paper, x, band.top, W, band.h + 1);
+          print(band.type, x + W / 2, band.baseline, band.size, band.ink, { align: 0.5 });
+        });
+      }
     };
 
     bootScene();

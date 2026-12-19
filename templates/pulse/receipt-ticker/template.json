@@ -2,7 +2,7 @@
   "id": "receipt-ticker",
   "pack": "pulse",
   "title": "Vertical Thermal Receipt Event Ticker",
-  "description": "9:16 high-contrast monochrome thermal receipt unrolling line-by-line for meetups & social shorts.",
+  "description": "A till prints one long receipt jerk by jerk. It winds itself into a roll, is torn off, unrolls, folds into pleats and takes a stamp. For event invites and shorts.",
   "aspect": "9:16",
   "width": 1080,
   "height": 1920,

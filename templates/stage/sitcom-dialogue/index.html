@@ -2,225 +2,312 @@
 <html lang="en">
 <head>
   <meta charset="utf-8" />
-  <title>Sitcom Dialogue Stage — vibe-motion</title>
+  <title>Sitcom Dialogue — vibe-motion</title>
   <style>
+    #stage { --wall: #FFC234; --floor: #B23A2E; --paper: #FFFDF6; --ink: #17122B; }
+
     * { box-sizing: border-box; margin: 0; padding: 0; }
-    #stage {
-      width: 1920px;
-      height: 1080px;
-      background: #10131c;
-      color: #f8fafc;
-      font-family: -apple-system, BlinkMacSystemFont, "Inter", sans-serif;
-      position: relative;
-      overflow: hidden;
-    }
-    canvas {
-      position: absolute;
-      inset: 0;
-      width: 1920px;
-      height: 1080px;
-    }
-    .header-bar {
-      position: absolute;
-      top: 56px;
-      left: 96px;
-      right: 96px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      pointer-events: none;
-    }
-    .ep-tag {
-      font-family: ui-monospace, "SF Mono", monospace;
-      font-size: 19px;
-      letter-spacing: 0.12em;
-      color: #94a3b8;
-    }
-    .scene-title {
-      font-size: 28px;
-      font-weight: 700;
-      color: #e2e8f0;
-    }
-    .subtitle-card {
-      position: absolute;
-      left: 260px;
-      right: 260px;
-      bottom: 74px;
-      padding: 32px 44px;
-      border-radius: 24px;
-      background: rgba(15, 23, 42, 0.92);
-      border: 2px solid rgba(148, 163, 184, 0.25);
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-    }
-    .speaker-row {
-      display: flex;
-      align-items: center;
-      gap: 14px;
-    }
-    .speaker-name {
-      font-size: 24px;
-      font-weight: 800;
-      letter-spacing: 0.04em;
-    }
-    .speaker-role {
-      font-size: 18px;
-      color: #64748b;
-      font-family: ui-monospace, monospace;
-    }
-    .dialogue-text {
-      font-size: 38px;
-      font-weight: 650;
-      line-height: 1.35;
-      color: #f8fafc;
-    }
+    #stage { width: 1920px; height: 1080px; position: relative; overflow: hidden; background: var(--wall); font-family: Futura, "Avenir Next", "Century Gothic", "Trebuchet MS", "PingFang SC", "Noto Sans CJK SC", sans-serif; }
+    #set { position: absolute; left: 0; top: 0; width: 100%; height: 100%; }
   </style>
 </head>
 <body>
   <div id="stage">
-    <canvas id="theatre" width="1920" height="1080"></canvas>
-    <div class="header-bar">
-      <div id="ep-tag" class="ep-tag"></div>
-      <div id="scene-title" class="scene-title"></div>
-    </div>
-    <div id="sub-card" class="subtitle-card">
-      <div class="speaker-row">
-        <span id="speaker-name" class="speaker-name"></span>
-        <span id="speaker-role" class="speaker-role"></span>
-      </div>
-      <div id="dialogue-text" class="dialogue-text"></div>
-    </div>
+    <canvas id="set" width="1920" height="1080"></canvas>
   </div>
 
   <script type="module">
-    import { seg, eo, spring } from '../../../runtime/easing.js';
+    import { clamp, lerp, mulberry32 } from '../../../runtime/easing.js';
     import { bootScene } from '../../../runtime/player.js';
-    import { SKELETON } from './skeleton.js';
+    import { createPrinter } from '../../../runtime/print.js';
+    import { createPaper } from './paper.js';
+    import { SKELETON as S } from './skeleton.js';
 
     window.__SCENE_META__ = {
       id: 'sitcom-dialogue',
-      title: 'Episodic Character Stage & Dialogue',
+      title: 'Episodic Sitcom Theatre',
       pack: 'stage',
       width: 1920,
       height: 1080,
       fps: 60,
-      duration: SKELETON.duration,
-      keyframes: SKELETON.keyframes
+      duration: S.duration,
+      keyframes: S.keyframes
     };
 
-    document.getElementById('ep-tag').textContent = SKELETON.episodeTag;
-    document.getElementById('scene-title').textContent = SKELETON.sceneTitle;
+    const W = 1920;
+    const H = 1080;
+    const css = getComputedStyle(document.getElementById('stage'));
+    const [WALL, FLOOR, PAPER, INK] = ['--wall', '--floor', '--paper', '--ink'].map((v) => css.getPropertyValue(v).trim());
+    const { ctx, clear, line, print, measure } = createPrinter(document.getElementById('set'), { family: css.fontFamily, weight: 700 });
+    const { cut, rough, oval, strip, box, figure, recut } = createPaper(ctx);
 
-    const elCard = document.getElementById('sub-card');
-    const elName = document.getElementById('speaker-name');
-    const elRole = document.getElementById('speaker-role');
-    const elText = document.getElementById('dialogue-text');
-    const canvas = document.getElementById('theatre');
-    const ctx = canvas.getContext('2d');
+    /** Everything that acts moves on twos: twelve poses a second, held. Cuts land on the same clock. */
+    const FPS = 12;
 
-    function drawCharacter(cx, floorY, color, isSpeaking, mood, t) {
-      const bounce = isSpeaking ? Math.abs(Math.sin(t * 11)) * 14 : Math.sin(t * 2.2) * 3;
-      const y = floorY - bounce;
+    /* ------------------------------------------------------------- cast */
 
-      // Floor shadow
-      ctx.fillStyle = 'rgba(0, 0, 0, 0.35)';
-      ctx.beginPath();
-      ctx.ellipse(cx, floorY + 12, 72 - bounce * 0.6, 16, 0, 0, Math.PI * 2);
-      ctx.fill();
+    const wardrobe = [
+      { skin: '#F2B68C', hair: 'spiky', hairColor: '#17122B', shirt: '#2A3FD0', glasses: true },
+      { skin: '#E39A6B', hair: 'beanie', hairColor: '#FF7A1A', shirt: '#FFF6E5', glasses: false },
+      { skin: '#B5714A', hair: 'curly', hairColor: '#3A1D1A', shirt: '#FFC234', glasses: false }
+    ];
+    const ids = Object.keys(S.characters);
+    const cast = Object.fromEntries(ids.map((id, i) => {
+      const c = S.characters[id];
+      return [id, { ...c, id, index: i, look: { ...wardrobe[i % wardrobe.length], ...c.look }, face: c.x < W / 2 ? 1 : -1 }];
+    }));
 
-      // Spotlight ring when active speaker
-      if (isSpeaking) {
-        ctx.strokeStyle = color;
-        ctx.lineWidth = 4;
-        ctx.globalAlpha = 0.55;
-        ctx.beginPath();
-        ctx.ellipse(cx, floorY + 12, 105, 24, 0, 0, Math.PI * 2);
-        ctx.stroke();
-        ctx.globalAlpha = 1;
-      }
+    const moods = {
+      calm: { brow: [0, 0, 0, 0], lid: 0.42, wide: 0, pupil: 0.46, look: [0.3, 0.1], mouth: 'talk', arms: 'mug', tilt: 0, lean: 0 },
+      panic: { brow: [1, 0.9, 1, 0.9], lid: 0, wide: 0.9, pupil: 0.3, look: [0.2, 0], mouth: 'talk', arms: 'up', tilt: -0.05, lean: 0.2 },
+      shock: { brow: [1.5, 0.2, 1.5, 0.2], lid: 0, wide: 1, pupil: 0.2, look: [0.3, 0], mouth: 'round', arms: 'none', tilt: 0.04, lean: -0.3 },
+      smug: { brow: [0, -0.5, 1.2, 0.3], lid: 0.45, wide: 0, pupil: 0.44, look: [0.6, 0.1], mouth: 'grin', arms: 'mug', tilt: 0.1, lean: 0.2 },
+      asleep: { brow: [-0.2, 0, -0.2, 0], lid: 1, wide: 0, pupil: 0.4, look: [0, 0], mouth: 'talk', arms: 'none', tilt: -0.12, lean: 0 },
+      listen: { brow: [0.2, 0, 0.2, 0], lid: 0.12, wide: 0.15, pupil: 0.42, look: [0.6, 0], mouth: 'wobble', arms: 'none', tilt: 0, lean: 0 }
+    };
 
-      // Stylized torso capsule
-      ctx.fillStyle = isSpeaking ? color : '#334155';
-      ctx.beginPath();
-      ctx.roundRect(cx - 56, y - 165, 112, 165, [48, 48, 20, 20]);
-      ctx.fill();
-
-      // Head
-      ctx.fillStyle = '#f8fafc';
-      ctx.beginPath();
-      ctx.arc(cx, y - 225, 62, 0, Math.PI * 2);
-      ctx.fill();
-
-      // Eyes
-      ctx.fillStyle = '#0f172a';
-      const eyeY = y - 232;
-      if (mood === 'shock' || mood === 'panic') {
-        ctx.beginPath();
-        ctx.arc(cx - 20, eyeY, 9, 0, Math.PI * 2);
-        ctx.arc(cx + 20, eyeY, 9, 0, Math.PI * 2);
-        ctx.fill();
-      } else {
-        ctx.fillRect(cx - 28, eyeY - 4, 16, 7);
-        ctx.fillRect(cx + 12, eyeY - 4, 16, 7);
-      }
-
-      // Mouth synced deterministically to speech cadence
-      const mouthOpen = isSpeaking ? 4 + Math.abs(Math.sin(t * 18)) * 14 : 3;
-      ctx.fillStyle = '#0f172a';
-      ctx.beginPath();
-      ctx.roundRect(cx - 14, y - 204, 28, mouthOpen, 6);
-      ctx.fill();
+    /** The pose of a character at pose-frame k, speaking `talk` (0 to 1) loud. */
+    function pose(mood, k, talk, seed) {
+      const m = moods[mood] ?? moods.calm;
+      const r = mulberry32(seed * 1009 + k * 17 + 5);
+      const shake = mood === 'panic' ? 7 : mood === 'shock' ? 3 : 0;
+      const blink = (k + seed * 11) % 31 < 2 && m.wide < 0.5;
+      return {
+        ...m,
+        lid: blink ? 1 : m.lid,
+        dx: (r() - 0.5) * 2 * shake,
+        dy: (r() - 0.5) * 2 * shake - talk * 7,
+        tilt: m.tilt + Math.sin(k * 0.55 + seed) * 0.018 + (r() - 0.5) * 0.004 * shake,
+        beat: Math.sin(k * (shake ? 2.1 : 0.4) + seed),
+        mouth: { kind: m.mouth, open: talk }
+      };
     }
 
+    /* ------------------------------------------------------------ words */
+
+    const isHan = (s) => /\p{Script=Han}/u.test(s);
+    const pieces = (text) => {
+      if (!isHan(text)) return text.split(/\s+/);
+      const words = [...new Intl.Segmenter('zh', { granularity: 'word' }).segment(text)].map((s) => s.segment.trim()).filter(Boolean);
+      return words.reduce((out, w) => (/^[\p{P}]+$/u.test(w) && out.length ? [...out.slice(0, -1), out[out.length - 1] + w] : [...out, w]), []);
+    };
+
+    const PANEL = { w: 880, h: 800 };
+    const LEAD = 1.22;
+    const PAD = 0.2;
+
+    /** Set words as big as they will go in the panel, trying every size down from huge. */
+    function arrange(words, breakAt) {
+      const widths = words.map((w) => measure(w).width + 2 * PAD);
+      for (let size = 300; ; size -= 4) {
+        const rows = [[]];
+        let x = 0;
+        widths.forEach((w, i) => {
+          if (x && (i === breakAt || (x + w) * size > PANEL.w)) {
+            rows.push([]);
+            x = 0;
+          }
+          rows[rows.length - 1].push([i, x]);
+          x += w + 0.06;
+        });
+        if (size < 40 || (Math.max(...widths) * size <= PANEL.w && rows.length * LEAD * size <= PANEL.h)) return { size, rows };
+      }
+    }
+
+    const talk = S.lines.map((l, n) => {
+      const words = pieces(l.text);
+      // Say it at an even pace per letter, and breathe at the end of a sentence.
+      let at = 0;
+      const beats = words.map((w) => {
+        const from = at;
+        at += 1.6 + w.length;
+        const to = at;
+        if (/[.?!。？！…]["”’]?$/.test(w)) at += 9;
+        return [from, to];
+      });
+      const speak = (l.end - l.start) * 0.8 * Math.min(1, at / 18 + 0.2);
+      const scale = speak / beats[beats.length - 1][1];
+      const r = mulberry32(400 + n);
+      const firstOfLast = Math.max(0, ...words.map((w, i) => (i && /[.?!。？！…]["”’]?$/.test(words[i - 1]) ? i : 0)));
+      const { size, rows } = arrange(words, firstOfLast);
+      const placed = [];
+      rows.forEach((row, j) => row.forEach(([i, x]) => placed.push({
+        line: line(words[i]), x: x * size, y: j * LEAD * size, size, tilt: (r() - 0.5) * 0.05, strong: firstOfLast > 0 && i >= firstOfLast,
+        from: l.start + beats[i][0] * scale, to: l.start + beats[i][1] * scale
+      })));
+      return { ...l, n, words: placed, height: rows.length * LEAD * size, cutIn: firstOfLast ? l.start + beats[firstOfLast][0] * scale : Infinity };
+    });
+
+    /** How open the mouth is at pose-frame k: it works through the words that are being said. */
+    function loud(l, k) {
+      const t = k / FPS;
+      const w = l.words.find((w) => t >= w.from - 0.02 && t < w.to);
+      return w ? [0.75, 0.3, 1, 0.45][Math.floor((t - w.from) * FPS + 0.5) % 4] : 0;
+    }
+
+    function speech(l, t, x) {
+      const top = (H - l.height) / 2;
+      const k = Math.floor(t * FPS + 1e-6) / FPS;
+      for (const w of l.words) {
+        if (k < w.from - 0.03) continue;
+        // A word is slapped on: one pose oversize and crooked, then flat.
+        const fresh = k < w.from + 0.06;
+        const wide = (w.line.width + 2 * PAD) * w.size;
+        const high = w.size * 1.14;
+        const cx = x + w.x + wide / 2;
+        const cy = top + w.y + (LEAD * w.size) / 2;
+        const z = fresh ? 1.16 : 1;
+        const angle = w.tilt * (fresh ? -2.5 : 1);
+        ctx.save();
+        ctx.translate(cx, cy);
+        ctx.rotate(angle);
+        ctx.scale(z, z);
+        cut(rough(w.from * 100, [[-wide / 2, -high / 2], [wide / 2, -high / 2], [wide / 2, high / 2], [-wide / 2, high / 2]], 5), w.strong ? INK : PAPER, 9);
+        ctx.restore();
+        const drop = (w.line.cap / 2 - 0.07) * w.size * z;
+        print(w.line, cx - Math.sin(angle) * drop, cy + Math.cos(angle) * drop, w.size * z, w.strong ? PAPER : INK, { align: 0.5, angle });
+      }
+    }
+
+    /* ------------------------------------------------------------ shots */
+
+    /** One character fills half the frame; their words fill the other half. */
+    function close(id, mood, t, l, push) {
+      const c = cast[id];
+      const k = Math.floor(t * FPS + 1e-6);
+      clear(c.color);
+      // Paper rays behind the loud ones.
+      const left = c.face > 0;
+      const cx = l ? (left ? 520 : W - 520) : W / 2;
+      if (mood === 'panic' || mood === 'shock') {
+        const shade = 'rgba(23,18,43,0.12)';
+        for (let i = 0; i < 12; i++) {
+          const a = (i / 12) * Math.PI * 2 + k * 0.012;
+          cut([[cx, 520], [cx + Math.cos(a) * 2400, 520 + Math.sin(a) * 2400], [cx + Math.cos(a + 0.26) * 2400, 520 + Math.sin(a + 0.26) * 2400]], shade);
+        }
+      }
+      const [size, eyes] = { shock: [2.9, 590], panic: [2.2, 480] }[mood] ?? [1.95, 410];
+      figure(c.look, pose(mood, k, l ? loud(l, k) : 0, c.index + 1), cx, eyes + (push - 1) * 200, size * push, c.face);
+      if (l) speech(l, t, left ? W - 70 - PANEL.w : 70);
+    }
+
+    const [hh, mm] = (S.clock ?? '08:00').split(':').map(Number);
+    const title = [line(S.episodeTag), line(S.sceneTitle)];
+    const [tagSize, titleSize] = [70, 150].map((most, i) => Math.min(most, 1500 / title[i].width));
+
+    /** The whole room. `asleep` sends the first character back under the blanket. */
+    function wide(t, states, asleep) {
+      const k = Math.floor(t * FPS + 1e-6);
+      clear(WALL);
+      for (let x = 0; x < 12; x++) cut([[x * 180 - 20, 0], [x * 180 + 50, 0], [x * 180 + 50, 800], [x * 180 - 20, 800]], '#FFCE57');
+
+      // Window, sun, the building opposite.
+      cut(box(200, 780, 150, 400, 440, 6), PAPER, 12);
+      cut(box(201, 806, 176, 348, 388, 3), '#8FDCF2');
+      cut(oval(202, 1070, 270, 58, 58, 13), '#FF5470');
+      cut(rough(203, [[806, 420], [880, 420], [880, 360], [980, 360], [980, 450], [1060, 450], [1060, 400], [1154, 400], [1154, 564], [806, 564]], 3), '#2A3FD0');
+      cut(box(204, 968, 170, 22, 400, 2), PAPER);
+      cut(box(205, 800, 352, 360, 22, 2), PAPER);
+
+      // Clock.
+      const [qx, qy] = [1625, 235];
+      cut(oval(210, qx, qy, 128, 128, 18, 0.02), INK, 12);
+      cut(oval(211, qx, qy, 106, 106, 18, 0.02), PAPER);
+      for (let i = 0; i < 12; i++) cut(strip(212 + i, [qx + Math.sin((i * Math.PI) / 6) * 82, qy - Math.cos((i * Math.PI) / 6) * 82], [qx + Math.sin((i * Math.PI) / 6) * 96, qy - Math.cos((i * Math.PI) / 6) * 96], 9), INK);
+      const hand = (seed, a, len, w, color) => cut(strip(seed, [qx - Math.sin(a) * 16, qy + Math.cos(a) * 16], [qx + Math.sin(a) * len, qy - Math.cos(a) * len], w, w * 0.7), color);
+      hand(230, ((hh % 12) + mm / 60) * (Math.PI / 6), 56, 17, INK);
+      hand(231, (mm * Math.PI) / 30, 84, 12, INK);
+      hand(232, (Math.floor(t) * Math.PI) / 30, 88, 5, '#E8323C');
+
+      // Poster.
+      cut(box(240, 140, 130, 250, 330, 7), '#E8323C', 10);
+      cut(oval(241, 265, 270, 78, 78, 12), PAPER);
+      cut(rough(242, [[240, 232], [316, 270], [240, 308]], 2), '#E8323C');
+      cut(box(243, 176, 390, 178, 18, 2), PAPER);
+      cut(box(244, 176, 420, 110, 18, 2), PAPER);
+
+      cut(rough(250, [[-20, 800], [W + 20, 800], [W + 20, H + 20], [-20, H + 20]], 3), FLOOR);
+
+      for (const c of Object.values(cast)) {
+        const inBed = c.index === 0;
+        const s = states[c.id];
+        const down = inBed ? asleep : 0;
+        if (inBed) {
+          cut(rough(260, [[c.x - 400, 560], [c.x - 340, 560], [c.x - 340, 1100], [c.x - 400, 1100]], 4), '#7A2A1F', 10);
+          cut(rough(261, [[c.x - 330, 640], [c.x - 60, 610], [c.x - 40, 760], [c.x - 330, 790]], 8), PAPER, 10);
+        }
+        ctx.save();
+        if (down) {
+          ctx.beginPath();
+          ctx.rect(0, 0, W, 800);
+          ctx.clip();
+        }
+        figure(c.look, pose(s.mood, k, s.talk, c.index + 1), c.x - down * 110, (inBed ? 520 : 500) + down * 190, 1.12, c.face);
+        ctx.restore();
+        if (inBed) {
+          const hump = down * 60;
+          cut(rough(262, [[c.x - 350, 800], [c.x - 190, 750 - hump * 0.3], [c.x + 60, 742 - hump], [c.x + 330, 790 - hump * 0.4], [c.x + 400, 860], [c.x + 400, 1100], [c.x - 350, 1100]], 8), '#2A3FD0', 12);
+          for (let i = 0; i < 4; i++) cut(rough(264 + i, [[c.x - 270 + i * 170, 830], [c.x - 210 + i * 170, 830], [c.x - 225 + i * 170, 1100], [c.x - 285 + i * 170, 1100]], 4), '#FF5470');
+        } else {
+          cut(box(270 + c.index, c.x - 330, 800, 660, 60, 5), '#7A2A1F', 12);
+          cut(box(274 + c.index, c.x - 290, 860, 580, 260, 5), '#5C1E18');
+const lx = c.x - c.face * 225;
+          cut(rough(278 + c.index, [[lx - 92, 682], [lx + 92, 682], [lx + 104, 800], [lx - 104, 800]], 3), INK, 8);
+          cut(oval(282 + c.index, lx, 742, 15, 15, 8), PAPER);
+        }
+      }
+    }
+
+    const first = S.lines[0].start;
+    const last = S.lines[S.lines.length - 1];
+    const quiet = (id) => ({ mood: 'listen', talk: 0, id });
+
     window.seek = function seek(t) {
-      ctx.fillStyle = '#10131c';
-      ctx.fillRect(0, 0, 1920, 1080);
+      const k = Math.floor(t * FPS + 1e-6);
+      recut(Math.floor(k / 2) % 3);
 
-      // Minimal architectural backdrop (window + horizon floor line)
-      ctx.fillStyle = '#171c29';
-      ctx.fillRect(0, 710, 1920, 370);
-      ctx.strokeStyle = 'rgba(148, 163, 184, 0.18)';
-      ctx.lineWidth = 2;
-      ctx.beginPath();
-      ctx.moveTo(120, 710);
-      ctx.lineTo(1800, 710);
-      ctx.stroke();
-
-      // Dorm window frame in center background
-      ctx.strokeStyle = 'rgba(148, 163, 184, 0.16)';
-      ctx.fillStyle = 'rgba(56, 189, 248, 0.05)';
-      ctx.beginPath();
-      ctx.roundRect(790, 180, 340, 380, 16);
-      ctx.fill();
-      ctx.stroke();
-
-      const activeLine =
-        SKELETON.lines.find((l) => t >= l.start && t <= l.end) ||
-        (t < SKELETON.lines[0].start
-          ? SKELETON.lines[0]
-          : SKELETON.lines[SKELETON.lines.length - 1]);
-
-      const inWindow = t >= activeLine.start && t <= activeLine.end;
-
-      for (const [key, char] of Object.entries(SKELETON.characters)) {
-        const speaking = inWindow && activeLine.speaker === key;
-        const mood = speaking ? activeLine.mood : 'calm';
-        drawCharacter(char.x, 700, char.color, speaking, mood, t);
+      // Before the first line: the room, and what this is.
+      if (t < first) {
+        const states = Object.fromEntries(ids.map((id) => [id, quiet(id)]));
+        // The first speaker sits bolt upright just before they speak.
+        const wake = k / FPS > first * 0.62;
+        if (wake) states[S.lines[0].speaker].mood = S.lines[0].mood;
+        else states[ids[0]].mood = 'asleep';
+        wide(t, states, wake ? 0 : 1);
+        if (first > 0.7) {
+          [[title[0], tagSize, '#E8323C', PAPER, 0], [title[1], titleSize, PAPER, INK, 0.16]].forEach(([l, size, bg, fg, at], i) => {
+            if (k / FPS < at) return;
+            const y = i ? H - 110 - titleSize * 0.55 : H - 110 - titleSize * 1.15 - 62;
+            const w = l.width * size + size * 0.6;
+            const angle = i ? -0.012 : 0.015;
+            ctx.save();
+            ctx.translate(W / 2, y);
+            ctx.rotate(angle);
+            cut(rough(300 + i, [[-w / 2, -size * 0.6], [w / 2, -size * 0.6], [w / 2, size * 0.6], [-w / 2, size * 0.6]], 5), bg, 10);
+            ctx.restore();
+            print(l, W / 2 - Math.sin(angle) * l.cap * size * 0.5, y + l.cap * size * 0.5, size, fg, { align: 0.5, angle });
+          });
+        }
+        return;
       }
 
-      const spk = SKELETON.characters[activeLine.speaker];
-      const enter = spring(seg(t, activeLine.start, activeLine.start + 0.45), 0.78, 12);
-      const revealRatio = eo(seg(t, activeLine.start, activeLine.start + 0.85));
-      const charCount = Math.max(1, Math.floor(activeLine.text.length * revealRatio));
+      const now = talk.findLast((l) => t >= l.start);
+      if (t < last.end || now.n < talk.length - 1) {
+        // A line plays on its speaker; its last sentence gets a cut-in.
+        close(now.speaker, now.mood, t, now, k / FPS >= now.cutIn - 0.03 ? 1.28 : 1);
+        return;
+      }
 
-      elName.textContent = spk.name.toUpperCase();
-      elName.style.color = spk.color;
-      elRole.textContent = spk.role;
-      elText.textContent = activeLine.text.slice(0, charCount);
-      elCard.style.borderColor = spk.color;
-      elCard.style.transform = `translateY(${(1 - enter) * 24}px)`;
-      elCard.style.opacity = String(Math.max(0.25, eo(seg(t, activeLine.start, activeLine.start + 0.25))));
+      // After the last line: the other one takes it in, then the room again.
+      const after = t - last.end;
+      const left = S.duration - last.end;
+      const other = ids.find((id) => id !== last.speaker) ?? last.speaker;
+      if (after < left * 0.5) return close(other, 'listen', t, null, 1.2);
+      const states = Object.fromEntries(ids.map((id) => [id, quiet(id)]));
+      states[last.speaker].mood = last.mood;
+      const back = after > left * 0.68;
+      if (back) states[ids[0]].mood = 'asleep';
+      wide(t, states, back ? 1 : 0);
     };
 
     bootScene();
