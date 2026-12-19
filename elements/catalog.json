@@ -1,0 +1,18 @@
+[
+  {"id": "scan-ring", "name": "Scan ring", "zh": "扫描环", "family": "tracking", "tilt": [18, 14, -8], "use": "A rotating sweep around any icon.", "hint": "在图标外侧扫过一圈。", "poster": 1.28},
+  {"id": "lock-corners", "name": "Lock corners", "zh": "锁定角标", "family": "tracking", "tilt": [10, 16, 0], "use": "Four brackets converge on a target.", "hint": "四角向目标收拢，中间可放任意内容。", "poster": 0.65},
+  {"id": "arc-meter", "name": "Arc meter", "zh": "弧形刻度", "family": "tracking", "tilt": [12, 16, 0], "use": "Drive a pointer with a value from zero to one.", "hint": "用 0 到 1 的数值控制指针。", "input": "value", "poster": 1.11},
+  {"id": "crosshair", "name": "Crosshair", "zh": "定位十字", "family": "tracking", "tilt": [8, -14, 0], "use": "Mark a point without hiding it.", "hint": "标记落点，保留中心视野。", "poster": 0.73},
+  {"id": "equalizer", "name": "Signal bars", "zh": "信号柱", "family": "signal", "tilt": [16, -21, 0], "use": "Set thirteen sample levels or run a test wave.", "hint": "传入 13 路数值，或用内置测试波。", "input": "levels", "poster": 0.6},
+  {"id": "cell-bank", "name": "Charge cells", "zh": "电量格", "family": "signal", "tilt": [20, 12, -5], "use": "A row of eight replaceable charge segments.", "hint": "八格进度，每格都能独立升降。", "input": "value", "poster": 1.28},
+  {"id": "chevrons", "name": "Flow arrows", "zh": "流向箭头", "family": "signal", "tilt": [22, 20, 0], "use": "A small directional accent for a line or button.", "hint": "放在连线或按钮旁指示方向。", "poster": 0.59},
+  {"id": "data-link", "name": "Data link", "zh": "数据链路", "family": "signal", "tilt": [16, -19, 12], "use": "A packet travels between two sockets.", "hint": "一个信号包在两个节点间传递。", "input": "value", "poster": 1.28},
+  {"id": "gimbal", "name": "Gimbal", "zh": "三轴陀螺", "family": "space", "tilt": [17, 26, -18], "use": "Nested hoops for a changing orientation.", "hint": "独立转动的三层圆环。", "poster": 0.25},
+  {"id": "voxel", "name": "Split cube", "zh": "分层立方", "family": "space", "tilt": [27, 36, 0], "use": "Separate three layers of a voxel grid.", "hint": "把体素分成三层，露出中间的剖面。", "input": "value", "poster": 1.09},
+  {"id": "layer-stack", "name": "Layer stack", "zh": "堆叠薄片", "family": "space", "tilt": [30, 28, 0], "use": "Adjust the clearance between four planes.", "hint": "调节四张薄片之间的距离。", "input": "value", "poster": 1.28},
+  {"id": "wire-globe", "name": "Wire globe", "zh": "经纬球", "family": "space", "tilt": [19, 12, 18], "use": "A hollow coordinate grid with one orbit.", "hint": "一张空心经纬网和一条卫星轨道。", "poster": 0.35},
+  {"id": "iris", "name": "Iris", "zh": "光圈叶片", "family": "mechanism", "tilt": [14, 20, -8], "use": "Open or close a nine-blade aperture.", "hint": "九片叶片围成可调的开口。", "input": "value", "poster": 1.71},
+  {"id": "gear", "name": "Spur gear", "zh": "单齿轮", "family": "mechanism", "tilt": [20, 26, 0], "use": "One wheel with a bored hub and lightening holes.", "hint": "单独的齿轮，带轴孔和减重孔。", "poster": 1.28},
+  {"id": "spring", "name": "Coil spring", "zh": "压缩弹簧", "family": "mechanism", "tilt": [18, -12, -18], "use": "Move the seats and compress the coil.", "hint": "两端靠拢时，弹簧同步压缩。", "input": "value", "poster": 0.86},
+  {"id": "rotor", "name": "Rotor", "zh": "涡轮转子", "family": "mechanism", "tilt": [17, -23, 7], "use": "A spinning hub and twelve swept blades.", "hint": "转轴带动十二片弧形叶片。", "poster": 0.48}
+]

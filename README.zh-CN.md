@@ -13,6 +13,7 @@
   <a href="README.md">English</a> ·
   <a href="PLAN.zh-CN.md">总体规划</a> ·
   <a href="skills/vibe-motion/references/ecosystem-and-3d-index.md">3D 与开源生态索引</a> ·
+  <a href="https://transcendo.github.io/vibe-motion/elements/?lang=zh">3D 元件库</a> ·
   <a href="skills/vibe-motion/SKILL.md">Agent 技能</a> ·
   <a href="LICENSE">MIT</a>
 </p>
@@ -131,6 +132,10 @@ node dist/cli.js init hui ./my-ink
 > 改 `my-ink/skeleton.js`，把鱼群减到 120 条，红日换成琥珀色，片尾题字改为「潮」。先给我看六帧审片图。
 
 键轴的[几何模型](templates/launch/switch-3d/model.js)和[镜头运动](templates/launch/switch-3d/motion.js)分别存放。《洄》可以从[鱼身骨架和鳍条](templates/stage/hui/carp.js)看到[山水倒影](templates/stage/hui/land.js)的画法。片尾题字调用本机字体，不同系统的笔画会有差异。
+
+## 3D 元件库
+
+[挑一个 3D 小元件](https://transcendo.github.io/vibe-motion/elements/?lang=zh)，直接放进现有画面。16 件都有[独立源码、透明 PNG 和动画 GLB](elements/README.md#中文)。例如把扫描环套在经纬球外，或者给电量格传入一个进度值。
 
 ## 配声音
 

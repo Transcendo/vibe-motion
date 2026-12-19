@@ -9,6 +9,10 @@ Turn short creative briefs, READMEs, technical concepts, or episodic scripts int
 
 Zero LLM API keys are required—all reasoning and code edits happen natively inside your current Agent Harness (Claude Code, Codex, Antigravity/Gemini, Cursor, Cline/DeepSeek).
 
+## Small 3D elements
+
+When asked for a single part, keep the host scene intact. Look up its ID and inputs in `elements/catalog.json` or the [3D elements gallery](https://transcendo.github.io/vibe-motion/elements/). Hand off `elements/assets/<id>.png` for a transparent still or `elements/assets/<id>.glb` for an animated model. For HTML, copy `dist/vibe-elements.js` beside the target page, add the script once and insert a `<vibe-part name="scan-ring"></vibe-part>` tag. Call `Vibe3D.seekAll(t)` inside the host's existing seek function. For direct Three.js integration use the selected module in `elements/parts/` and `elements/kit.js`. See `elements/README.md` for composition and data inputs.
+
 ## 4-Phase Production Workflow
 
 ### Phase 1: Environment Check & Template Match

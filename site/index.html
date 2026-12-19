@@ -227,6 +227,7 @@
       </div>
     </div>
     <footer class="links">
+      <a id="elements" href="../elements/">3D elements</a>
       <a id="sounds" href="../audio/">Sound library</a>
       <a href="https://github.com/Transcendo/vibe-motion">GitHub</a>
       <a href="https://github.com/Transcendo/vibe-motion/blob/main/skills/vibe-motion/references/scene-contract.md">Scene contract</a>
@@ -253,6 +254,7 @@ const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const ROOT = /\/site\/[^/]*$/.test(location.pathname) ? '../' : './';
 
 $('sounds').href = $('library').href = ROOT + 'audio/';
+$('elements').href = ROOT + 'elements/';
 
 /* ---------- templates */
 const CLI = 'node dist/cli.js';
