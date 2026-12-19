@@ -64,7 +64,14 @@ export async function renderSceneVideo(options: RenderOptions): Promise<VerifyRe
       if (!fs.existsSync(absAudio)) {
         throw new Error(`Audio file not found: ${absAudio}`);
       }
-      ffArgs.push('-ss', String(from), '-i', absAudio, '-c:a', 'aac', '-b:a', '192k', '-shortest');
+      // A single sound effect must not end the video. Trim or pad after seeking
+      // the source track, using the actual length of the rounded frame count.
+      const span = (totalFrames / fps).toFixed(9);
+      ffArgs.push(
+        '-ss', String(from), '-i', absAudio, '-map', '0:v:0', '-map', '1:a:0',
+        '-af', `apad=whole_dur=${span},atrim=duration=${span}`,
+        '-c:a', 'aac', '-b:a', '192k'
+      );
     }
 
     ffArgs.push(

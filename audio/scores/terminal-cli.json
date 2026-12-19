@@ -1,0 +1,23 @@
+{
+  "duration": 10,
+  "music": "loop-midnight",
+  "musicDb": -5,
+  "cues": [
+    {"at": 0.06, "id": "typing", "db": -1},
+    {"at": 1.82, "id": "soft-key"},
+    {"at": 1.94, "id": "key"},
+    {"at": 2.25, "id": "return"},
+    {"at": 2.45, "id": "sweep", "db": -5},
+    {"at": 2.60, "id": "lock", "db": -3},
+    {"at": 3.05, "id": "snap", "db": -3},
+    {"at": 3.51, "id": "lock", "db": -3},
+    {"at": 4.50, "id": "dive", "db": -4},
+    {"at": 5.18, "id": "tick", "db": -8},
+    {"at": 5.49, "id": "tick", "db": -9},
+    {"at": 5.78, "id": "tick", "db": -10},
+    {"at": 6.03, "id": "compile", "db": -9},
+    {"at": 7.38, "id": "snap", "db": -6},
+    {"at": 8.24, "id": "sweep", "db": -4},
+    {"at": 8.56, "id": "done", "db": -5}
+  ]
+}

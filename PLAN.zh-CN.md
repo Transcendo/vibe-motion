@@ -12,7 +12,7 @@
 
 v0.1.0 有四类共六个模板，覆盖[产品发布与命令行演示](templates/launch)、[计算过程](templates/compute)、[角色对白](templates/stage)和[竖屏短片](templates/pulse)。[技能](skills/vibe-motion/SKILL.md)指导 Agent 复制独立工程、改内容、检查排版、出六帧审片图，等用户确认后在本地导出 MP4。[渲染器](src/media/render-video.ts)可以用 `--audio` 附加一条音轨。
 
-下文是待评审方案。两支样片、配乐示例和跨工具验证都还要做。保留[工程约定](AGENTS.md)和[场景约定](skills/vibe-motion/references/scene-contract.md)，使用本地工具和与 MIT 协议兼容的素材。推理由用户自己的 Agent 完成，仓库无需模型 SDK、额外模型密钥或托管服务。
+[声音素材库](audio/README.md#中文)现已提供可下载的配乐、音效和六份模板混音示例。下文的锦鲤改编、项目发布片和跨工具验证仍是计划。保留[工程约定](AGENTS.md)和[场景约定](skills/vibe-motion/references/scene-contract.md)，使用本地工具和与 MIT 协议兼容的素材。推理由用户自己的 Agent 完成，仓库无需模型 SDK、额外模型密钥或托管服务。
 
 ## M2 · 第一支推广样片
 
@@ -35,7 +35,7 @@ v0.1.0 有四类共六个模板，覆盖[产品发布与命令行演示](templat
 
 - 在示例内写一个小型配乐脚本，读取场景的 `duration` 和 `beats`，用固定随机种子合成 48 kHz 立体声 WAV。先做好拨弦、颗粒声和水滴。第 `t` 秒的声音从采样点 `round(t × 48000)` 开始。鱼尾和水滴共同读取 `beats.ride`，画面仍通过 `seek(t)` 绘制，音轨交给现有 CLI 合成。
 - 同一版剪辑分别静音看、开声听。静音看不懂就改动作，声音抢戏就删掉多余音效。再改一次游走时间，验证鱼尾与水滴一起移动。保留无声导出的选项。
-- 先在原模板跑[音频检查](PLAN.md#audio-check)，再在改编版复测。当前渲染器用了 `-shortest`，混音前要检查音轨长度，防止短音轨截断片尾。现有 [verify](src/media/verify-output.ts) 会报告音轨是否存在，音画同步还需单独检查。
+- 先在原模板跑[音频检查](PLAN.md#audio-check)，再在改编版复测。渲染器已支持短音轨补静音、长音轨裁切。检查配乐是否覆盖了原定片尾。现有 [verify](src/media/verify-output.ts) 会报告音轨是否存在，音画同步还需单独检查。
 
 ### 3. 让观众看完就能动手
 

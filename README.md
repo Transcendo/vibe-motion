@@ -96,6 +96,15 @@ node dist/cli.js render ./my-video/index.html -o my-video.mp4   # 1080p60 H.264
 
 To watch it while you edit, serve the folder (`python3 -m http.server -d my-video`) and open <http://localhost:8000>. You get a scrub bar, a button for each key frame and a title-safe guide.
 
+## Add sound
+
+[Listen to 30 effects and four loops](https://transcendo.github.io/vibe-motion/audio/) or open `audio/index.html` offline. Each template has an [editable score](audio/README.md) with music and timed effects. From the repository root, try the CLI film.
+
+```sh
+node audio/mix.mjs audio/scores/terminal-cli.json -o out/terminal.wav
+node dist/cli.js render templates/launch/terminal-cli/index.html --preview --audio out/terminal.wav -o out/terminal.mp4
+```
+
 ## What you edit
 
 Each template keeps its words and timing in `skeleton.js` and its look in `index.html`. Most films only need the first one.

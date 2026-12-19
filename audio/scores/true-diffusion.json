@@ -1,0 +1,15 @@
+{
+  "duration": 12,
+  "music": "loop-iris",
+  "musicDb": -6,
+  "cues": [
+    {"at": 0.08, "id": "glass", "db": -7},
+    {"at": 1.88, "id": "pop", "db": -7},
+    {"at": 2.1, "id": "grains", "db": -4},
+    {"at": 3.32, "id": "wash", "db": -8},
+    {"at": 4.5, "id": "toggle", "db": -4},
+    {"at": 8.7, "id": "lift", "db": -8},
+    {"at": 9.17, "id": "lock", "db": -5},
+    {"at": 9.4, "id": "drop", "db": -2}
+  ]
+}

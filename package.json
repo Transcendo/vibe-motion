@@ -12,6 +12,7 @@
   },
   "files": [
     "dist",
+    "audio",
     "runtime",
     "templates",
     "skills",

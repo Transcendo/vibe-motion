@@ -227,6 +227,7 @@
       </div>
     </div>
     <footer class="links">
+      <a id="sounds" href="../audio/">Sound library</a>
       <a href="https://github.com/Transcendo/vibe-motion">GitHub</a>
       <a href="https://github.com/Transcendo/vibe-motion/blob/main/skills/vibe-motion/references/scene-contract.md">Scene contract</a>
       <a href="https://github.com/Transcendo/vibe-motion/blob/main/README.zh-CN.md" lang="zh-CN">中文说明</a>
@@ -250,6 +251,8 @@ const ease = (x) => 1 - Math.pow(1 - clamp(x), 4);
 const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
 // On GitHub Pages this file sits next to templates/; in the repo it is one level down.
 const ROOT = /\/site\/[^/]*$/.test(location.pathname) ? '../' : './';
+
+$('sounds').href = ROOT + 'audio/';
 
 /* ---------- templates */
 const CLI = 'node dist/cli.js';

@@ -40,6 +40,16 @@ Zero LLM API keys are required—all reasoning and code edits happen natively in
    - To move or scale type, draw it with `createPrinter` from `./runtime/print.js`: it paints each line on a software canvas and keeps a DOM twin for the linter. Chrome antialiases moving DOM text differently depending on the previous frame, so plain DOM type does not repeat to the pixel when seeking backwards.
    - Keep primary text inside the 8% title-safe margin so nothing clips on desktop or mobile feeds.
 
+### Optional sound before review
+
+When sound is requested, start with the bundled audio kit. From the CLI checkout, read `audio/catalog.json` for IDs and `audio/scores/<template-id>.json` for an editable example. Copy the score to the project. Match its duration and cue times to the edited scene. Each `at` is the accent in seconds, including for effects with a lead-in. Omit `music` for effects only.
+
+```bash
+node ~/.vibe-motion/audio/mix.mjs ./my-video/score.json -o ./my-video/out/mix.wav
+```
+
+After lint and the sheet, add `--audio ./my-video/out/mix.wav` to preview and final render commands. Use the complete mix even for partial previews. Check the ending and listen for sync before delivery. If audio cannot be monitored, report that limitation. Keep the approval step below.
+
 ### Phase 3: Dual Automated QA & Human Approval Gate (MANDATORY STOP)
 
 Before running a full 60fps MP4 render, always execute both local checks:

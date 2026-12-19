@@ -12,7 +12,7 @@
 
 v0.1.0 ships six scenes across four packs. [Launch](templates/launch) covers product and CLI videos, [compute](templates/compute) visualizes a calculation, [stage](templates/stage) stages dialogue and [pulse](templates/pulse) makes a vertical short. The [skill](skills/vibe-motion/SKILL.md) guides an agent through a standalone copy, edits, layout checks, six stills, review and local MP4 export. The [renderer](src/media/render-video.ts) accepts one audio file with `--audio`.
 
-The work below is proposed. The two films, sound recipes and cross-tool results are still to be produced. Keep the [engineering rules](AGENTS.md) and [scene contract](skills/vibe-motion/references/scene-contract.md). Use local, MIT-compatible assets and tools. The user's agent handles reasoning. No model client, extra model key or hosted service is required by vibe-motion.
+The [sound library](audio/README.md) now provides downloadable loops, effects and six example mixes. The koi remix, project launch film and cross-tool trials below are proposed. Keep the [engineering rules](AGENTS.md) and [scene contract](skills/vibe-motion/references/scene-contract.md). Use local, MIT-compatible assets and tools. The user's agent handles reasoning. No model client, extra model key or hosted service is required by vibe-motion.
 
 ## M2 · First public example
 
@@ -35,7 +35,7 @@ Start in a copy made by `init`. Change the drawing, focus, captions and motion i
 
 - Read the scene's `duration` and `beats` in a small local score script. Generate a seeded 48 kHz stereo WAV using a pluck, a cloud of grains and a drop. A cue at time `t` starts at sample `round(t × 48000)`. Derive the tail and drop from `beats.ride`. Render images with `seek(t)` and mix the WAV through the existing CLI.
 - Compare the same cut muted and scored. If the action is unclear on mute, improve the motion. If a sound masks the main event, remove it. Test one retiming by moving the departure and its sound together. Keep a silent export available.
-- Run the [audio check](#audio-check) on the original and the remix. The current renderer uses `-shortest`. Check the input duration before mixing so a short track cannot quietly remove the ending. Check the encoded streams independently of [verify](src/media/verify-output.ts), which reports audio presence but does not measure sync.
+- Run the [audio check](#audio-check) on the original and the remix. The renderer now pads short tracks and trims long ones. Check that the score still covers the intended ending. Check the encoded streams independently of [verify](src/media/verify-output.ts), which reports audio presence but does not measure sync.
 
 ### 3. Make the example easy to try and share
 

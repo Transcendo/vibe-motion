@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>vibe-motion · Sound library</title>
+<style>
+:root{--blue:#2639dc;--ink:#14151c;--paper:#f8f7f1;--acid:#f4ff72;--rule:#d7d6d0;--mono:"SFMono-Regular",Menlo,Consolas,monospace}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.38 "Helvetica Neue","PingFang SC","Segoe UI",sans-serif}
+button,input,a{font:inherit;color:inherit}
+button,a{cursor:pointer;text-decoration:none}
+button{border:0;background:transparent;padding:0}
+a:hover{text-decoration:underline;text-underline-offset:4px}
+:focus-visible{outline:3px solid #ff6438;outline-offset:3px}
+svg{display:block;flex-shrink:0}
+.wrap{width:min(91%,1280px);margin:auto}
+header,nav,footer,.center,.title,.actions,.tabs,.filter,.brand{display:flex;align-items:center}
+header,footer,.title,.filter{justify-content:space-between}
+header{min-height:78px;gap:18px}
+.brand{gap:12px;font-size:25px;font-weight:720;letter-spacing:-1.4px}
+.brand svg{color:var(--blue)}
+.brand b{margin-left:5px;color:#999;font-size:20px;font-weight:400}
+h1{margin:0;font-size:20px;letter-spacing:-.04em;font-weight:500}
+nav{gap:24px;font-size:14px;font-weight:550}
+nav a, .actions a{display:inline-flex;align-items:center;gap:6px}
+.player{color:white;background:var(--blue)}
+.deck{display:grid;grid-template-columns:clamp(220px,21vw,280px) minmax(0,1fr);align-items:center;gap:5%;padding-block:38px}
+#cover{display:block;width:100%;aspect-ratio:1}
+.kicker,.time,.meta,.category,.count,footer,.stats{font:13px/1.4 var(--mono);font-variant-numeric:tabular-nums}
+.kicker{letter-spacing:.08em;color:var(--acid);text-transform:uppercase}
+h2{font-size:clamp(38px,5.3vw,76px);line-height:1.08;letter-spacing:-.055em;margin:10px 0 2px;font-weight:600}
+html:lang(zh) h2{letter-spacing:.015em}
+.title{gap:14px}
+#meta{font:14px/1.4 var(--mono);opacity:.88}
+.seek{position:relative;height:66px;display:flex;align-items:center;flex:1}
+#bars,#range{position:absolute;inset:0;width:100%;height:100%;margin:0}
+#range{opacity:0;cursor:ew-resize}
+.seek:has(input:focus-visible){outline:2px solid var(--acid)}
+#scrubber{position:absolute;top:0;bottom:0;width:2px;background:var(--acid);pointer-events:none}
+.control{gap:22px;margin:24px 0 12px}
+.round{display:grid;place-items:center;flex-shrink:0;border-radius:50%}
+#play{width:70px;height:70px;background:var(--acid);color:var(--ink)}
+#play:hover{background:white}
+#play svg{width:30px;height:30px}
+.actions{gap:18px;flex-wrap:wrap;font-size:14px}
+.actions a{font-weight:600}
+#loop{display:inline-flex;align-items:center;gap:7px;opacity:.72}
+#loop[aria-pressed=true]{opacity:1;color:var(--acid)}
+.actions a{margin-left:auto}
+.filter{gap:16px;padding-top:26px;padding-bottom:20px;border-bottom:1px solid var(--ink)}
+.tabs{gap:clamp(15px,2.4vw,35px);flex-wrap:wrap}
+.tabs button{display:flex;align-items:baseline;font-weight:540;padding-block:7px;gap:5px;letter-spacing:-.025em}
+.tabs button[aria-pressed=true]{color:var(--blue);box-shadow:0 2px currentColor;font-weight:700}
+.count{font-size:11px;opacity:.75}
+.search{display:flex;align-items:center;gap:7px;border-bottom:1px solid #898884;padding:7px 0}
+.search input{font-size:15px;background:none;border:none;width:165px;min-width:0}
+.row{display:grid;grid-template-columns:42px minmax(196px,1fr) minmax(135px,1.15fr) 94px 92px 38px 38px;gap:22px;min-height:78px;align-items:center;border-bottom:1px solid var(--rule)}
+.row.active{color:var(--blue)}
+.row .round{width:39px;height:39px;border:1px solid currentColor}
+.row.active .round,.row .round:hover{background:var(--blue);border-color:var(--blue);color:white}
+.name{text-align:left;letter-spacing:-.025em;font-size:18px;font-weight:610;overflow-wrap:anywhere;padding-block:12px}
+.name small{display:block;font:12px/1.4 var(--mono);color:#636570;margin-top:3px}
+.wave{height:36px;width:100%;color:#858791}
+.wave:hover,.active .wave{color:var(--blue)}
+.category{font-size:12px;letter-spacing:.02em;text-transform:uppercase}
+.length{text-align:right}
+.icon{width:38px;height:38px;display:grid;place-items:center;border-radius:50%}
+.icon:hover{background:#dedffb;color:var(--blue)}
+#empty{padding:60px 0;text-align:center}
+footer{padding-block:30px;flex-wrap:wrap;gap:15px;font-size:12px}
+#notice:not(:empty){position:fixed;bottom:24px;left:50%;transform:translateX(-50%);padding:12px 20px;background:var(--ink);color:white;box-shadow:0 10px 35px #0a0a0c44;z-index:4}
+@media(max-width:1000px){
+  .row{grid-template-columns:40px minmax(172px,1fr) minmax(120px,1fr) 72px 36px 36px;gap:14px}
+  .category{display:none}
+  .search input{width:126px}
+  .filter{flex-wrap:wrap}
+}
+@media(max-width:740px){
+  header{min-height:65px;gap:7px}
+  .brand{font-size:21px;gap:6px}
+  .brand b,.brand h1,nav a:last-child{display:none}
+  nav{gap:14px}
+  .deck{grid-template-columns:1fr;position:relative;gap:0;padding-block:25px}
+  #cover{width:83px;position:absolute;top:24px;left:0}
+  .title{padding-left:98px;min-height:82px}
+  .kicker,#meta,.time{font-size:11px}
+  h2{font-size:clamp(23px,6.8vw,36px);margin:7px 0}
+  #play{width:51px;height:51px}
+  #play svg{width:22px;height:22px}
+  .seek{height:50px}
+  .control{gap:14px;margin:23px 0 12px}
+  .actions{font-size:13px;gap:11px}
+  .filter{padding-block:14px;gap:12px}
+  .tabs{flex-wrap:nowrap;overflow:auto;gap:18px;width:100%;padding-bottom:4px}
+  .tabs button{font-size:15px;flex-shrink:0}
+  .search{width:100%;border-bottom:0}
+  .search input{width:100%}
+  .row{grid-template-columns:36px 1fr 58px 32px 32px;gap:8px;min-height:68px}
+  .row .round{width:35px;height:35px}
+  .name{font-size:16px}.name small{font-size:11px}
+  .wave{display:none}.icon{width:32px}
+}
+</style>
+</head>
+<body>
+<header class="wrap">
+  <div class="brand"><svg width="33" height="32" viewBox="0 0 33 32" aria-hidden="true"><path stroke="currentColor" stroke-width="4" d="M2 12v8 M9 6v20 M16 0v32 M23 10v12 M30 4v24"/></svg>vibe-motion<b>/</b><h1 id="heading">Sound library</h1></div>
+  <nav><button id="lang">中文</button><a id="guide" href="https://github.com/Transcendo/vibe-motion/tree/main/audio">Usage ↗</a><a href="https://github.com/Transcendo/vibe-motion">GitHub ↗</a></nav>
+</header>
+<main>
+  <section class="player">
+    <div class="wrap deck">
+      <svg id="cover" viewBox="0 0 300 300" aria-hidden="true"></svg>
+      <div>
+        <div class="title"><div><div id="group" class="kicker"></div><h2 id="song"></h2><div id="meta"></div></div></div>
+        <div class="center control">
+          <button id="play" class="round"></button>
+          <div class="seek"><div id="bars"></div><div id="scrubber"></div><input id="range" type="range" step="0.001" min="0" value="0"></div>
+        </div>
+        <div class="actions">
+          <span id="clock" class="time"></span>
+          <button id="loop" aria-pressed="false"></button>
+          <a id="download" download></a>
+        </div>
+      </div>
+    </div>
+  </section>
+  <div class="wrap">
+    <div class="filter">
+      <div id="tabs" class="tabs"></div>
+      <label class="search"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="6.5" fill="none" stroke="currentColor" stroke-width="2"/><path stroke="currentColor" stroke-width="2" d="M15 15l6 6"/></svg><input id="search" type="search"></label>
+    </div>
+    <div id="list"></div>
+    <p id="empty" hidden></p>
+    <footer><span id="format"></span><a href="https://github.com/Transcendo/vibe-motion/blob/main/LICENSE">MIT ↗</a></footer>
+  </div>
+</main>
+<audio id="audio" preload="metadata"></audio>
+<div role="status" id="notice"></div>
+<script src="library.js"></script>
+<script src="listen.js"></script>
+</body>
+</html>

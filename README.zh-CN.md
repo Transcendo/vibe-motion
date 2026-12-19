@@ -96,6 +96,15 @@ node dist/cli.js render ./my-video/index.html -o my-video.mp4   # 1080p60 H.264
 
 想边改边看，就运行 `python3 -m http.server -d my-video`，再打开 <http://localhost:8000>。页面自带时间轴、关键帧按钮和字幕安全区参考线。
 
+## 配声音
+
+[试听 30 个音效和 4 段循环配乐](https://transcendo.github.io/vibe-motion/audio/?lang=zh)，也可以在本地直接打开 `audio/index.html`。每个模板都有一份[可编辑的混音时间表](audio/README.md#中文)。在仓库根目录运行下面两条命令，就能听到命令行短片里的敲键、编译和构建完成提示声。
+
+```sh
+node audio/mix.mjs audio/scores/terminal-cli.json -o out/terminal.wav
+node dist/cli.js render templates/launch/terminal-cli/index.html --preview --audio out/terminal.wav -o out/terminal.mp4
+```
+
 ## 改哪里
 
 文案和时间都在 `skeleton.js`，画面长什么样在 `index.html`。大多数时候只改前一个就够。
