@@ -263,7 +263,7 @@
           <h4>Explain one thing today.</h4>
           <p>Diffusion, a sort, a wave: compute it inside <code>seek(t)</code>. For formulas, charts and code, bridge KaTeX, D3 and Shiki instead of redrawing them.</p>
           <button class="cmd wrap" data-copy="Use vibe-motion to explain how a hash map handles a collision in 20 seconds. Compute every step in the page, add sound, and show me six stills before rendering."><span>Use vibe-motion to explain how a hash map handles a collision in 20 seconds. Compute every step in the page, add sound, and show me six stills before rendering.</span><b>Copy</b></button>
-          <p><a href="https://github.com/Transcendo/vibe-motion/blob/main/skills/vibe-motion/references/ecosystem-and-3d-index.md">Libraries that already work with seek(t)</a></p>
+          <p><a class="toel" href="../elements/">40 ready 3D parts, from wavefronts to a double helix</a><br><a href="https://github.com/Transcendo/vibe-motion/blob/main/skills/vibe-motion/references/ecosystem-and-3d-index.md">Libraries that already work with seek(t)</a></p>
         </aside>
         <div class="slot" data-slot="explain-more"></div>
       </div>
@@ -277,7 +277,7 @@
           <h4>Take something apart.</h4>
           <p>Model the parts in code, or load an openly licensed <code>.glb</code> into Three.js. <code>runtime/callout.js</code> places part labels so they never overlap and gives <code>lint</code> a copy of each one to check.</p>
           <button class="cmd wrap" data-copy="Use vibe-motion to take apart a camera shutter in 15 seconds. Explode the blades, label each part with callout.js and add mechanical sounds. Show me six stills before rendering."><span>Use vibe-motion to take apart a camera shutter in 15 seconds. Explode the blades, label each part with callout.js and add mechanical sounds. Show me six stills before rendering.</span><b>Copy</b></button>
-          <p><a href="https://github.com/Transcendo/vibe-motion/blob/main/skills/vibe-motion/references/ecosystem-and-3d-index.md">3D models, CAD kernels and licences</a></p>
+          <p><a class="toel" href="../elements/">Gears, springs, an iris and leader pins, ready to use</a><br><a href="https://github.com/Transcendo/vibe-motion/blob/main/skills/vibe-motion/references/ecosystem-and-3d-index.md">3D models, CAD kernels and licences</a></p>
         </aside>
       </div>
     </section>
@@ -310,6 +310,7 @@
       </div>
     </div>
     <footer class="links">
+      <a id="elements" href="../elements/">3D elements</a>
       <a id="sounds" href="../audio/">Sound library</a>
       <a id="scores" href="../audio/compare.html">Compare scores</a>
       <a href="https://github.com/Transcendo/vibe-motion">GitHub</a>
@@ -339,6 +340,8 @@ const ROOT = /\/site\/[^/]*$/.test(location.pathname) ? '../' : './';
 
 $('sounds').href = $('library').href = ROOT + 'audio/';
 $('scores').href = $('compare').href = ROOT + 'audio/compare.html';
+$('elements').href = ROOT + 'elements/';
+for (const a of document.querySelectorAll('a.toel')) a.href = ROOT + 'elements/';
 
 /* ---------- templates */
 const CLI = 'node dist/cli.js';

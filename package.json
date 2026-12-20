@@ -13,6 +13,7 @@
   "files": [
     "dist",
     "audio",
+    "elements",
     "runtime",
     "templates",
     "skills",
@@ -22,7 +23,8 @@
     "LICENSE"
   ],
   "scripts": {
-    "build": "tsc",
+    "build": "tsc && npm run build:elements",
+    "build:elements": "node elements/build.mjs && node elements/offline.mjs",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "verify": "npm run build && npm test",
@@ -50,6 +52,8 @@
   },
   "devDependencies": {
     "@types/node": "^22.13.0",
+    "esbuild": "0.28.2",
+    "three": "0.180.0",
     "typescript": "^5.8.2",
     "vitest": "^3.0.8"
   }

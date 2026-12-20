@@ -13,6 +13,7 @@
   <a href="README.md">English</a> ·
   <a href="PLAN.zh-CN.md">总体规划</a> ·
   <a href="skills/vibe-motion/references/ecosystem-and-3d-index.md">3D 与开源生态索引</a> ·
+  <a href="https://transcendo.github.io/vibe-motion/elements/?lang=zh">3D 元件库</a> ·
   <a href="skills/vibe-motion/SKILL.md">Agent 技能</a> ·
   <a href="LICENSE">MIT</a>
 </p>
@@ -131,6 +132,10 @@ node dist/cli.js init hui ./my-ink
 > 改 `my-ink/skeleton.js`，把鱼群减到 120 条，红日换成琥珀色，片尾题字改为「潮」。先给我看六帧审片图。
 
 键轴的[几何模型](templates/launch/switch-3d/model.js)和[镜头运动](templates/launch/switch-3d/motion.js)分别存放。《洄》可以从[鱼身骨架和鳍条](templates/stage/hui/carp.js)看到[山水倒影](templates/stage/hui/land.js)的画法。片尾题字调用本机字体，不同系统的笔画会有差异。
+
+## 3D 元件库
+
+[40 个独立元件](https://transcendo.github.io/vibe-motion/elements/?lang=zh)和 [8 组可拆开的科普示例](elements/README.md#中文)都能放进已有画面。试试把[两枚波源](https://transcendo.github.io/vibe-motion/elements/?lang=zh&combo=two-sources)错开半个周期，或者让[卷积窗口](https://transcendo.github.io/vibe-motion/elements/?lang=zh&combo=convolution)逐格扫过矩阵。每层都能调位置、角度、缩放、颜色和相位。可取透明 PNG、动画 GLB 或直接复制代码。
 
 ## 配声音
 

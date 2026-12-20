@@ -1,0 +1,60 @@
+[
+  {
+    "id": "convolution", "name": "Sliding kernel", "zh": "卷积滑窗", "poster": 1.24,
+    "layers": [
+      { "id": "matrix", "tilt": [23, -19, 0], "color": "#389bda" },
+      { "id": "kernel", "tilt": [23, -19, 0], "color": "#ffb528" }
+    ]
+  },
+  {
+    "id": "two-sources", "name": "Two sources", "zh": "双波源", "poster": 0.91,
+    "layers": [
+      { "id": "wavefront", "tilt": [29, 0, 0], "scale": 0.76, "position": [-0.36, 0, 0] },
+      { "id": "wavefront", "tilt": [29, 0, 0], "scale": 0.76, "position": [0.36, 0, 0], "color": "#ff9944" }
+    ]
+  },
+  {
+    "id": "thin-lens", "name": "Focusing light", "zh": "透镜聚焦", "poster": 1.3,
+    "layers": [
+      { "id": "lens", "tilt": [6, -14, 0], "color": "#5ed5ff" },
+      { "id": "focus-rays", "tilt": [6, -14, 0], "color": "#ffbc40" }
+    ]
+  },
+  {
+    "id": "orbitals", "name": "Orbit diagram", "zh": "轨道示意", "poster": 0.66,
+    "layers": [
+      { "id": "nucleus", "scale": 0.35, "color": "#ff8050" },
+      { "id": "orbit", "tilt": [68, 0, 0] },
+      { "id": "orbit", "tilt": [-48, 54, 0], "phase": 0.41, "color": "#b19aff" },
+      { "id": "orbit", "tilt": [48, 54, 0], "phase": 0.72, "color": "#ffcc52" }
+    ]
+  },
+  {
+    "id": "force", "name": "Vector in space", "zh": "空间矢量", "poster": 1.61,
+    "layers": [
+      { "id": "axes", "tilt": [24, -34, -4], "color": "#68e7ff" },
+      { "id": "vector", "position": [-0.075, -0.062, -0.386], "tilt": [24, -34, 40], "color": "#ffa43b" }
+    ]
+  },
+  {
+    "id": "section", "name": "Volume scan", "zh": "体素扫描", "poster": 1.49,
+    "layers": [
+      { "id": "voxel", "tilt": [25, 35, 0], "scale": 0.89, "color": "#8d81ff" },
+      { "id": "section-plane", "tilt": [25, 35, 0], "color": "#4dffd4", "phase": 0.22 }
+    ]
+  },
+  {
+    "id": "compare-waves", "name": "Wave modes", "zh": "行波与驻波", "poster": 0.37,
+    "layers": [
+      { "id": "travel-wave", "tilt": [0, 0, 0], "position": [0, 0.495, 0], "scale": 1.04 },
+      { "id": "standing-wave", "tilt": [0, 0, 0], "position": [0, -0.495, 0], "scale": 1.04, "color": "#ff9842" }
+    ]
+  },
+  {
+    "id": "probe", "name": "Probe & mark", "zh": "探测与标注", "poster": 0.92,
+    "layers": [
+      { "id": "wire-globe", "position": [-0.17, -0.1, 0], "scale": 0.95 },
+      { "id": "leader-pin", "position": [0.34, 0.58, 0.79], "scale": 0.69, "color": "#ff9441", "tilt": [0,0,0] }
+    ]
+  }
+]

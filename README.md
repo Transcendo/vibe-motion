@@ -13,6 +13,7 @@
   <a href="README.zh-CN.md">简体中文</a> ·
   <a href="PLAN.md">Master plan</a> ·
   <a href="skills/vibe-motion/references/ecosystem-and-3d-index.md">3D &amp; ecosystem index</a> ·
+  <a href="https://transcendo.github.io/vibe-motion/elements/">3D elements</a> ·
   <a href="skills/vibe-motion/SKILL.md">Agent skill</a> ·
   <a href="LICENSE">MIT</a>
 </p>
@@ -131,6 +132,10 @@ Try either prompt with your coding agent.
 > In `my-ink/skeleton.js`, thin the school to 120 fish, turn the sun amber and change the title to 潮. Show me the six stills before rendering.
 
 The [switch geometry](templates/launch/switch-3d/model.js) and [camera path](templates/launch/switch-3d/motion.js) are separate. In *Hui*, follow the [spine and fins](templates/stage/hui/carp.js) from the close-up to the [reflected mountains](templates/stage/hui/land.js). The title uses a local font, so its brushwork varies by system.
+
+## 3D elements
+
+[Choose from 40 parts](https://transcendo.github.io/vibe-motion/elements/) or open one of [eight editable diagrams](elements/README.md#compose-a-diagram). Try [two wave sources](https://transcendo.github.io/vibe-motion/elements/?combo=two-sources) or [slide a kernel over a matrix](https://transcendo.github.io/vibe-motion/elements/?combo=convolution). Each layer has its own position, scale, orientation, colour and phase. Use the transparent PNGs, animated GLBs or small Three.js modules in your own scene.
 
 ## Add sound
 
