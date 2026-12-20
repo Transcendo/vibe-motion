@@ -234,7 +234,7 @@
     colors();
     render();
   }
-  for (const hex of ['#39efdb', '#ff6338', '#a88aff', '#ffd354', '#e6f1ff']) {
+  for (const hex of ['#39efdb', '#ffc91f', '#ff4d2b', '#ffb1da', '#ffffff']) {
     const b = document.createElement('button');
     b.className = 'swatch';
     b.title = hex;
@@ -498,6 +498,15 @@
     document.documentElement.lang = zh ? 'zh-CN' : 'en';
     for (const [id, text] of Object.entries({
       heading: ['3D elements', '3D 元件库'],
+      // Word joiners keep 自带时钟的 on one line; the only break is before 3D.
+      title: ['Parts that keep time.', '\u81ea\u2060\u5e26\u2060\u65f6\u2060\u949f\u2060\u7684 3D\u00a0\u96f6\u2060\u4ef6\u2060\u3002'],
+      intro: [
+        catalog.length +
+          ' transparent 3D parts on a four-second loop. Stack them into a diagram, drop one into any scene with a single tag that follows seek(t), or export PNG and animated GLB.',
+        catalog.length + ' 个透明背景的 3D 元件，各带四秒循环。叠成图解，用一个跟随 seek(t) 的标签放进任意场景，或导出 PNG 与动画 GLB。'
+      ],
+      sounds: ['Sound library', '声音素材库'],
+      soundsFoot: ['Sound library', '声音素材库'],
       language: ['中文', 'English'],
       guide: ['Guide ↗', '使用说明 ↗'],
       reset: ['Reset', '重置'],
