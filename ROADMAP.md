@@ -21,7 +21,7 @@ Two stage films sit beside the shelves: `hui` and `sitcom-dialogue`.
 ## Works today
 
 - [x] Eight templates. `init` copies one out with its own `runtime/` and an editable `score.json`.
-- [x] A command line that checks the setup, lists, copies, lints, makes contact sheets, mixes sound, renders and verifies.
+- [x] A command line, [`@transcendo/vibe-motion` on npm](https://www.npmjs.com/package/@transcendo/vibe-motion), that checks the setup, lists, copies, lints, makes contact sheets, mixes sound, renders and verifies.
 - [x] An agent skill that stops at six stills and waits for a yes before it renders.
 - [x] 52 original sounds (42 effects and ten loops), a score for each template, and a page that compares three scores on the same picture.
 - [x] 40 transparent 3D parts and eight editable diagrams, as PNG, animated GLB or Three.js modules.
@@ -41,7 +41,7 @@ Two stage films sit beside the shelves: `hui` and `sitcom-dialogue`.
 
 Each of these needs the maintainer's account.
 
-- [ ] Publish the package to npm. After that, switch the skill from its `~/.vibe-motion` clone to `npx`.
+- [ ] Publish the next npm version. It adds `add` and `--version`, and puts the current README on the package page.
 - [ ] Tag the first version and write a GitHub Release.
 - [ ] Set the repository description, topics and social preview image (`site/og.png`), and turn on Discussions.
 
@@ -60,7 +60,7 @@ None of these is decided, and nobody is building them yet. If you have a view or
 
 - **Shots.** Should there be a layer of 3 to 5 second pieces taken from the eight films, with a small sequencer to join them?
 - **Templates from elsewhere.** Should `init` accept a template from another repository or a URL?
-- **Package size.** The package is about 26 MB, nearly all of it sounds and 3D assets. Should those be fetched when they are first needed?
+- **Package size.** The package is about 21 MB, nearly all of it sounds and 3D assets. Should those be fetched when they are first needed?
 - **Made with vibe-motion.** Should the site show films other people have made?
 
 ## Release gate

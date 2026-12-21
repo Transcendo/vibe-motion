@@ -284,7 +284,7 @@
     </section>
 
     <section class="job" id="teardown" aria-labelledby="teardown-h">
-      <header class="jobhead"><small>03</small><h3 id="teardown-h">3D teardowns</h3><p>Explode a mechanism part by part, label every piece and hear each one click home. Then take the animation into Blender.</p></header>
+      <header class="jobhead"><small>03</small><h3 id="teardown-h">3D teardowns</h3><p>Explode a mechanism part by part and hear each one click home. Then take the animation into Blender.</p></header>
       <div class="wall">
         <div class="slot" data-slot="teardown"></div>
         <aside class="ask">
@@ -420,7 +420,7 @@ new IntersectionObserver(([e]) => {
 document.addEventListener('visibilitychange', spin);
 
 /* ---------- templates */
-const CLI = 'node dist/cli.js';
+const CLI = 'npx @transcendo/vibe-motion';
 const TEMPLATES = [
   { id: 'keynote-glass', dir: 'launch', cls: 'big lead', slot: 'launch' },
   {
@@ -564,7 +564,7 @@ const form = document.querySelector('.edit');
 })().catch((err) => { console.warn('Editing unavailable:', err.message); form.querySelector('fieldset').remove(); });
 form.addEventListener('submit', (e) => e.preventDefault());
 
-const byHand = `git clone https://github.com/Transcendo/vibe-motion\ncd vibe-motion\nnpm ci && npm run build\n${CLI} init true-diffusion ./my-video\nnode audio/mix.mjs my-video/score.json --scene my-video/skeleton.js -o mix.wav\n${CLI} render ./my-video/index.html --audio mix.wav -o film.mp4`;
+const byHand = `${CLI} init true-diffusion ./my-video\n${CLI} mix my-video/score.json --scene my-video/skeleton.js -o mix.wav\n${CLI} render ./my-video/index.html --audio mix.wav -o film.mp4`;
 
 /* ---------- sound: a template's score, mixed by audio/mix-core.js, the same code as `node audio/mix.mjs` */
 const sound = { ctx: null, decoder: null, core: null, catalog: null, clips: new Map(), mixes: new Map(), on: null, node: null, zero: 0, dur: 1 };
