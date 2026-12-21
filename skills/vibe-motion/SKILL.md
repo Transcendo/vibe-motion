@@ -1,30 +1,37 @@
 ---
 name: vibe-motion
-description: Deterministic 60fps code-animation director skill and template kit. Use when asked to create, storyboard, preview, lint, or render product launch videos, 3D mechanical animations, procedurally drawn ink films, algorithm/concept explainers, episodic dialogue shorts (including SoulReel script.json), or vertical motion posters as MP4s without After Effects.
+description: A collection of video templates you copy into the user's project, own and edit. Picture and sound are computed from code, with no footage, stock, generative model or API key. Use when asked to create, storyboard, preview, lint, or render product launch videos, 3D mechanical animations, procedurally drawn ink films, algorithm/concept explainers, episodic dialogue shorts (including SoulReel script.json), or vertical motion posters as MP4s without After Effects.
 ---
 
-# Vibe Motion Director
+# Vibe Motion
 
-Turn short creative briefs, READMEs, technical concepts, or episodic scripts into deterministic, studio-grade `1080p60` / `9:16` MP4 animations using copy-pasteable `window.seek(t)` templates and local frame-exact capture.
+A collection of video templates. Copy the closest one into the user's project, write their brief, README, concept or script into it, show six stills, and render it to MP4 after they say yes. The copied folder belongs to the user: it carries its own `runtime/` and needs neither this repository nor a framework.
 
-Zero LLM API keys are required—all reasoning and code edits happen natively inside your current Agent Harness (Claude Code, Codex, Antigravity/Gemini, Cursor, Cline/DeepSeek).
+Picture and sound are both computed from code. Do not add filmed footage, stock clips, stock music or AI-generated media unless the user supplies them. Openly licensed 3D models are fine (Phase 1, step 2 links the index). No LLM API key is needed: the reasoning and the edits happen in the coding agent you are running in.
 
 ## Small 3D elements
 
-When asked for a single part, keep the host scene intact. Look up its ID and inputs in `elements/catalog.json` or the [3D elements gallery](https://transcendo.github.io/vibe-motion/elements/). Hand off `elements/assets/<id>.png` for a transparent still or `elements/assets/<id>.glb` for an animated model. For HTML, copy `dist/vibe-elements.js` beside the target page, add the script once and insert a `<vibe-part name="scan-ring"></vibe-part>` tag. Call `Vibe3D.seekAll(t)` inside the host's existing seek function. For direct Three.js integration use the selected module in `elements/parts/` and `elements/kit.js`. See `elements/README.md` for composition and data inputs.
+The files in this section are in the `~/.vibe-motion` clone, not next to this skill. If the clone is missing, make and build it first (the second block in Phase 1, step 1).
 
-For small science overlays, look up `elements/combinations.json`. Try `<vibe-part combo="thin-lens"></vibe-part>` or `combo="convolution"`. The gallery copies editable layer data with per-layer colour, tilt, position, scale, phase and optional input. You can repeat an ID. For measurements use the scene's data. Label example values, schematic orbits and illustrative weights appropriately. Manual values are held fixed in GLB exports.
+When asked for a single part, keep the host scene intact. Look up its ID and inputs in `~/.vibe-motion/elements/catalog.json` or the [3D elements gallery](https://transcendo.github.io/vibe-motion/elements/). Hand off `~/.vibe-motion/elements/assets/<id>.png` for a transparent still or `~/.vibe-motion/elements/assets/<id>.glb` for an animated model. For HTML, copy `~/.vibe-motion/dist/vibe-elements.js` beside the target page, add the script once and insert a `<vibe-part name="scan-ring"></vibe-part>` tag. Call `Vibe3D.seekAll(t)` inside the host's existing seek function. For direct Three.js integration use the selected module in `~/.vibe-motion/elements/parts/` and `~/.vibe-motion/elements/kit.js`. See `~/.vibe-motion/elements/README.md` for composition and data inputs.
+
+For small science overlays, look up `~/.vibe-motion/elements/combinations.json`. Try `<vibe-part combo="thin-lens"></vibe-part>` or `combo="convolution"`. The gallery copies editable layer data with per-layer colour, tilt, position, scale, phase and optional input. You can repeat an ID. For measurements use the scene's data. Label example values, schematic orbits and illustrative weights appropriately. Manual values are held fixed in GLB exports.
 
 ## 4-Phase Production Workflow
 
 ### Phase 1: Environment Check & Template Match
 
-1. Verify the CLI once per machine (Node 22+, Chrome or Chromium, and ffmpeg are required). Prefer `npx -y @transcendo/vibe-motion` (or `npm install -g @transcendo/vibe-motion`), falling back to a local clone in `~/.vibe-motion` if working offline:
+1. Check the machine once (Node 22+, Chrome or Chromium, and ffmpeg are required). Commands run through `npx`, so there is nothing to install:
    ```bash
    npx -y @transcendo/vibe-motion doctor
    npx -y @transcendo/vibe-motion list
    ```
-   *(If `npx` is unavailable offline, clone once: `git clone --depth 1 https://github.com/Transcendo/vibe-motion ~/.vibe-motion && (cd ~/.vibe-motion && npm ci && npm run build)` and replace `npx -y @transcendo/vibe-motion` with `node ~/.vibe-motion/dist/cli.js`.)*
+   The package name is `@transcendo/vibe-motion`; plain `npx vibe-motion` does not work. You need a clone only to read the parts and sound lists under `~/.vibe-motion/`, or when npm is out of reach:
+   ```bash
+   git clone --depth 1 https://github.com/Transcendo/vibe-motion ~/.vibe-motion
+   (cd ~/.vibe-motion && npm ci && npm run build)
+   ```
+   If `~/.vibe-motion` already exists, run `git -C ~/.vibe-motion pull` in place of the first line. `node ~/.vibe-motion/dist/cli.js` then takes the same commands as `npx -y @transcendo/vibe-motion`.
 2. Select the closest visual foundation rather than inventing layout physics from scratch:
    - **`launch` pack** (`keynote-glass`, `terminal-cli`, `swiss-grid`): SaaS / open-source repo launches, CLI demos, typographic manifestos.
    - **`launch` pack** (`switch-3d`): A 12-second mechanical key loop in WebGL 2. Edit the palette, spring turns and key travel in `skeleton.js`. Run `node ./my-video/export.mjs ./my-video/out/switch.glb` for the animated model without the studio or camera.
