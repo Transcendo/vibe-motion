@@ -1,6 +1,9 @@
 {
-  "name": "vibe-motion",
+  "name": "@transcendo/vibe-motion",
   "version": "0.1.0",
+  "publishConfig": {
+    "access": "public"
+  },
   "description": "Deterministic 60fps code-animation templates & Agent Skills for Claude, Codex, Gemini & DeepSeek. Copy-paste motion skins, zero API keys, zero AE.",
   "license": "MIT",
   "type": "module",

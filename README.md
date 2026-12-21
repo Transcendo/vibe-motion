@@ -100,7 +100,7 @@ The skill tells the agent to stop at the contact sheet and wait for your yes.
 You need Node 22 or later, Chrome or Chromium, and ffmpeg.
 
 ```bash
-npm install -g vibe-motion                                      # or run via `npx vibe-motion`
+npm install -g @transcendo/vibe-motion                          # or run via `npx @transcendo/vibe-motion`
 
 vibe-motion doctor                                              # are Chrome and ffmpeg there?
 vibe-motion list                                                # see all bundled templates

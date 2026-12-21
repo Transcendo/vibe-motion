@@ -19,12 +19,12 @@ For small science overlays, look up `elements/combinations.json`. Try `<vibe-par
 
 ### Phase 1: Environment Check & Template Match
 
-1. Verify the CLI once per machine (Node 22+, Chrome or Chromium, and ffmpeg are required). Prefer `npx -y vibe-motion` (or `npm install -g vibe-motion`), falling back to a local clone in `~/.vibe-motion` if working offline:
+1. Verify the CLI once per machine (Node 22+, Chrome or Chromium, and ffmpeg are required). Prefer `npx -y @transcendo/vibe-motion` (or `npm install -g @transcendo/vibe-motion`), falling back to a local clone in `~/.vibe-motion` if working offline:
    ```bash
-   npx -y vibe-motion doctor
-   npx -y vibe-motion list
+   npx -y @transcendo/vibe-motion doctor
+   npx -y @transcendo/vibe-motion list
    ```
-   *(If `npx` is unavailable offline, clone once: `git clone --depth 1 https://github.com/Transcendo/vibe-motion ~/.vibe-motion && (cd ~/.vibe-motion && npm ci && npm run build)` and replace `npx -y vibe-motion` with `node ~/.vibe-motion/dist/cli.js`.)*
+   *(If `npx` is unavailable offline, clone once: `git clone --depth 1 https://github.com/Transcendo/vibe-motion ~/.vibe-motion && (cd ~/.vibe-motion && npm ci && npm run build)` and replace `npx -y @transcendo/vibe-motion` with `node ~/.vibe-motion/dist/cli.js`.)*
 2. Select the closest visual foundation rather than inventing layout physics from scratch:
    - **`launch` pack** (`keynote-glass`, `terminal-cli`, `swiss-grid`): SaaS / open-source repo launches, CLI demos, typographic manifestos.
    - **`launch` pack** (`switch-3d`): A 12-second mechanical key loop in WebGL 2. Edit the palette, spring turns and key travel in `skeleton.js`. Run `node ./my-video/export.mjs ./my-video/out/switch.glb` for the animated model without the studio or camera.
@@ -35,7 +35,7 @@ For small science overlays, look up `elements/combinations.json`. Try `<vibe-par
    - **External 3D / CAD / Math / UI Wheels**: Do **not** reinvent raw WebGL loaders, CAD kernels, or math typesetters from scratch when dismantling 3D gizmos or building complex explainers—check [references/ecosystem-and-3d-index.md](references/ecosystem-and-3d-index.md) for drop-in `window.seek(t)` bridges (Three.js + `.glb`, `@jscad/modeling`, Anime.js, KaTeX, D3), `runtime/callout.js` collision-free 3D leader labels, and CC0 mechanical asset repositories.
 3. Scaffold a self-contained working directory (includes its own `./runtime/`):
    ```bash
-   npx -y vibe-motion init <template-id> ./my-video
+   npx -y @transcendo/vibe-motion init <template-id> ./my-video
    ```
 
 ### Phase 2: Skeleton-First Authoring & Determinism Rules
@@ -52,7 +52,7 @@ For small science overlays, look up `elements/combinations.json`. Try `<vibe-par
 When sound is requested, start with the bundled audio kit (`init` automatically drops an editable `./my-video/score.json` when the template has one; read `~/.vibe-motion/audio/catalog.json` for all 52 sound IDs). Match its duration and cue times to the edited scene—or pass `--scene ./my-video/skeleton.js` to follow named beats automatically. Each `at` is the accent in seconds, including for effects with a lead-in. Omit `music` for effects only.
 
 ```bash
-npx -y vibe-motion mix ./my-video/score.json --scene ./my-video/skeleton.js -o ./my-video/out/mix.wav
+npx -y @transcendo/vibe-motion mix ./my-video/score.json --scene ./my-video/skeleton.js -o ./my-video/out/mix.wav
 ```
 
 If the user wants choices, keep the picture and cue times fixed and offer three contrasting loops from the catalog. For an explainer try `--music loop-letter`, `--music loop-orbit` and `--music loop-horizon`. Then compare effects separately with `--sfx original`, `--sfx soft`, `--sfx bold` or `--sfx none`. The [sound check](https://transcendo.github.io/vibe-motion/audio/compare.html) plays these choices against the same picture.
@@ -66,8 +66,8 @@ After lint and the sheet, add `--audio ./my-video/out/mix.wav` to preview and fi
 Before running a full 60fps MP4 render, always execute both local checks:
 
 ```bash
-npx -y vibe-motion lint ./my-video/index.html --json
-npx -y vibe-motion sheet ./my-video/index.html -o ./my-video/out/contact-sheet.png
+npx -y @transcendo/vibe-motion lint ./my-video/index.html --json
+npx -y @transcendo/vibe-motion sheet ./my-video/index.html -o ./my-video/out/contact-sheet.png
 ```
 
 - **Fix all Lint Errors**: `lint` runs headless DOM inspection across keyframes to catch text bounding-box collisions (`TEXT_OVERLAP`), off-canvas clipping (`TEXT_OVERFLOW`), and forbidden CSS transitions. Fix any reported issues immediately—this protects text-only models (such as DeepSeek) as well as multimodal models.
@@ -78,10 +78,10 @@ npx -y vibe-motion sheet ./my-video/index.html -o ./my-video/out/contact-sheet.p
 
 1. For rapid motion-rhythm iteration:
    ```bash
-   npx -y vibe-motion render ./my-video/index.html --preview -o ./my-video/out/preview.mp4
+   npx -y @transcendo/vibe-motion render ./my-video/index.html --preview -o ./my-video/out/preview.mp4
    ```
 2. For final master delivery (`1080p60` / `bt709` / `+faststart` / automatic `ffprobe` + SHA-256 verification):
    ```bash
-   npx -y vibe-motion render ./my-video/index.html -o ./my-video/out/final.mp4
+   npx -y @transcendo/vibe-motion render ./my-video/index.html -o ./my-video/out/final.mp4
    ```
    *(Optional audio track: append `--audio ./path/to/soundtrack.wav`.)*

@@ -100,7 +100,7 @@ npx skills add Transcendo/vibe-motion
 需要 Node 22 以上、Chrome 或 Chromium，以及 ffmpeg。
 
 ```bash
-npm install -g vibe-motion                                      # 或直接用 `npx vibe-motion` 运行
+npm install -g @transcendo/vibe-motion                          # 或直接用 `npx @transcendo/vibe-motion` 运行
 
 vibe-motion doctor                                              # 检查 Chrome 和 ffmpeg
 vibe-motion list                                                # 查看全部内置模板
