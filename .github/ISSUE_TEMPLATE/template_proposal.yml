@@ -1,0 +1,51 @@
+name: Template proposal
+description: Suggest a new video template, or offer to build one
+title: "Template: "
+body:
+  - type: dropdown
+    id: shelf
+    attributes:
+      label: Which shelf?
+      options:
+        - Launch films
+        - Daily explainers
+        - 3D teardowns
+        - Stage films
+    validations:
+      required: true
+  - type: textarea
+    id: film
+    attributes:
+      label: What do we see and hear?
+      description: Describe the film in a few sentences, with its length and shape (16:9 or 9:16). Six moments, one for each key frame, are plenty.
+    validations:
+      required: true
+  - type: textarea
+    id: compute
+    attributes:
+      label: What is computed?
+      description: Picture and sound come from code here. Say what the page works out for each frame, such as a simulation, a mechanism or a layout.
+    validations:
+      required: true
+  - type: textarea
+    id: edit
+    attributes:
+      label: What would someone change to make it theirs?
+      description: The words, numbers or data they would edit in `skeleton.js`.
+    validations:
+      required: true
+  - type: textarea
+    id: sources
+    attributes:
+      label: Libraries, models and their licences
+      description: MIT, CC0, ISC, Apache-2.0 and similar are fine. Leave this empty if there are none.
+  - type: dropdown
+    id: build
+    attributes:
+      label: Do you want to build it?
+      options:
+        - Yes, I will open a pull request
+        - Yes, with some help
+        - No, it is an idea for someone else
+    validations:
+      required: true

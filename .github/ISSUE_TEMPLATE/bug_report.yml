@@ -1,0 +1,46 @@
+name: Bug report
+description: Something in a template, the command line, the skill or the site doesn't work
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened, and what did you expect?
+      description: English or Chinese. A contact sheet or a still helps when the picture is wrong.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: How can we see it too?
+      description: The commands you ran, or the sentence you gave your agent. Name the template, and say what you changed in `skeleton.js`.
+      placeholder: |
+        node dist/cli.js init swiss-grid ./my-video
+        node dist/cli.js lint ./my-video/index.html
+    validations:
+      required: true
+  - type: dropdown
+    id: where
+    attributes:
+      label: Where is the problem?
+      options:
+        - A template
+        - The command line
+        - Sound
+        - 3D elements
+        - The agent skill
+        - The site
+        - The docs
+    validations:
+      required: true
+  - type: textarea
+    id: doctor
+    attributes:
+      label: Output of `node dist/cli.js doctor`
+      description: Remove anything private from the paths. Skip this for the site or the docs.
+      render: text
+  - type: input
+    id: version
+    attributes:
+      label: System and commit
+      placeholder: macOS 15.2, commit 53cb56e
