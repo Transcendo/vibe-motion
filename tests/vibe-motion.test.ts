@@ -128,15 +128,17 @@ describe('headless DOM linter', () => {
   const doc = runDoctor();
   const hasChrome = doc.checks.find((c) => c.name === 'chrome')?.ok;
 
-  it.skipIf(!hasChrome)('passes cleanly on bundled flagship templates', async () => {
-    for (const tpl of listTemplates()) {
-      const report = await lintScene(tpl.entryHtml);
-      expect(report.errors, `Lint errors in ${tpl.id}: ${JSON.stringify(report.errors)}`).toEqual([]);
+  // One test each, so a slow template uses up only its own time. On a CI runner with no GPU the WebGL
+  // templates are drawn on the CPU, while the pixel tests in visual-templates.test.ts compete for it.
+  it.skipIf(!hasChrome).each(listTemplates())(
+    'passes cleanly on $id',
+    async ({ entryHtml }) => {
+      const report = await lintScene(entryHtml);
+      expect(report.errors).toEqual([]);
       expect(report.ok).toBe(true);
-    }
-    // keynote-glass ray-traces its glass in WebGL. On a CI runner with no GPU that runs on the CPU,
-    // and linting it alone can take most of the default 30 s.
-  }, 180_000);
+    },
+    300_000
+  );
 
   it.skipIf(!hasChrome)('catches forbidden CSS transition and overlapping text', async () => {
     const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'vibe-lint-bad-'));
