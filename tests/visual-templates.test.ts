@@ -6,7 +6,7 @@ import path from 'node:path';
 import { expect, it } from 'vitest';
 import { openSceneSession } from '../src/browser/cdp-session.js';
 import { locateChrome } from '../src/browser/locate-chrome.js';
-import { initTemplate } from '../src/registry.js';
+import { initTemplate, listTemplates } from '../src/registry.js';
 
 it('exports an animated GLB from a standalone switch with no package dependencies', () => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'switch-3d-'));
@@ -46,7 +46,7 @@ it('exports an animated GLB from a standalone switch with no package dependencie
   }
 });
 
-it.skipIf(!locateChrome()).each(['switch-3d', 'hui'])(
+it.skipIf(!locateChrome()).each(listTemplates().map((t) => t.id))(
   '%s repeats each keyframe pixel for pixel after seeking backwards',
   async (id) => {
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'vibe-rewind-'));
@@ -73,5 +73,7 @@ it.skipIf(!locateChrome()).each(['switch-3d', 'hui'])(
       fs.rmSync(dir, { recursive: true, force: true });
     }
   },
-  120_000
+  // Twelve full-size captures. On a CI runner with no GPU the WebGL templates (keynote-glass,
+  // switch-3d) draw every one of them on the CPU.
+  300_000
 );
