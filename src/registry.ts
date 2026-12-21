@@ -3,7 +3,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { TemplateManifest, TemplatePack } from './types.js';
 
-const PKG_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+export const PKG_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const TEMPLATES_DIR = path.join(PKG_ROOT, 'templates');
 const RUNTIME_DIR = path.join(PKG_ROOT, 'runtime');
 const SCORES_DIR = path.join(PKG_ROOT, 'audio', 'scores');

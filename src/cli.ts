@@ -1,15 +1,13 @@
 #!/usr/bin/env node
 import { spawnSync } from 'node:child_process';
+import fs from 'node:fs';
 import path from 'node:path';
-import { fileURLToPath } from 'node:url';
 import { lintScene } from './browser/dom-lint.js';
 import { runDoctor } from './browser/locate-chrome.js';
 import { generateContactSheet } from './media/contact-sheet.js';
 import { renderSceneVideo } from './media/render-video.js';
 import { verifyVideoFile } from './media/verify-output.js';
-import { initTemplate, listTemplates } from './registry.js';
-
-const PKG_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+import { initTemplate, listTemplates, PKG_ROOT } from './registry.js';
 
 function parseArgs(argv: string[]): { positional: string[]; flags: Record<string, string | boolean> } {
   const positional: string[] = [];
@@ -37,32 +35,38 @@ function parseArgs(argv: string[]): { positional: string[]; flags: Record<string
 }
 
 function printHelp(): void {
-  console.log(`vibe-motion — Deterministic 60fps code-animation templates & render harness (zero API keys)
+  console.log(`vibe-motion — video templates you copy, own and hand to your coding agent
 
 Usage:
   vibe-motion doctor [--json]
   vibe-motion list [--json]
-  vibe-motion init <template-id> [target-dir] [--json]
+  vibe-motion init <template-id> [target-dir] [--json]     (also: add)
   vibe-motion lint <scene.html> [--json]
   vibe-motion sheet <scene.html> [-o out/contact-sheet.png] [--times 0.8,3.2,...] [--json]
   vibe-motion mix <score.json> -o <mix.wav> [--scene skeleton.js] [--music <id|none>] [--sfx original|soft|bold|none]
   vibe-motion render <scene.html> [-o out/video.mp4] [--preview] [--fps 60] [--from 0] [--to N] [--audio track.wav] [--json]
   vibe-motion verify <video.mp4> [--json]
+  vibe-motion --version
 `);
 }
 
 async function main(): Promise<void> {
+  // The mixer reads its own flags, so it gets everything after `mix` untouched.
   if (process.argv[2] === 'mix') {
-    const mixScript = path.join(PKG_ROOT, 'audio', 'mix.mjs');
-    const res = spawnSync(process.execPath, [mixScript, ...process.argv.slice(3)], {
-      stdio: 'inherit'
-    });
-    process.exit(res.status ?? 1);
+    const mixer = path.join(PKG_ROOT, 'audio', 'mix.mjs');
+    const run = spawnSync(process.execPath, [mixer, ...process.argv.slice(3)], { stdio: 'inherit' });
+    if (run.error) throw run.error;
+    process.exit(run.status ?? 1);
   }
 
   const { positional, flags } = parseArgs(process.argv.slice(2));
   const cmd = positional[0];
   const asJson = Boolean(flags.json);
+
+  if (flags.version) {
+    console.log(JSON.parse(fs.readFileSync(path.join(PKG_ROOT, 'package.json'), 'utf8')).version);
+    return;
+  }
 
   if (!cmd || flags.help || cmd === 'help') {
     printHelp();
@@ -96,7 +100,7 @@ async function main(): Promise<void> {
     return;
   }
 
-  if (cmd === 'init') {
+  if (cmd === 'init' || cmd === 'add') {
     const templateId = positional[1];
     if (!templateId) throw new Error('Usage: vibe-motion init <template-id> [target-dir]');
     const res = initTemplate(templateId, positional[2]);
@@ -104,12 +108,14 @@ async function main(): Promise<void> {
       console.log(JSON.stringify(res, null, 2));
     } else {
       console.log(`Initialized "${res.template.id}" into ${res.targetDir}`);
-      // Use `npx vibe-motion` when invoked via an npm bin symlink, or `node ...` when invoked directly.
+      // Print the next commands in the form this one was started: npx, an installed bin, or a checkout.
       const invokedBin = path.basename(process.argv[1] || '');
       const isBin = invokedBin === 'vibe-motion' || invokedBin === 'vibe-motion.cmd';
-      const self = isBin
-        ? 'vibe-motion'
-        : `node ${path.relative(process.cwd(), process.argv[1]) || process.argv[1]}`;
+      const self = !isBin
+        ? `node ${path.relative(process.cwd(), process.argv[1]) || process.argv[1]}`
+        : process.env.npm_command === 'exec'
+          ? 'npx @transcendo/vibe-motion'
+          : 'vibe-motion';
       const audioHint = res.scorePath
         ? `\n  Optional sound: ${self} mix ${res.scorePath} --scene ${path.join(res.targetDir, 'skeleton.js')} -o ${path.join(res.targetDir, 'out', 'mix.wav')}`
         : '';

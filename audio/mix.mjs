@@ -8,10 +8,10 @@ import { arrange, followScene, rate, frames, layersFor, renderPCM, wavBytes } fr
 
 const root = dirname(fileURLToPath(import.meta.url));
 const { clips } = JSON.parse(readFileSync(join(root, 'catalog.json'), 'utf8'));
-const usage = `node audio/mix.mjs <score.json> -o <mix.wav>
+const usage = `Usage: mix <score.json> -o <mix.wav>
   [--music <loop-id|none> | --music-file <local-file> [--start <seconds>]]
   [--scene <trusted-skeleton.js>] [--sfx original|soft|bold|none] [--music-trim <dB>] [--sfx-trim <dB>]
-node audio/mix.mjs --export <folder>`;
+       mix --export <folder>`;
 
 function decode(item) {
   const bytes = frames(item.seconds) * 4;
