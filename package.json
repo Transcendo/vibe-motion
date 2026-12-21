@@ -12,12 +12,12 @@
   },
   "files": [
     "dist",
+    "!dist/vibe-elements.html",
     "audio",
     "elements",
     "runtime",
     "templates",
     "skills",
-    "site",
     "README.md",
     "README.zh-CN.md",
     "LICENSE"
@@ -25,6 +25,7 @@
   "scripts": {
     "build": "tsc && npm run build:elements",
     "build:elements": "node elements/build.mjs && node elements/offline.mjs",
+    "prepublishOnly": "npm run verify",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "verify": "npm run build && npm test",

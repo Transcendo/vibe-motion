@@ -100,16 +100,18 @@ npx skills add Transcendo/vibe-motion
 需要 Node 22 以上、Chrome 或 Chromium，以及 ffmpeg。
 
 ```bash
-git clone https://github.com/Transcendo/vibe-motion
-cd vibe-motion
-npm ci && npm run build
+npm install -g vibe-motion                                      # 或直接用 `npx vibe-motion` 运行
 
-node dist/cli.js doctor                                         # 检查 Chrome 和 ffmpeg
-node dist/cli.js init keynote-glass ./my-video                  # 复制一个模板出来
-node dist/cli.js lint ./my-video/index.html                     # 找出重叠或出框的文字
-node dist/cli.js sheet ./my-video/index.html -o sheet.png       # 六张定帧拼成一张图
-node dist/cli.js render ./my-video/index.html -o my-video.mp4   # 1080p60 H.264
+vibe-motion doctor                                              # 检查 Chrome 和 ffmpeg
+vibe-motion list                                                # 查看全部内置模板
+vibe-motion init keynote-glass ./my-video                       # 复制一个模板出来
+vibe-motion lint ./my-video/index.html                          # 找出重叠或出框的文字
+vibe-motion sheet ./my-video/index.html -o sheet.png            # 六张定帧拼成一张图
+vibe-motion mix ./my-video/score.json --scene ./my-video/skeleton.js -o ./my-video/out/mix.wav
+vibe-motion render ./my-video/index.html --audio ./my-video/out/mix.wav -o my-video.mp4
 ```
+
+也可以克隆源码本地运行（`git clone https://github.com/Transcendo/vibe-motion && cd vibe-motion && npm ci && npm run build`，再用 `node dist/cli.js ...`）。
 
 `my-video` 是一个普通文件夹，自带运行时，之后不再依赖这个仓库。
 

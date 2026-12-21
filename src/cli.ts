@@ -1,11 +1,15 @@
 #!/usr/bin/env node
+import { spawnSync } from 'node:child_process';
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { lintScene } from './browser/dom-lint.js';
 import { runDoctor } from './browser/locate-chrome.js';
 import { generateContactSheet } from './media/contact-sheet.js';
 import { renderSceneVideo } from './media/render-video.js';
 import { verifyVideoFile } from './media/verify-output.js';
 import { initTemplate, listTemplates } from './registry.js';
+
+const PKG_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 
 function parseArgs(argv: string[]): { positional: string[]; flags: Record<string, string | boolean> } {
   const positional: string[] = [];
@@ -41,12 +45,21 @@ Usage:
   vibe-motion init <template-id> [target-dir] [--json]
   vibe-motion lint <scene.html> [--json]
   vibe-motion sheet <scene.html> [-o out/contact-sheet.png] [--times 0.8,3.2,...] [--json]
+  vibe-motion mix <score.json> -o <mix.wav> [--scene skeleton.js] [--music <id|none>] [--sfx original|soft|bold|none]
   vibe-motion render <scene.html> [-o out/video.mp4] [--preview] [--fps 60] [--from 0] [--to N] [--audio track.wav] [--json]
   vibe-motion verify <video.mp4> [--json]
 `);
 }
 
 async function main(): Promise<void> {
+  if (process.argv[2] === 'mix') {
+    const mixScript = path.join(PKG_ROOT, 'audio', 'mix.mjs');
+    const res = spawnSync(process.execPath, [mixScript, ...process.argv.slice(3)], {
+      stdio: 'inherit'
+    });
+    process.exit(res.status ?? 1);
+  }
+
   const { positional, flags } = parseArgs(process.argv.slice(2));
   const cmd = positional[0];
   const asJson = Boolean(flags.json);
@@ -91,12 +104,14 @@ async function main(): Promise<void> {
       console.log(JSON.stringify(res, null, 2));
     } else {
       console.log(`Initialized "${res.template.id}" into ${res.targetDir}`);
-      // However this file was started, starting it the same way again works.
-      const self = `node ${path.relative(process.cwd(), process.argv[1]) || process.argv[1]}`;
-      const pkgRoot = path.resolve(path.dirname(process.argv[1]), '..');
-      const mixCli = `node ${path.relative(process.cwd(), path.join(pkgRoot, 'audio', 'mix.mjs')) || path.join(pkgRoot, 'audio', 'mix.mjs')}`;
+      // Use `npx vibe-motion` when invoked via an npm bin symlink, or `node ...` when invoked directly.
+      const invokedBin = path.basename(process.argv[1] || '');
+      const isBin = invokedBin === 'vibe-motion' || invokedBin === 'vibe-motion.cmd';
+      const self = isBin
+        ? 'vibe-motion'
+        : `node ${path.relative(process.cwd(), process.argv[1]) || process.argv[1]}`;
       const audioHint = res.scorePath
-        ? `\n  Optional sound: ${mixCli} ${res.scorePath} --scene ${path.join(res.targetDir, 'skeleton.js')} -o ${path.join(res.targetDir, 'out', 'mix.wav')}`
+        ? `\n  Optional sound: ${self} mix ${res.scorePath} --scene ${path.join(res.targetDir, 'skeleton.js')} -o ${path.join(res.targetDir, 'out', 'mix.wav')}`
         : '';
       console.log(`Next:\n  1. Edit ${res.targetDir}/skeleton.js\n  2. Run: ${self} lint ${res.entryHtml}\n  3. Run: ${self} sheet ${res.entryHtml}\n  4. Run: ${self} render ${res.entryHtml}${audioHint}`);
     }

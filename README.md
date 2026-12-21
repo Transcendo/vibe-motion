@@ -100,16 +100,18 @@ The skill tells the agent to stop at the contact sheet and wait for your yes.
 You need Node 22 or later, Chrome or Chromium, and ffmpeg.
 
 ```bash
-git clone https://github.com/Transcendo/vibe-motion
-cd vibe-motion
-npm ci && npm run build
+npm install -g vibe-motion                                      # or run via `npx vibe-motion`
 
-node dist/cli.js doctor                                         # are Chrome and ffmpeg there?
-node dist/cli.js init keynote-glass ./my-video                  # copy a template out
-node dist/cli.js lint ./my-video/index.html                     # find text that collides or leaves the frame
-node dist/cli.js sheet ./my-video/index.html -o sheet.png       # six stills on one PNG
-node dist/cli.js render ./my-video/index.html -o my-video.mp4   # 1080p60 H.264
+vibe-motion doctor                                              # are Chrome and ffmpeg there?
+vibe-motion list                                                # see all bundled templates
+vibe-motion init keynote-glass ./my-video                       # copy a template out
+vibe-motion lint ./my-video/index.html                          # find text that collides or leaves the frame
+vibe-motion sheet ./my-video/index.html -o sheet.png            # six stills on one PNG
+vibe-motion mix ./my-video/score.json --scene ./my-video/skeleton.js -o ./my-video/out/mix.wav
+vibe-motion render ./my-video/index.html --audio ./my-video/out/mix.wav -o my-video.mp4
 ```
+
+Or run from a local clone (`git clone https://github.com/Transcendo/vibe-motion && cd vibe-motion && npm ci && npm run build`, then `node dist/cli.js ...`).
 
 `my-video` is a plain folder with its own copy of the runtime. It doesn't need this repository any more.
 
