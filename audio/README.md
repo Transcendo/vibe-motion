@@ -25,7 +25,7 @@ Built-in music choices start at −19 LUFS based on the integrated loudness of e
 
 ## Start with a scene
 
-From the repository root, after [setup](../README.md#start), these commands produce a ten-second preview. The clicks follow the typing, the build accelerates as frames fill the screen, and a chord resolves when the output file appears.
+From the repository root, after [setup](../README.md#by-hand), these commands produce a ten-second preview. The clicks follow the typing, the build accelerates as frames fill the screen, and a chord resolves when the output file appears.
 
 ```sh
 node audio/mix.mjs audio/scores/terminal-cli.json -o out/terminal.wav
