@@ -6,7 +6,7 @@ This document defines the anchored scenarios, empirical multi-model division of 
 
 ## 1. Repository Goal & Three Anchored Scenarios
 
-**`vibe-motion` turns the coding agent you already use into a deterministic 60fps scored video studio** (`shadcn/ui` copy-paste portability + `window.seek(t)` frame-exact capture + headless DOM `lint` + `runtime/callout.js` 3D leader labels + 52 MIT procedural sounds), built for **three high-impact scenarios**:
+**`vibe-motion` is a collection of video templates that people copy, own and hand to their coding agent** (`shadcn/ui`-style copy-out: not a framework, not a dependency). Picture and sound are all computed from code: no footage, no stock, no generative model, no API key. Exact frames through `window.seek(t)`, `lint` and the contact sheet support that; they are not the headline. The templates sit on **three shelves**:
 
 1. **Product Launch & Promo Videos (产品宣发与宣传片)**:
    - Turn a `README.md`, product metrics, CLI demo, or real product UI showcase into a `16:9` launch trailer or `9:16` vertical social promo with beat-locked sound in minutes.
@@ -30,7 +30,7 @@ This document defines the anchored scenarios, empirical multi-model division of 
 ## 2. Empirical Multi-Model Division of Labor (Direction + Autonomy)
 
 - **Gemini — Brain (Strategic Direction, Ecosystem Curation & Release Standards)**
-  - Defines North Star positioning, anchored scenarios ([PLAN.md](PLAN.md) / [PLAN.zh-CN.md](PLAN.zh-CN.md)), permissive ecosystem & license guardrails, objective QA release gates, and community growth/hackathon frameworks—leaving concrete creative design and implementation choices open for executor models to shine.
+  - Defines North Star positioning, anchored scenarios ([ROADMAP.md](ROADMAP.md) / [ROADMAP.zh-CN.md](ROADMAP.zh-CN.md)), permissive ecosystem & license guardrails, objective QA release gates, and community growth/hackathon frameworks—leaving concrete creative design and implementation choices open for executor models to shine.
 - **Claude — Frontend Aesthetics, Typography & Interactive UI**
   - Exercises full creative latitude over visual skins, product UI presentation, editorial typography, engineering HUD overlays, and `site/` gallery UX while maintaining `0` `lint` collisions.
 - **GPT (Codex) — 3D Mechanics, Shaders, True-Compute & Audio/Video Engine**
@@ -76,4 +76,4 @@ node ./dist/cli.js verify out/audit-preview.mp4
 - Never claim a template passes visual or audio QA without running `lint`, inspecting `sheet`, and checking audio-visual beat alignment.
 - When adding a new template under `templates/<pack>/<id>/`, also add its score under `audio/scores/<id>.json` (when scored), register it in `site/index.html`, and verify `npm test` discovers and lints it automatically.
 
-See [PLAN.md](PLAN.md) and [PLAN.zh-CN.md](PLAN.zh-CN.md) for current milestone status and the M2–M4 roadmap.
+See [ROADMAP.md](ROADMAP.md) and [ROADMAP.zh-CN.md](ROADMAP.zh-CN.md) for what works today, what is next and what is still undecided.
