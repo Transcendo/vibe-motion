@@ -4,7 +4,7 @@
   "publishConfig": {
     "access": "public"
   },
-  "description": "Deterministic 60fps code-animation templates & Agent Skills for Claude, Codex, Gemini & DeepSeek. Copy-paste motion skins, zero API keys, zero AE.",
+  "description": "Video templates you copy, own and hand to your coding agent. Picture and sound are computed from code: no footage, no stock, no API key.",
   "license": "MIT",
   "type": "module",
   "engines": {
@@ -30,21 +30,27 @@
     "build:elements": "node elements/build.mjs && node elements/offline.mjs",
     "prepublishOnly": "npm run verify",
     "typecheck": "tsc --noEmit",
+    "prepack": "npm run build",
     "test": "vitest run",
     "verify": "npm run build && npm test",
     "vibe-motion": "node ./dist/cli.js"
   },
   "keywords": [
-    "agent-skills",
-    "vibe-coding",
+    "video-templates",
     "motion-graphics",
+    "templates",
+    "copy-paste",
+    "agent-skills",
     "claude-code",
     "codex",
+    "vibe-coding",
+    "launch-video",
+    "explainer-video",
+    "product-demo",
     "code-animation",
     "html-to-video",
-    "ffmpeg",
-    "generative-art",
-    "explainer-video"
+    "canvas",
+    "webgl"
   ],
   "repository": {
     "type": "git",
