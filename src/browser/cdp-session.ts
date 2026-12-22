@@ -10,6 +10,10 @@ import { locateChrome } from './locate-chrome.js';
 const PKG_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 export const BUILTIN_RUNTIME_DIR = path.join(PKG_ROOT, 'runtime');
 
+/** How long Chrome may take to start, and to answer one question, in milliseconds. */
+const START_LIMIT = 30_000;
+const ANSWER_LIMIT = 120_000;
+
 const MIME_TYPES: Record<string, string> = {
   '.html': 'text/html; charset=utf-8',
   '.js': 'text/javascript; charset=utf-8',
@@ -121,7 +125,12 @@ export async function openSceneSession(
     } catch {}
   };
 
-  try {
+  const activePortFile = path.join(profileDir, 'DevToolsActivePort');
+
+  /** Start Chrome and connect to its page. Chrome sometimes hangs while it starts, so this gives up in time. */
+  const connect = async (): Promise<WebSocket> => {
+    const late = AbortSignal.timeout(START_LIMIT);
+    fs.rmSync(activePortFile, { force: true });
     chrome = spawn(
       chromeBin,
       [
@@ -143,39 +152,35 @@ export async function openSceneSession(
       ],
       { stdio: ['ignore', 'ignore', 'ignore'] }
     );
-
-    const activePortFile = path.join(profileDir, 'DevToolsActivePort');
-    let debugPort = '';
-    for (let i = 0; i < 200 && !debugPort; i++) {
+    let broken: Error | null = null;
+    chrome.on('error', (e) => (broken = e));
+    for (;;) {
+      await new Promise((r) => setTimeout(r, 80));
+      if (broken) throw broken;
+      if (late.aborted) throw new Error('Chrome did not start in time.');
+      let page: string | undefined;
       try {
-        debugPort = fs.readFileSync(activePortFile, 'utf8').split('\n')[0].trim();
-      } catch {
-        await new Promise((r) => setTimeout(r, 80));
-      }
-    }
-    if (!debugPort) {
-      throw new Error('Timed out waiting for Chrome DevToolsActivePort');
-    }
-
-    let wsUrl = '';
-    for (let i = 0; i < 100 && !wsUrl; i++) {
-      try {
-        const resp = await fetch(`http://127.0.0.1:${debugPort}/json/list`);
+        const debugPort = fs.readFileSync(activePortFile, 'utf8').split('\n')[0].trim();
+        const resp = await fetch(`http://127.0.0.1:${debugPort}/json/list`, { signal: late });
         const targets = (await resp.json()) as Array<{ type: string; webSocketDebuggerUrl?: string }>;
-        const pageTarget = targets.find((t) => t.type === 'page' && t.webSocketDebuggerUrl);
-        if (pageTarget?.webSocketDebuggerUrl) wsUrl = pageTarget.webSocketDebuggerUrl;
+        page = targets.find((t) => t.type === 'page' && t.webSocketDebuggerUrl)?.webSocketDebuggerUrl;
       } catch {}
-      if (!wsUrl) await new Promise((r) => setTimeout(r, 80));
+      if (!page) continue;
+      const socket = new WebSocket(page);
+      await new Promise<void>((resolve, reject) => {
+        socket.onopen = () => resolve();
+        socket.onerror = () => reject(new Error('Could not connect to Chrome.'));
+        late.addEventListener('abort', () => reject(new Error('Chrome did not start in time.')), { once: true });
+      });
+      return socket;
     }
-    if (!wsUrl) {
-      throw new Error('Failed to locate page target in headless Chrome');
-    }
+  };
 
-    ws = new WebSocket(wsUrl);
-    await new Promise<void>((resolve, reject) => {
-      if (!ws) return reject(new Error('No WebSocket'));
-      ws.onopen = () => resolve();
-      ws.onerror = (ev) => reject(new Error(`CDP WebSocket error: ${String(ev)}`));
+  try {
+    ws = await connect().catch(async () => {
+      const stuck = chrome;
+      if (stuck && stuck.exitCode === null && stuck.kill('SIGKILL')) await new Promise((r) => stuck.once('exit', r));
+      return connect();
     });
 
     let seq = 0;
@@ -190,13 +195,26 @@ export async function openSceneSession(
       }
     };
 
+    ws.onclose = () => {
+      for (const { reject } of pending.values()) reject(new Error('Chrome closed before it had finished.'));
+      pending.clear();
+    };
+
     const send = (method: string, params: Record<string, unknown> = {}): Promise<any> =>
       new Promise((resolve, reject) => {
         if (!ws || ws.readyState !== WebSocket.OPEN) {
           return reject(new Error('CDP WebSocket is not open'));
         }
         const id = ++seq;
-        pending.set(id, { resolve, reject });
+        const timer = setTimeout(() => {
+          pending.delete(id);
+          reject(new Error('Chrome stopped answering.'));
+        }, ANSWER_LIMIT);
+        const settle = <A>(then: (value: A) => void) => (value: A) => {
+          clearTimeout(timer);
+          then(value);
+        };
+        pending.set(id, { resolve: settle(resolve), reject: settle(reject) });
         ws.send(JSON.stringify({ id, method, params }));
       });
 

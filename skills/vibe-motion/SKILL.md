@@ -69,6 +69,7 @@ This writes 1080p60 H.264 with sound, about as fast as the film plays on a recen
 - `--preview` is half size at 30 fps. `--from 2 --to 5` renders a part.
 - `--mute` leaves the sound out. `--audio track.wav` uses a track the user has the rights to.
 - `--exact` encodes lossless stills with ffmpeg. It takes minutes. Use it only when asked for a master.
+- On Linux, Chrome has no AAC encoder. The sound is Opus unless ffmpeg is installed. Tell the user, because some upload forms only take AAC.
 
 ## Sound
 

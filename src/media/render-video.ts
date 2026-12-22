@@ -59,20 +59,24 @@ interface Span {
   scale: number;
 }
 
-/** Let Chrome encode the scene. Resolves to false when this scene or this browser needs the exact way. */
+/**
+ * Let Chrome encode the scene. Resolves to the sound format it wrote ('aac', 'opus' or 'none'), or to
+ * null when this scene or this browser needs the exact way.
+ */
 async function renderInChrome(
   session: CdpSceneSession,
   outPath: string,
   { from, to, fps, scale }: Span,
   sound: { track?: boolean; score?: boolean },
   quiet: boolean
-): Promise<boolean> {
+): Promise<'aac' | 'opus' | 'none' | null> {
   const { width, height } = session.meta;
-  const can = await session.evaluate<{ video: boolean; audio: boolean }>(
+  const can = await session.evaluate<{ video: boolean; audio: 'aac' | 'opus' | null }>(
     `import('/__vibe__/runtime/export.js').then((m) => m.canExport({ width: ${width}, height: ${height}, fps: ${fps} }))`
   );
-  if (!can.video || ((sound.track || sound.score) && !can.audio)) return false;
-  if (!(await canvasIsThePicture(session))) return false;
+  const wanted = Boolean(sound.track || sound.score);
+  if (!can.video || (wanted && !can.audio)) return null;
+  if (!(await canvasIsThePicture(session))) return null;
 
   await session.evaluate(`window.__job = { done: 0 }, (async () => {
     const { exportMP4 } = await import('/__vibe__/runtime/export.js');
@@ -111,10 +115,19 @@ async function renderInChrome(
       } finally {
         fs.closeSync(file);
       }
-      return true;
+      return wanted ? can.audio : 'none';
     }
     await new Promise((r) => setTimeout(r, 200));
   }
+}
+
+/** Opus plays in browsers, but some players and upload forms only take AAC. ffmpeg can change the sound alone. */
+function opusToAac(file: string, quiet: boolean): void {
+  const out = `${file}.aac.mp4`;
+  const res = spawnSync('ffmpeg', ['-y', '-v', 'error', '-i', file, '-c:v', 'copy', '-c:a', 'aac', '-b:a', '192k', '-movflags', '+faststart', out]);
+  if (res.status === 0) return fs.renameSync(out, file);
+  fs.rmSync(out, { force: true });
+  if (!quiet) process.stderr.write('[vibe-motion] this Chrome cannot write AAC, so the sound is Opus. Install ffmpeg to get AAC\n');
 }
 
 export async function renderSceneVideo(options: RenderOptions): Promise<VerifyReport> {
@@ -156,7 +169,9 @@ export async function renderSceneVideo(options: RenderOptions): Promise<VerifyRe
     if (!options.exact) {
       const span = { from, to, fps, scale: isPreview ? 0.5 : 1 };
       const sound = { track: Boolean(options.audioPath), score: Boolean(score) };
-      if (await renderInChrome(session, tmpOut, span, sound, Boolean(options.quiet))) {
+      const wrote = await renderInChrome(session, tmpOut, span, sound, Boolean(options.quiet));
+      if (wrote) {
+        if (wrote === 'opus') opusToAac(tmpOut, Boolean(options.quiet));
         fs.renameSync(tmpOut, outPath);
         const report = verifyVideoFile(outPath, { width: outW, height: outH, fps, duration: totalFrames / fps });
         return { ...report, mode: 'quick' };

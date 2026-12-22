@@ -4,6 +4,7 @@ import http from 'node:http';
 import os from 'node:os';
 import path from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { openSceneSession } from '../src/browser/cdp-session.js';
 import { locateChrome } from '../src/browser/locate-chrome.js';
 import { startPreview } from '../src/browser/preview.js';
 import { readMp4 } from '../src/media/read-mp4.js';
@@ -54,6 +55,34 @@ describe.skipIf(!chrome)('render', () => {
   it('leaves the sound out with mute', async () => {
     const report = await renderSceneVideo({ scenePath: path.join(dir, 'grid'), outPath: path.join(dir, 'mute.mp4'), from: 1, to: 1.2, preview: true, mute: true, quiet: true });
     expect(report.hasAudio).toBe(false);
+  }, 120_000);
+
+  // Chrome on Linux and Firefox have no AAC encoder. Say so to any browser, and the sound must still be there, on time.
+  it('writes Opus where the browser has no AAC', async () => {
+    if (!encodes) return;
+    const session = await openSceneSession(path.join(dir, 'grid'));
+    try {
+      const film = await session.evaluate<{ audio: string; silent: boolean; type: string; peak: number; at: number }>(`(async () => {
+        const { canExport, exportMP4 } = await import('/__vibe__/runtime/export.js');
+        const ask = AudioEncoder.isConfigSupported.bind(AudioEncoder);
+        AudioEncoder.isConfigSupported = async (c) => (c.codec === 'opus' ? ask(c) : { supported: false });
+        const click = new AudioBuffer({ length: 48000, numberOfChannels: 2, sampleRate: 48000 });
+        for (const c of [0, 1]) for (let i = 0; i < 48; i++) click.getChannelData(c)[12000 + i] = Math.sin((i / 48) * Math.PI) * 0.9;
+        const blob = await exportMP4(window, { audio: click, fps: 10, from: 0, to: 0.5, scale: 0.25 });
+        const bytes = await blob.arrayBuffer();
+        const type = new TextDecoder('latin1').decode(bytes).match(/Opus|mp4a/)?.[0];
+        const heard = (await new OfflineAudioContext(2, 24000, 48000).decodeAudioData(bytes)).getChannelData(0);
+        let at = 0;
+        heard.forEach((v, i) => { if (Math.abs(v) > Math.abs(heard[at])) at = i; });
+        return { audio: (await canExport()).audio, silent: blob.silent, type, peak: Math.abs(heard[at]), at };
+      })()`);
+      expect(film).toMatchObject({ audio: 'opus', silent: false, type: 'Opus' });
+      expect(film.peak).toBeGreaterThan(0.3);
+      // The file is exact. Chrome's decodeAudioData cuts the first 312 samples of Opus twice, 6.5 ms.
+      expect(Math.abs(film.at - 12024)).toBeLessThan(480);
+    } finally {
+      await session.close();
+    }
   }, 120_000);
 
   it.skipIf(!ffmpeg)('takes the exact way for a scene that draws outside its canvas', async () => {

@@ -184,7 +184,7 @@ vibe-motion render my-video            # 1080p60 H.264，带声音
 
 每个模板都是一个网页，对外只有一个函数 `window.seek(t)`。给它一个时间，它就画出那一刻，和之前画过什么无关。里面没有 CSS 过渡、没有定时器，也没有不带种子的随机数。[看看它是怎么工作的](https://transcendo.github.io/vibe-motion/how/)。
 
-- **`render`**：一帧一帧地要画面，直接在 Chrome 里编码。电脑慢就多等一会儿，但不会丢帧。12 秒的片子在 M1 Mac 上大约 15 秒渲完。加 `--exact` 会改走无损截图和 ffmpeg，要几分钟。
+- **`render`**：一帧一帧地要画面，直接在 Chrome 里编码。电脑慢就多等一会儿，但不会丢帧。12 秒的片子在 M1 Mac 上大约 15 秒渲完。加 `--exact` 会改走无损截图和 ffmpeg，要几分钟。Linux 上的 Chrome 写不了 AAC，声音会是 Opus；装了 ffmpeg 就会自动转成 AAC。
 - **`lint`**：在关键帧和它们之间量每一行字。看不了图的模型也能据此自己修排版。
 - **`sheet`**：把关键帧拼成一张图。不满意当场就能说，不用等渲染。
 

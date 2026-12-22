@@ -156,7 +156,7 @@ export const WORDS = {
   agent: ['Copy for my agent', '复制给我的 agent'],
   copied: ['Copied', '已复制'],
   cannot: ['This browser cannot write MP4. Chrome and Edge can.', '这个浏览器写不了 MP4，请用 Chrome 或 Edge。'],
-  silent: ['Saved without sound: this browser cannot encode AAC.', '已保存，但没有声音：这个浏览器不能编码 AAC。'],
+  silent: ['Saved without sound: this browser cannot encode it.', '已保存，但没有声音：这个浏览器不能编码声音。'],
   failed: ['That did not work: ', '没成功：'],
   handTitle: ['Or say one sentence to your agent.', '或者，对你的 agent 说一句话。'],
   handBody: [

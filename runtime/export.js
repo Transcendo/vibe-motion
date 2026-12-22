@@ -1,12 +1,17 @@
 /**
  * Saves a scene as an MP4 inside the browser: H.264 and AAC through WebCodecs, no upload, no
- * install. It steps through seek(t) like the command line does, so no frame is dropped.
+ * install. Chrome on Linux has no AAC encoder, so the sound is Opus there. It steps through seek(t) like the command line does, so no frame is dropped.
  *
  * The command line stays the reference: it writes lossless stills to x264. This one is quick.
  */
 
 const VIDEO_SCALE = 15360; // ticks a second: divides evenly by 24, 30 and 60
-const AAC = { codec: 'mp4a.40.2', sampleRate: 48000, numberOfChannels: 2, bitrate: 192_000 };
+const stereo = { sampleRate: 48000, numberOfChannels: 2, bitrate: 192_000 };
+/** The sound formats we can write, best first. `step` is the number of samples in one packet. */
+const SOUND = {
+  aac: { step: 1024, config: { codec: 'mp4a.40.2', ...stereo } },
+  opus: { step: 960, config: { codec: 'opus', ...stereo } }
+};
 
 const videoConfig = (width, height, fps, bitrate) => ({
   // High profile, level 4.2: 1080p at 60, or the same turned upright.
@@ -19,7 +24,7 @@ const videoConfig = (width, height, fps, bitrate) => ({
   avc: { format: 'avc' }
 });
 
-/** What this browser can write: { video, audio }. */
+/** What this browser can write: { video: true or false, audio: 'aac', 'opus' or null }. */
 export async function canExport({ width = 1920, height = 1080, fps = 60 } = {}) {
   const ask = async (kind, config) => {
     try {
@@ -28,10 +33,9 @@ export async function canExport({ width = 1920, height = 1080, fps = 60 } = {}) 
       return false;
     }
   };
-  return {
-    video: await ask('VideoEncoder', videoConfig(width, height, fps, 16_000_000)),
-    audio: await ask('AudioEncoder', AAC)
-  };
+  let audio = null;
+  for (const name of Object.keys(SOUND)) if (!audio && (await ask('AudioEncoder', SOUND[name].config))) audio = name;
+  return { video: await ask('VideoEncoder', videoConfig(width, height, fps, 16_000_000)), audio };
 }
 
 /* ------------------------------------------------------------------ mp4 */
@@ -73,13 +77,12 @@ const sampleEntry = {
       box('avcC', new Uint8Array(config.description)),
       colour(config.colorSpace)
     ),
-  audio: ({ config }) => {
+  audio: ({ config, format, skip }) => {
+    const entry = [zeros(6), u16(1), zeros(8), u16(2), u16(16), zeros(4), u32(48000 * 65536)];
+    if (format === 'opus') return box('Opus', ...entry, box('dOps', [0, 2], u16(skip), u32(48000), u16(0), [0]));
     const specific = tagged(5, [...new Uint8Array(config.description)]);
-    const decoder = tagged(4, [0x40, 0x15, 0, 0, 0, ...u32(AAC.bitrate), ...u32(AAC.bitrate), ...specific]);
-    return box(
-      'mp4a', zeros(6), u16(1), zeros(8), u16(2), u16(16), zeros(4), u32(48000 * 65536),
-      full('esds', 0, 0, tagged(3, [0, 0, 0, ...decoder, ...tagged(6, [2])]))
-    );
+    const decoder = tagged(4, [0x40, 0x15, 0, 0, 0, ...u32(stereo.bitrate), ...u32(stereo.bitrate), ...specific]);
+    return box('mp4a', ...entry, full('esds', 0, 0, tagged(3, [0, 0, 0, ...decoder, ...tagged(6, [2])])));
   }
 };
 
@@ -107,7 +110,7 @@ function trackBox(track, id, movieScale) {
   return box(
     'trak',
     full('tkhd', 0, 3, zeros(8), u32(id), zeros(4), u32(shown), zeros(8), u16(0), u16(video ? 0 : 1), u16(video ? 0 : 0x100), u16(0), MATRIX, u32((video ? track.width : 0) * 65536), u32((video ? track.height : 0) * 65536)),
-    // AAC starts with silence that belongs to the encoder. The edit list skips it.
+    // The sound starts with silence that belongs to the encoder. The edit list skips it.
     box('edts', full('elst', 0, 0, u32(1), u32(shown), u32(track.skip ?? 0), u32(0x10000))),
     box(
       'mdia',
@@ -168,14 +171,18 @@ function collect(Encoder, config) {
     },
     error(e) {
       out.error = e;
+      wake();
     }
   });
+  // Resolves when there is room again, or when the encoder has failed.
+  let wake = () => {};
+  encoder.addEventListener('dequeue', () => wake());
   encoder.configure(config);
   return {
     out,
     encoder,
     async room(limit) {
-      while (encoder.encodeQueueSize > limit && !out.error) await new Promise((done) => encoder.addEventListener('dequeue', done, { once: true }));
+      while (encoder.encodeQueueSize > limit && !out.error) await new Promise((done) => (wake = done));
       if (out.error) throw out.error;
     },
     async finish() {
@@ -187,8 +194,8 @@ function collect(Encoder, config) {
   };
 }
 
-async function encodeAAC(sides, frames) {
-  const job = collect(AudioEncoder, AAC);
+async function encodeSound(format, sides, frames) {
+  const job = collect(AudioEncoder, SOUND[format].config);
   for (let at = 0; at < frames; at += 48000) {
     const n = Math.min(48000, frames - at);
     const data = new Float32Array(n * 2);
@@ -199,12 +206,18 @@ async function encodeAAC(sides, frames) {
   return job.finish();
 }
 
+/** Opus says in its header how many samples to skip: "OpusHead", version, channels, then the number. */
+function opusDelay({ description }) {
+  const head = description ? new Uint8Array(description.buffer ?? description, description.byteOffset ?? 0, description.byteLength) : [];
+  return head.length > 11 ? head[10] + head[11] * 256 : 312;
+}
+
 /** How many samples this browser's AAC puts in front of the sound: encode one click and look for it. */
-async function encoderDelay() {
+async function aacDelay() {
   const at = 9600;
   const click = new Float32Array(24000);
   for (let i = 0; i < 48; i++) click[at + i] = Math.sin((i / 48) * Math.PI) * 0.9;
-  const { samples, config } = await encodeAAC([click, click], click.length);
+  const { samples, config } = await encodeSound('aac', [click, click], click.length);
   let peak = 0;
   let where = 0;
   let count = 0;
@@ -320,8 +333,9 @@ export async function exportMP4(scene, { audio = null, fps, from = 0, to, scale 
       side.set(audio.getChannelData(Math.min(c, audio.numberOfChannels - 1)).subarray(start, start + length));
       return side;
     });
-    const [sound, skip] = [await encodeAAC(sides, length + 4096), await encoderDelay()];
-    tracks.push({ kind: 'audio', scale: 48000, step: 1024, samples: sound.samples, config: sound.config, skip, seconds: duration });
+    const sound = await encodeSound(can.audio, sides, length + 4096);
+    const skip = can.audio === 'opus' ? opusDelay(sound.config) : await aacDelay();
+    tracks.push({ kind: 'audio', format: can.audio, scale: 48000, step: SOUND[can.audio].step, samples: sound.samples, config: sound.config, skip, seconds: duration });
   }
   progress(1);
   return Object.assign(muxMP4(tracks), { silent: tracks.length < 2 });

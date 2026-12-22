@@ -184,7 +184,7 @@ You can [compare three scores on the same picture](https://transcendo.github.io/
 
 A template is a page with one function, `window.seek(t)`. Give it a time and it draws that moment, whatever it drew before. There are no CSS transitions, no timers and no unseeded randomness. [See how that works](https://transcendo.github.io/vibe-motion/how/).
 
-- **`render`** asks for one frame after another and encodes each inside Chrome. A slow computer takes longer, but no frame is dropped. A 12-second film takes about 15 seconds on an M1 Mac. `--exact` goes through lossless stills and ffmpeg instead, which takes minutes.
+- **`render`** asks for one frame after another and encodes each inside Chrome. A slow computer takes longer, but no frame is dropped. A 12-second film takes about 15 seconds on an M1 Mac. `--exact` goes through lossless stills and ffmpeg instead, which takes minutes. Chrome on Linux can't write AAC, so there the sound is Opus, or AAC if ffmpeg is installed.
 - **`lint`** measures every line of text at the key frames and between them, so even a model that can't see images can fix its own layout.
 - **`sheet`** puts the key frames on one picture, so you can say no before anything is rendered.
 

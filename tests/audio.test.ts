@@ -86,7 +86,8 @@ describe('audio kit', () => {
 });
 
 describe('audio duration during render', () => {
-  it.skipIf(!runDoctor().ok)(
+  // This scene has no canvas, so it always takes the exact way, which needs ffmpeg.
+  it.skipIf(!runDoctor().ok || !ffmpeg)(
     'preserves all frames with short, long and already ended audio',
     async () => {
       const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'vibe-audio-test-'));
