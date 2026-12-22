@@ -17,7 +17,8 @@ const ffmpeg = spawnSync('ffmpeg', ['-version']).status === 0;
 describe('npm package', () => {
   it('stays small: no sound files, 3D assets or pictures', () => {
     const out = execFileSync('npm', ['pack', '--dry-run', '--json', '--ignore-scripts'], { cwd: repo, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] });
-    const [pack] = JSON.parse(out);
+    const parsed = JSON.parse(out);
+    const pack = Array.isArray(parsed) ? parsed[0] : parsed;
     const files: string[] = pack.files.map((f: { path: string }) => f.path);
     expect(files.filter((f) => /\.(flac|wav|glb|png|webp|mp4)$/.test(f))).toEqual([]);
     expect(files.some((f) => f.startsWith('elements/'))).toBe(false);
