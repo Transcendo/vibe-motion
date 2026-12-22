@@ -85,6 +85,94 @@ describe.skipIf(!chrome)('render', () => {
     }
   }, 120_000);
 
+  // Seen for real: Chrome takes the connection as it starts, then never says another word.
+  it.skipIf(process.platform === 'win32')('starts another Chrome when the first one hangs', async () => {
+    const [asked, mute, launcher] = ['asked', 'mute.mjs', 'chrome.sh'].map((f) => path.join(dir, f));
+    fs.writeFileSync(
+      mute,
+      `import { createHash } from 'node:crypto';
+import fs from 'node:fs';
+import http from 'node:http';
+const profile = process.argv.find((a) => a.startsWith('--user-data-dir=')).split('=')[1];
+const server = http.createServer((_, r) => r.end(JSON.stringify([{ type: 'page', webSocketDebuggerUrl: 'ws://127.0.0.1:' + server.address().port + '/' }])));
+server.on('upgrade', (q, socket) => {
+  const accept = createHash('sha1').update(q.headers['sec-websocket-key'] + '258EAFA5-E914-47DA-95CA-C5AB0DC85B11').digest('base64');
+  socket.write('HTTP/1.1 101 Switching Protocols\\r\\nUpgrade: websocket\\r\\nConnection: Upgrade\\r\\nSec-WebSocket-Accept: ' + accept + '\\r\\n\\r\\n');
+  fs.writeFileSync(${JSON.stringify(asked)}, '');
+});
+server.listen(0, '127.0.0.1', () => fs.writeFileSync(profile + '/DevToolsActivePort', server.address().port + '\\n'));
+`
+    );
+    fs.writeFileSync(launcher, `#!/bin/sh\n[ -e "${asked}" ] && exec "${locateChrome()}" "$@"\nexec "${process.execPath}" "${mute}" "$@"\n`, { mode: 0o755 });
+    const before = process.env.CHROME;
+    process.env.CHROME = launcher;
+    try {
+      const session = await openSceneSession('templates/launch/swiss-grid');
+      try {
+        expect(fs.existsSync(asked)).toBe(true);
+        expect(session.meta.id).toBe('swiss-grid');
+      } finally {
+        await session.close();
+      }
+    } finally {
+      if (before === undefined) delete process.env.CHROME;
+      else process.env.CHROME = before;
+    }
+  }, 60_000);
+
+  // Both used to wait for ever, with no message, at whatever percentage they had reached.
+  it('fails with a reason when the graphics card or the encoder is gone', async () => {
+    if (!encodes) return;
+    const folder = path.join(dir, 'gone');
+    fs.mkdirSync(folder);
+    fs.writeFileSync(
+      path.join(folder, 'index.html'),
+      `<!doctype html><html><body style="margin:0"><div id="stage"><canvas width="320" height="180"></canvas></div>
+<script type="module">
+import { bootScene } from './runtime/player.js';
+window.__SCENE_META__ = { id: 'gone', title: 'gone', width: 320, height: 180, fps: 10, duration: 2, keyframes: [0.1, 1, 1.9] };
+const gl = document.querySelector('canvas').getContext('webgl2', { preserveDrawingBuffer: true });
+window.seek = (t) => {
+  if (window.loseAt <= t) gl.getExtension('WEBGL_lose_context')?.loseContext();
+  gl.clearColor(t / 2, 0, 1, 1);
+  gl.clear(gl.COLOR_BUFFER_BIT);
+};
+bootScene();
+</script></body></html>`
+    );
+    const session = await openSceneSession(folder);
+    try {
+      const said = await session.evaluate<Record<string, string>>(`(async () => {
+        const { exportMP4 } = await import('/__vibe__/runtime/export.js');
+        const attempt = (options) => exportMP4(window, options).then((film) => 'saved ' + (film.size > 0), (e) => e.message);
+        const said = { whole: await attempt({}) };
+        // An encoder that takes frames and never gives anything back.
+        const Real = VideoEncoder;
+        window.VideoEncoder = class extends EventTarget {
+          static isConfigSupported = Real.isConfigSupported.bind(Real);
+          state = 'configured';
+          encodeQueueSize = 0;
+          configure() {}
+          encode() { this.encodeQueueSize++; }
+          flush() { return new Promise(() => {}); }
+          close() { this.state = 'closed'; }
+        };
+        said.full = await attempt({ patience: 300 });
+        said.end = await attempt({ patience: 300, to: 0.3 });
+        window.VideoEncoder = Real;
+        window.loseAt = 1;
+        said.card = await attempt({});
+        return said;
+      })()`);
+      expect(said.whole).toBe('saved true');
+      expect(said.full).toMatch(/encoder stopped answering/);
+      expect(said.end).toMatch(/encoder stopped answering/);
+      expect(said.card).toMatch(/graphics card dropped/);
+    } finally {
+      await session.close();
+    }
+  }, 120_000);
+
   it.skipIf(!ffmpeg)('takes the exact way for a scene that draws outside its canvas', async () => {
     const folder = path.join(dir, 'dom');
     fs.mkdirSync(folder);

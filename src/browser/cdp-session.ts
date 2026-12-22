@@ -13,6 +13,8 @@ export const BUILTIN_RUNTIME_DIR = path.join(PKG_ROOT, 'runtime');
 /** How long Chrome may take to start, and to answer one question, in milliseconds. */
 const START_LIMIT = 30_000;
 const ANSWER_LIMIT = 120_000;
+/** A page can be busy for a long time. The browser around it cannot: silent for this long, it hangs. */
+const ALIVE_LIMIT = 15_000;
 
 const MIME_TYPES: Record<string, string> = {
   '.html': 'text/html; charset=utf-8',
@@ -127,7 +129,7 @@ export async function openSceneSession(
 
   const activePortFile = path.join(profileDir, 'DevToolsActivePort');
 
-  /** Start Chrome and connect to its page. Chrome sometimes hangs while it starts, so this gives up in time. */
+  /** Start Chrome and connect to its page. Gives up in time. */
   const connect = async (): Promise<WebSocket> => {
     const late = AbortSignal.timeout(START_LIMIT);
     fs.rmSync(activePortFile, { force: true });
@@ -177,30 +179,26 @@ export async function openSceneSession(
   };
 
   try {
-    ws = await connect().catch(async () => {
-      const stuck = chrome;
-      if (stuck && stuck.exitCode === null && stuck.kill('SIGKILL')) await new Promise((r) => stuck.once('exit', r));
-      return connect();
-    });
-
     let seq = 0;
     const pending = new Map<number, { resolve: (v: any) => void; reject: (e: Error) => void }>();
-    ws.onmessage = (event) => {
-      const msg = JSON.parse(String(event.data));
-      if (msg.id && pending.has(msg.id)) {
-        const entry = pending.get(msg.id)!;
-        pending.delete(msg.id);
-        if (msg.error) entry.reject(new Error(JSON.stringify(msg.error)));
-        else entry.resolve(msg.result);
-      }
+    const listen = (socket: WebSocket) => {
+      socket.onmessage = (event) => {
+        const msg = JSON.parse(String(event.data));
+        if (msg.id && pending.has(msg.id)) {
+          const entry = pending.get(msg.id)!;
+          pending.delete(msg.id);
+          if (msg.error) entry.reject(new Error(JSON.stringify(msg.error)));
+          else entry.resolve(msg.result);
+        }
+      };
+      socket.onclose = () => {
+        if (socket !== ws) return;
+        for (const { reject } of pending.values()) reject(new Error('Chrome closed before it had finished.'));
+        pending.clear();
+      };
     };
 
-    ws.onclose = () => {
-      for (const { reject } of pending.values()) reject(new Error('Chrome closed before it had finished.'));
-      pending.clear();
-    };
-
-    const send = (method: string, params: Record<string, unknown> = {}): Promise<any> =>
+    const send = (method: string, params: Record<string, unknown> = {}, limit = ANSWER_LIMIT): Promise<any> =>
       new Promise((resolve, reject) => {
         if (!ws || ws.readyState !== WebSocket.OPEN) {
           return reject(new Error('CDP WebSocket is not open'));
@@ -209,7 +207,7 @@ export async function openSceneSession(
         const timer = setTimeout(() => {
           pending.delete(id);
           reject(new Error('Chrome stopped answering.'));
-        }, ANSWER_LIMIT);
+        }, limit);
         const settle = <A>(then: (value: A) => void) => (value: A) => {
           clearTimeout(timer);
           then(value);
@@ -234,14 +232,39 @@ export async function openSceneSession(
       return res.result?.value as T;
     };
 
-    // Wait for page readiness
-    for (let i = 0; i < 200; i++) {
-      const ready = await evaluate<boolean>(
-        'Boolean(window.__VIBE_READY__ || (document.readyState === "complete" && window.__SCENE_META__))'
-      ).catch(() => false);
-      if (ready) break;
-      await new Promise((r) => setTimeout(r, 80));
-    }
+    /** Wait for the page, however busy it is, for as long as the browser itself still answers. */
+    const whileAlive = async <T>(answer: Promise<T>): Promise<T> => {
+      for (;;) {
+        let timer: NodeJS.Timeout | undefined;
+        const pause = new Promise<null>((r) => (timer = setTimeout(r, 2000, null)));
+        const first = await Promise.race([answer.then((value) => ({ value })), pause]);
+        clearTimeout(timer);
+        if (first) return first.value;
+        await send('Browser.getVersion', {}, ALIVE_LIMIT);
+      }
+    };
+
+    /** Connect, and wait until the scene is ready. */
+    const open = async () => {
+      ws = await connect();
+      listen(ws);
+      for (let i = 0; i < 200; i++) {
+        const ready = await whileAlive(
+          evaluate<boolean>(
+            'Boolean(window.__VIBE_READY__ || (document.readyState === "complete" && window.__SCENE_META__))'
+          ).catch(() => false)
+        );
+        if (ready) break;
+        await new Promise((r) => setTimeout(r, 80));
+      }
+    };
+
+    // Chrome sometimes hangs as it starts, before or after it takes the connection. A second one works.
+    await open().catch(async () => {
+      const stuck = chrome;
+      if (stuck && stuck.exitCode === null && stuck.kill('SIGKILL')) await new Promise((r) => stuck.once('exit', r));
+      await open();
+    });
 
     const pageErr = await evaluate<string | null>('window.__VIBE_ERROR__ || null');
     if (pageErr) {

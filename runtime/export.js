@@ -159,8 +159,23 @@ export function muxMP4(tracks) {
 
 /* -------------------------------------------------------------- encoders */
 
-/** Wrap a WebCodecs encoder: collects its output and raises its errors where we can await them. */
-function collect(Encoder, config) {
+/**
+ * Wait for `job`, but not for ever. When the browser's graphics process dies, an encoder does not
+ * report an error: it never answers again.
+ */
+function answered(job, patience) {
+  let timer;
+  const silence = new Promise((_, fail) => {
+    timer = setTimeout(() => fail(new Error('The encoder stopped answering. Reload the page, or save a shorter part.')), patience);
+  });
+  return Promise.race([job, silence]).finally(() => clearTimeout(timer));
+}
+
+/**
+ * Wrap a WebCodecs encoder: collects its output and raises its errors where we can await them.
+ * `patience` is how many milliseconds it may take over one answer.
+ */
+function collect(Encoder, config, patience = 30_000) {
   const out = { samples: [], config: null, error: null };
   const encoder = new Encoder({
     output(chunk, meta) {
@@ -182,11 +197,11 @@ function collect(Encoder, config) {
     out,
     encoder,
     async room(limit) {
-      while (encoder.encodeQueueSize > limit && !out.error) await new Promise((done) => (wake = done));
+      while (encoder.encodeQueueSize > limit && !out.error) await answered(new Promise((done) => (wake = done)), patience);
       if (out.error) throw out.error;
     },
     async finish() {
-      await encoder.flush();
+      await answered(encoder.flush(), patience);
       encoder.close();
       if (out.error) throw out.error;
       return out;
@@ -242,6 +257,12 @@ async function aacDelay() {
 
 /* ----------------------------------------------------------------- scene */
 
+/** A scene that has lost the graphics card draws on without an error, and every frame is empty. */
+function mustHaveCard(canvas) {
+  const gl = canvas.getContext('webgl2') ?? canvas.getContext('webgl');
+  if (gl?.isContextLost()) throw new Error('The graphics card dropped this scene. Reload the page, or save it smaller.');
+}
+
 /** Let the page do other things. Not a timer: those crawl while the tab is in the background. */
 const breathe = () => new Promise((done) => {
   const { port1, port2 } = new MessageChannel();
@@ -287,8 +308,9 @@ export async function openScene({ src, srcdoc }) {
 /**
  * Render an open scene to an MP4 Blob, all of it or the part between `from` and `to` in seconds.
  * `audio` is an AudioBuffer at 48 kHz or null. `progress` gets 0 to 1. `signal` is an AbortSignal.
+ * It fails, and does not hang, when the encoder is silent for `patience` milliseconds.
  */
-export async function exportMP4(scene, { audio = null, fps, from = 0, to, scale = 1, bitrate = 16_000_000, progress = () => {}, signal } = {}) {
+export async function exportMP4(scene, { audio = null, fps, from = 0, to, scale = 1, bitrate = 16_000_000, progress = () => {}, signal, patience } = {}) {
   const meta = scene.__SCENE_META__;
   const rate = fps ?? meta.fps ?? 60;
   const canvas = scene.document.querySelector('#stage canvas');
@@ -301,12 +323,14 @@ export async function exportMP4(scene, { audio = null, fps, from = 0, to, scale 
   const can = await canExport({ width, height, fps: rate });
   if (!can.video) throw new Error('This browser cannot write H.264. Try Chrome or Edge, or use the command line.');
 
-  const job = collect(VideoEncoder, videoConfig(width, height, rate, bitrate));
+  const job = collect(VideoEncoder, videoConfig(width, height, rate, bitrate), patience);
+  let picture;
   try {
     for (let f = 0; f < total; f++) {
       signal?.throwIfAborted();
       scene.seek(from + f / rate);
       if (scene.__VIBE_ERROR__) throw new Error(scene.__VIBE_ERROR__);
+      mustHaveCard(canvas);
       small?.drawImage(canvas, 0, 0, width, height);
       const frame = new VideoFrame(small?.canvas ?? canvas, { timestamp: Math.round((f * 1e6) / rate), duration: Math.round(1e6 / rate) });
       job.encoder.encode(frame, { keyFrame: f % (rate * 2) === 0 });
@@ -317,11 +341,12 @@ export async function exportMP4(scene, { audio = null, fps, from = 0, to, scale 
         await breathe();
       }
     }
+    picture = await job.finish();
+    mustHaveCard(canvas);
   } catch (error) {
     if (job.encoder.state !== 'closed') job.encoder.close();
     throw error;
   }
-  const picture = await job.finish();
   const tracks = [{ kind: 'video', width, height, scale: VIDEO_SCALE, step: VIDEO_SCALE / rate, samples: picture.samples, config: picture.config }];
 
   if (audio && can.audio) {
