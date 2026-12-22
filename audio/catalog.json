@@ -17,7 +17,9 @@
       "hit": 0,
       "seconds": 25,
       "lufs": -11.8,
-      "file": "clips/loop-letter.flac"
+      "file": "clips/loop-letter.flac",
+      "sha256": "1f8cfe4c6938d073eefd5edf81d81c1bc02b26146a09a30dad901e31159305f8",
+      "bytes": 1638268
     },
     {
       "id": "loop-orbit",
@@ -32,7 +34,9 @@
       "hit": 0,
       "seconds": 17.066666666666666,
       "lufs": -14.9,
-      "file": "clips/loop-orbit.flac"
+      "file": "clips/loop-orbit.flac",
+      "sha256": "a0a4eff4a3b759e3dda9e1c0dbb4bc9bee6b6b6ff8bcfea3ed54543557b16c25",
+      "bytes": 1396925
     },
     {
       "id": "loop-horizon",
@@ -47,7 +51,9 @@
       "hit": 0,
       "seconds": 15,
       "lufs": -13.4,
-      "file": "clips/loop-horizon.flac"
+      "file": "clips/loop-horizon.flac",
+      "sha256": "b174a31516922546d0def8e5e6ea5507540356354fa8f7a2459a0b8540d3d1d0",
+      "bytes": 1654097
     },
     {
       "id": "loop-relay",
@@ -62,7 +68,9 @@
       "hit": 0,
       "seconds": 13.333333333333334,
       "lufs": -14.2,
-      "file": "clips/loop-relay.flac"
+      "file": "clips/loop-relay.flac",
+      "sha256": "bd39417084ae877f71443c08b033df0fd33f9e0628f0ef87c7cadbfcff568333",
+      "bytes": 1377622
     },
     {
       "id": "loop-lantern",
@@ -77,7 +85,9 @@
       "hit": 0,
       "seconds": 19.2,
       "lufs": -13.9,
-      "file": "clips/loop-lantern.flac"
+      "file": "clips/loop-lantern.flac",
+      "sha256": "46a055315dab4ef6f3cd408b565ac8f38dd32d323de7aaafa74dfa536320d5cb",
+      "bytes": 1320414
     },
     {
       "id": "loop-margin",
@@ -92,7 +102,9 @@
       "hit": 0,
       "seconds": 12,
       "lufs": -15.8,
-      "file": "clips/loop-margin.flac"
+      "file": "clips/loop-margin.flac",
+      "sha256": "08b900657b7a574153821e91a0ad51b4ded24aa8dd4b6da376ffa7ce727ebf91",
+      "bytes": 738144
     },
     {
       "id": "loop-midnight",
@@ -107,7 +119,9 @@
       "seconds": 10,
       "hit": 0,
       "lufs": -14,
-      "file": "clips/loop-midnight.flac"
+      "file": "clips/loop-midnight.flac",
+      "sha256": "fbd795155b87b4a737e17234a93647ac84950b577e072d690ecf78435f6fb45c",
+      "bytes": 831769
     },
     {
       "id": "loop-prism",
@@ -122,7 +136,9 @@
       "seconds": 12,
       "hit": 0,
       "lufs": -13.2,
-      "file": "clips/loop-prism.flac"
+      "file": "clips/loop-prism.flac",
+      "sha256": "d9aab7dfc22bd7f425a161e5b5e278ac290f30166246b8143fcdd716115ca293",
+      "bytes": 1348647
     },
     {
       "id": "loop-iris",
@@ -137,7 +153,9 @@
       "seconds": 12,
       "hit": 0,
       "lufs": -12.7,
-      "file": "clips/loop-iris.flac"
+      "file": "clips/loop-iris.flac",
+      "sha256": "092c4d98231d53b7dab6db94a547ab9c9dcc8ce2273ab2daa27be1fbce5cfd7d",
+      "bytes": 1439712
     },
     {
       "id": "loop-paper",
@@ -152,7 +170,9 @@
       "seconds": 10,
       "hit": 0,
       "lufs": -16.8,
-      "file": "clips/loop-paper.flac"
+      "file": "clips/loop-paper.flac",
+      "sha256": "1aa1c180c40ea3fa282ca2a1ee06da2604bc5a5a16b69d098ca5865f6bb7f821",
+      "bytes": 643822
     },
     {
       "id": "key",
@@ -161,7 +181,9 @@
       "zh": "机械键",
       "seconds": 0.16,
       "hit": 0,
-      "file": "clips/key.flac"
+      "file": "clips/key.flac",
+      "sha256": "c3e59eb9ff8f3bac8d626747b966667f81bf9fa4364a8cd49910a183a5a00e55",
+      "bytes": 15335
     },
     {
       "id": "soft-key",
@@ -170,7 +192,9 @@
       "zh": "静音键",
       "seconds": 0.16,
       "hit": 0,
-      "file": "clips/soft-key.flac"
+      "file": "clips/soft-key.flac",
+      "sha256": "b105aac7568a51002988acd0bca403a47d967f295b129cc788889332d5dbdaaf",
+      "bytes": 14856
     },
     {
       "id": "return",
@@ -179,7 +203,9 @@
       "zh": "回车",
       "seconds": 0.24,
       "hit": 0,
-      "file": "clips/return.flac"
+      "file": "clips/return.flac",
+      "sha256": "b3af8a3f8443e18a9432a7e93768697ee50b7ec2e7dcf8a842301d1731a888c1",
+      "bytes": 21331
     },
     {
       "id": "typing",
@@ -188,7 +214,9 @@
       "zh": "连续输入",
       "seconds": 1.82,
       "hit": 0,
-      "file": "clips/typing.flac"
+      "file": "clips/typing.flac",
+      "sha256": "6166a80cd3bde1735e148b97b7af5e86c8ba1af50eb73737975b562d64f75965",
+      "bytes": 143807
     },
     {
       "id": "mouse",
@@ -197,7 +225,9 @@
       "zh": "鼠标单击",
       "seconds": 0.14,
       "hit": 0,
-      "file": "clips/mouse.flac"
+      "file": "clips/mouse.flac",
+      "sha256": "7e62252fff9ca1319ecc78a445ddb06bc68d39e7d0db95184b153a9c03559de7",
+      "bytes": 14597
     },
     {
       "id": "compile",
@@ -206,7 +236,9 @@
       "zh": "编译加速",
       "seconds": 1.44,
       "hit": 0,
-      "file": "clips/compile.flac"
+      "file": "clips/compile.flac",
+      "sha256": "981984d6d1db131c64c00cee826de18a762d82ff9ebdcb54212fe252c5de7147",
+      "bytes": 112419
     },
     {
       "id": "glitch",
@@ -215,7 +247,9 @@
       "zh": "信号断续",
       "seconds": 0.48,
       "hit": 0,
-      "file": "clips/glitch.flac"
+      "file": "clips/glitch.flac",
+      "sha256": "e4046008afd2f3d3dd306d71369c15ef5a77d6437485568bc0ab3ad7f1a9c083",
+      "bytes": 61079
     },
     {
       "id": "tick",
@@ -224,7 +258,9 @@
       "zh": "光标轻点",
       "seconds": 0.075,
       "hit": 0,
-      "file": "clips/tick.flac"
+      "file": "clips/tick.flac",
+      "sha256": "fb6b8b6f7cac148113fa0bae4914f7c306d8dcd0a4a091d87396f31f11338529",
+      "bytes": 9284
     },
     {
       "id": "pop",
@@ -233,7 +269,9 @@
       "zh": "弹出",
       "seconds": 0.21,
       "hit": 0,
-      "file": "clips/pop.flac"
+      "file": "clips/pop.flac",
+      "sha256": "9b2325157e4fe70508406a75cbb0e8ee10f03fe199ed7df8996e21deb0961c15",
+      "bytes": 10924
     },
     {
       "id": "close",
@@ -242,7 +280,9 @@
       "zh": "收起",
       "seconds": 0.22,
       "hit": 0,
-      "file": "clips/close.flac"
+      "file": "clips/close.flac",
+      "sha256": "83a213b938c4a02c38c158adc7c1dba25ccc708c606a1e8cd6cb5382f97f5450",
+      "bytes": 17488
     },
     {
       "id": "toggle",
@@ -251,7 +291,9 @@
       "zh": "拨动开关",
       "seconds": 0.19,
       "hit": 0,
-      "file": "clips/toggle.flac"
+      "file": "clips/toggle.flac",
+      "sha256": "d32a445f9903256900fa55a6ca3884217d79075cf9f144cea284e0ac02c39afb",
+      "bytes": 18771
     },
     {
       "id": "done",
@@ -260,7 +302,9 @@
       "zh": "构建完成",
       "seconds": 0.98,
       "hit": 0,
-      "file": "clips/done.flac"
+      "file": "clips/done.flac",
+      "sha256": "ee3ff185390b17254516cf426727e7d5fc2175557d0ebeb77a35d2ebce7e1238",
+      "bytes": 52096
     },
     {
       "id": "save",
@@ -269,7 +313,9 @@
       "zh": "保存成功",
       "seconds": 0.6,
       "hit": 0,
-      "file": "clips/save.flac"
+      "file": "clips/save.flac",
+      "sha256": "7101a32bee6a36db87c752e64c11a2db7580b5e068bb767be569bf53c93f44ab",
+      "bytes": 32523
     },
     {
       "id": "retry",
@@ -278,7 +324,9 @@
       "zh": "重试提醒",
       "seconds": 0.59,
       "hit": 0,
-      "file": "clips/retry.flac"
+      "file": "clips/retry.flac",
+      "sha256": "8ae179aed87878092d44778df97945bdcf2d44c90ff631d40cc0536f7e6189e1",
+      "bytes": 16592
     },
     {
       "id": "sweep",
@@ -287,7 +335,9 @@
       "zh": "向右掠过",
       "seconds": 0.52,
       "hit": 0.26,
-      "file": "clips/sweep.flac"
+      "file": "clips/sweep.flac",
+      "sha256": "e7f413783e36eb0b4369ddf02ce28facb947b6ea0e454d5a157dbbc5041e5dbf",
+      "bytes": 78594
     },
     {
       "id": "swish",
@@ -296,7 +346,9 @@
       "zh": "向左轻扫",
       "seconds": 0.3,
       "hit": 0.15,
-      "file": "clips/swish.flac"
+      "file": "clips/swish.flac",
+      "sha256": "7eb155a3b4d5c14b00c6fe30f2ef9b16a213ef328c0e813f2b928df1c80dd424",
+      "bytes": 50615
     },
     {
       "id": "dive",
@@ -305,7 +357,9 @@
       "zh": "镜头俯冲",
       "seconds": 1.25,
       "hit": 0.65,
-      "file": "clips/dive.flac"
+      "file": "clips/dive.flac",
+      "sha256": "0332aa316c12656f73e7f5acf47363a481037c47145b50a1e0b45781cffa8e1d",
+      "bytes": 151407
     },
     {
       "id": "lift",
@@ -314,7 +368,9 @@
       "zh": "蓄力上升",
       "seconds": 1.6,
       "hit": 1.27,
-      "file": "clips/lift.flac"
+      "file": "clips/lift.flac",
+      "sha256": "323ca5d47187a299441cc40230b2d4c11f0641ed72acddc7359dae6ffb99c52f",
+      "bytes": 184703
     },
     {
       "id": "impact",
@@ -323,7 +379,9 @@
       "zh": "低频重击",
       "seconds": 1.45,
       "hit": 0,
-      "file": "clips/impact.flac"
+      "file": "clips/impact.flac",
+      "sha256": "8e3a318dcd5988cee90f8bf492611806404caa9315a514749e58141e9b5bf45c",
+      "bytes": 108386
     },
     {
       "id": "snap",
@@ -332,7 +390,9 @@
       "zh": "利落切镜",
       "seconds": 0.25,
       "hit": 0,
-      "file": "clips/snap.flac"
+      "file": "clips/snap.flac",
+      "sha256": "e75d9dd45b84fcdd2cb78dc955a0a905b923dc32230c2d24b00dbadb709ec0a0",
+      "bytes": 15978
     },
     {
       "id": "lock",
@@ -341,7 +401,9 @@
       "zh": "网格吸附",
       "seconds": 0.41,
       "hit": 0,
-      "file": "clips/lock.flac"
+      "file": "clips/lock.flac",
+      "sha256": "93a14d988b6a7c844abc79f09166e2d96bf791c0ec8d4acdebfb5ed626423294",
+      "bytes": 27087
     },
     {
       "id": "shimmer",
@@ -350,7 +412,9 @@
       "zh": "流光",
       "seconds": 1.52,
       "hit": 0.255,
-      "file": "clips/shimmer.flac"
+      "file": "clips/shimmer.flac",
+      "sha256": "d822c1977dd9237a2f608c17a686f2590385460bc6eeca7145ee96921e826671",
+      "bytes": 153086
     },
     {
       "id": "glass",
@@ -359,7 +423,9 @@
       "zh": "玻璃轻碰",
       "seconds": 1.28,
       "hit": 0,
-      "file": "clips/glass.flac"
+      "file": "clips/glass.flac",
+      "sha256": "c4c206309f3bafdcbde9c4580efe708b08c4f0d2306b3c708194b219e4b2ab8d",
+      "bytes": 31145
     },
     {
       "id": "beads",
@@ -368,7 +434,9 @@
       "zh": "玻璃珠落下",
       "seconds": 1.67,
       "hit": 0,
-      "file": "clips/beads.flac"
+      "file": "clips/beads.flac",
+      "sha256": "58cf416c7302f3739674ffdacc114e3bba76bb290b5069da715b290102783ba6",
+      "bytes": 96143
     },
     {
       "id": "paper",
@@ -377,7 +445,9 @@
       "zh": "撕纸",
       "seconds": 0.49,
       "hit": 0,
-      "file": "clips/paper.flac"
+      "file": "clips/paper.flac",
+      "sha256": "d95e821b6b65ecc0f2dcc9634d313a1dd3f40c327cf9aec12bf841ee7889a2db",
+      "bytes": 72129
     },
     {
       "id": "printer",
@@ -386,7 +456,9 @@
       "zh": "小票打印",
       "seconds": 0.92,
       "hit": 0,
-      "file": "clips/printer.flac"
+      "file": "clips/printer.flac",
+      "sha256": "16959a9d89def67f3c5d8a0bb3c198482decdb49c27b125c2356ac8ef28238c3",
+      "bytes": 72863
     },
     {
       "id": "stamp",
@@ -395,7 +467,9 @@
       "zh": "盖章",
       "seconds": 0.45,
       "hit": 0,
-      "file": "clips/stamp.flac"
+      "file": "clips/stamp.flac",
+      "sha256": "f15a96770adb0206f35e5405b12cdfb25b28a67584fda34194a1d39016daaa9f",
+      "bytes": 29460
     },
     {
       "id": "drop",
@@ -404,7 +478,9 @@
       "zh": "水滴",
       "seconds": 0.61,
       "hit": 0,
-      "file": "clips/drop.flac"
+      "file": "clips/drop.flac",
+      "sha256": "a34fc8b4876ad6a2624c5dc1dc15ce70fd165fece1a39de762d30e8e3201f773",
+      "bytes": 29644
     },
     {
       "id": "wash",
@@ -413,7 +489,9 @@
       "zh": "水墨晕开",
       "seconds": 2.18,
       "hit": 0.54,
-      "file": "clips/wash.flac"
+      "file": "clips/wash.flac",
+      "sha256": "4c1faf3a9b98358b42539fef57fe3d633663c81ded8a5afeb010775bce2a68d0",
+      "bytes": 311871
     },
     {
       "id": "grains",
@@ -422,7 +500,9 @@
       "zh": "像素散开",
       "seconds": 1.83,
       "hit": 0,
-      "file": "clips/grains.flac"
+      "file": "clips/grains.flac",
+      "sha256": "3c04c98358d4f035302b5ea195179cdaf6ea91033d2f50e50214d5f9140e4d4e",
+      "bytes": 103474
     },
     {
       "id": "pencil",
@@ -431,7 +511,9 @@
       "zh": "铅笔划线",
       "seconds": 0.52,
       "hit": 0,
-      "file": "clips/pencil.flac"
+      "file": "clips/pencil.flac",
+      "sha256": "1bd4d0208e5480cb5f00b8f84accef8b091807a21c9b110f57a5f3aafcf9aced",
+      "bytes": 79845
     },
     {
       "id": "wood",
@@ -440,7 +522,9 @@
       "zh": "木质轻敲",
       "seconds": 0.22,
       "hit": 0,
-      "file": "clips/wood.flac"
+      "file": "clips/wood.flac",
+      "sha256": "eea45d671d9693da8ce715c0e3f2a20f6836da072dddbf14e714fbea5781ba5b",
+      "bytes": 12854
     },
     {
       "id": "abacus",
@@ -449,7 +533,9 @@
       "zh": "算盘计数",
       "seconds": 0.76,
       "hit": 0,
-      "file": "clips/abacus.flac"
+      "file": "clips/abacus.flac",
+      "sha256": "9d7f6410f5ab3fae43f19175702f3dc4220c96e1c53f2ab551eebca58c31a8ee",
+      "bytes": 53980
     },
     {
       "id": "trace",
@@ -458,7 +544,9 @@
       "zh": "曲线上扬",
       "seconds": 0.85,
       "hit": 0.68,
-      "file": "clips/trace.flac"
+      "file": "clips/trace.flac",
+      "sha256": "76e0adfa6ec551ca9455a65fbcc709c480545498d6a419ff3c1a2ccff3f9c262",
+      "bytes": 24286
     },
     {
       "id": "clock",
@@ -467,7 +555,9 @@
       "zh": "秒针走动",
       "seconds": 0.23,
       "hit": 0,
-      "file": "clips/clock.flac"
+      "file": "clips/clock.flac",
+      "sha256": "616189459efdb7831a8712795592bb73f8fb53f7faac7d89d9629507a1bf998b",
+      "bytes": 18503
     },
     {
       "id": "sonar",
@@ -476,7 +566,9 @@
       "zh": "回声定位",
       "seconds": 1.48,
       "hit": 0,
-      "file": "clips/sonar.flac"
+      "file": "clips/sonar.flac",
+      "sha256": "4de392719a8937483889b321fa4560d41c4b5e7105ac905272233efc77232623",
+      "bytes": 50475
     },
     {
       "id": "question",
@@ -485,7 +577,9 @@
       "zh": "抛出问题",
       "seconds": 1.16,
       "hit": 0,
-      "file": "clips/question.flac"
+      "file": "clips/question.flac",
+      "sha256": "423f0ccabf01af78bf4182a8d9bd3b84cffde40ee5a7b8d5c58422861cca57b8",
+      "bytes": 40676
     },
     {
       "id": "answer",
@@ -494,7 +588,9 @@
       "zh": "答案揭晓",
       "seconds": 1.63,
       "hit": 0,
-      "file": "clips/answer.flac"
+      "file": "clips/answer.flac",
+      "sha256": "98600988f3014a3596e3806dacede1116c1e65179a7f46819124348bbca854e2",
+      "bytes": 61898
     },
     {
       "id": "bloom",
@@ -503,7 +599,9 @@
       "zh": "柔光扩散",
       "seconds": 1.94,
       "hit": 0.96,
-      "file": "clips/bloom.flac"
+      "file": "clips/bloom.flac",
+      "sha256": "199525eec0cce18424fd262f06b57d829e2aab1564676f060b817e73db96caae",
+      "bytes": 253326
     },
     {
       "id": "shutter",
@@ -512,7 +610,9 @@
       "zh": "定格快门",
       "seconds": 0.48,
       "hit": 0,
-      "file": "clips/shutter.flac"
+      "file": "clips/shutter.flac",
+      "sha256": "5ecd4d5d60b552e45da3ba02f7ee10a206f07cce21cbbac2b7c73e1d840b9b95",
+      "bytes": 55216
     },
     {
       "id": "pulse",
@@ -521,7 +621,9 @@
       "zh": "双重脉冲",
       "seconds": 0.74,
       "hit": 0,
-      "file": "clips/pulse.flac"
+      "file": "clips/pulse.flac",
+      "sha256": "d7cd61826d594fddbae202c4269aabfc77c20f4c793c1c34ae0f0af1eb246209",
+      "bytes": 22724
     },
     {
       "id": "collapse",
@@ -530,7 +632,9 @@
       "zh": "粒子归位",
       "seconds": 1.39,
       "hit": 1.08,
-      "file": "clips/collapse.flac"
+      "file": "clips/collapse.flac",
+      "sha256": "28017789237e266c9c75b6545e0e7513383670c36d7110dc8de944e2dd4ac8ba",
+      "bytes": 55496
     }
   ]
 }

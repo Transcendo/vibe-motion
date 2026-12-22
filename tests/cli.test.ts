@@ -25,7 +25,7 @@ describe('command line', () => {
     expect(run('--version').stdout).toBe(version + '\n');
   });
 
-  it('copies the same files with add as with init, and points to mix for sound', () => {
+  it('copies the same files with add as with init, and says what to do next', () => {
     const init = run('init', 'swiss-grid', 'a');
     const add = run('add', 'swiss-grid', 'b');
     expect(init.status, init.stderr).toBe(0);
@@ -33,8 +33,7 @@ describe('command line', () => {
     const files = (name: string) => fs.readdirSync(path.join(dir, name), { recursive: true }).sort();
     expect(files('b')).toEqual(files('a'));
     expect(files('a')).toContain('score.json');
-    expect(add.stdout).toMatch(/cli\.js mix .*score\.json --scene .*skeleton\.js/);
-    expect(add.stdout).not.toContain('mix.mjs');
+    for (const step of ['preview b', 'lint b', 'sheet b -o sheet.png', 'render b -o film.mp4']) expect(add.stdout).toContain(`cli.js ${step}`);
   });
 
   it('prints next commands that work the way it was started', () => {
@@ -42,8 +41,8 @@ describe('command line', () => {
     fs.symlinkSync(cli, bin);
     const next = (target: string, npm_command: string) =>
       spawnSync(process.execPath, [bin, 'init', 'swiss-grid', target], { cwd: dir, encoding: 'utf8', env: { ...process.env, npm_command } }).stdout;
-    expect(next('c', 'exec')).toContain('Run: npx @transcendo/vibe-motion lint ');
-    expect(next('d', '')).toContain('Run: vibe-motion lint ');
+    expect(next('c', 'exec')).toContain('. npx @transcendo/vibe-motion lint c');
+    expect(next('d', '')).toContain('. vibe-motion lint d');
   });
 
   it('hands mix its own flags and passes its exit code back', () => {

@@ -66,13 +66,13 @@ export function runDoctor(): DoctorReport {
   });
 
   const ff = checkBinaryVersion('ffmpeg', ['-version']);
-  checks.push({ name: 'ffmpeg', ok: ff.ok, detail: ff.detail });
+  checks.push({ name: 'ffmpeg', ok: ff.ok, optional: true, detail: ff.detail });
 
   const fp = checkBinaryVersion('ffprobe', ['-version']);
-  checks.push({ name: 'ffprobe', ok: fp.ok, detail: fp.detail });
+  checks.push({ name: 'ffprobe', ok: fp.ok, optional: true, detail: fp.detail });
 
   return {
-    ok: checks.every((c) => c.ok),
+    ok: checks.every((c) => c.ok || c.optional),
     checks
   };
 }

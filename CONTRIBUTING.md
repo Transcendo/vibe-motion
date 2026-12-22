@@ -4,7 +4,7 @@ Bug reports, fixes and new templates are all welcome, in English or Chinese. For
 
 ## Set up
 
-You need Node 22 or later, Chrome or Chromium, and ffmpeg.
+You need Node 22 or later and Chrome or Chromium. Install ffmpeg too: rendering works without it, but some of the tests compare sound and video with it.
 
 ```bash
 git clone https://github.com/Transcendo/vibe-motion
@@ -32,18 +32,23 @@ node dist/cli.js doctor
 4. Put the words, the timing and the key frames in `skeleton.js`. Draw moving type with `runtime/print.js`.
 5. If it has sound, add `audio/scores/<id>.json`. `init` copies it out as `score.json`.
 6. Add the id to the list in `tests/vibe-motion.test.ts`. The lint, pixel and score tests find the template by themselves.
-7. Add it to `TEMPLATES` in `site/index.html`, and to the grid in `README.md` and `README.zh-CN.md`.
+7. Put it on the home page: describe the lines people can edit in `site/reel.js`, and add a still as `site/posters/<id>.webp`. Then add it to the grid in `README.md` and `README.zh-CN.md`.
 
 Then check it:
 
 ```bash
-node dist/cli.js lint templates/launch/my-launch/index.html
-node dist/cli.js sheet templates/launch/my-launch/index.html -o out/sheet.png
-node dist/cli.js render templates/launch/my-launch/index.html --preview -o out/preview.mp4
+node dist/cli.js preview templates/launch/my-launch
+node dist/cli.js lint templates/launch/my-launch
+node dist/cli.js sheet templates/launch/my-launch -o out/sheet.png
+node dist/cli.js render templates/launch/my-launch --preview -o out/preview.mp4
 npm run verify
 ```
 
 `lint` has to report no errors. Look at the sheet, then watch the preview once muted and once with sound. The [release gate](ROADMAP.md#release-gate) lists what a reviewer will look for. [AGENTS.md](AGENTS.md) has the full rules, and is the file to give your coding agent.
+
+## Change the home page
+
+Run `python3 -m http.server` in the repository root and open <http://localhost:8000/site/>. The film at the top of the README is `site/film/`, a scene like any other.
 
 ## Open a pull request
 

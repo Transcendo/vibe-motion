@@ -29,11 +29,12 @@ From the repository root, after [setup](../README.md#by-hand), these commands pr
 
 ```sh
 node audio/mix.mjs audio/scores/terminal-cli.json -o out/terminal.wav
-node dist/cli.js render templates/launch/terminal-cli/index.html --preview --audio out/terminal.wav -o out/terminal.mp4
+node dist/cli.js render templates/launch/terminal-cli --preview --audio out/terminal.wav -o out/terminal.mp4
 ```
 
 | Starting point | Score | Music | Key sound |
 | --- | --- | --- | --- |
+| App or site | [app-launch](scores/app-launch.json) | First Light · 128 BPM | A lift and a landing for every panel |
 | CLI demo | [terminal-cli](scores/terminal-cli.json) | Midnight Build · 96 BPM | Typing, Return, build counter |
 | Product reveal | [keynote-glass](scores/keynote-glass.json) | Prism · 120 BPM | Crystal taps, bouncing beads |
 | Motion typography | [swiss-grid](scores/swiss-grid.json) | Midnight Build · 96 BPM | A rising sweep and a tight stop |
@@ -60,7 +61,7 @@ node audio/mix.mjs audio/scores/hui.json --scene templates/stage/hui/skeleton.js
 
 ## Place a sound by its accent
 
-Copy this into `score.json` and run `node audio/mix.mjs score.json -o out/mix.wav`. The mixer only needs Node 22+ and ffmpeg on your path.
+Copy this into `score.json` and run `node audio/mix.mjs score.json -o out/mix.wav`. In a folder made by `init` you don't need this step, because `render` plays `score.json` by itself. The mixer needs Node 22+ and ffmpeg on your path.
 
 ```json
 {
@@ -87,7 +88,7 @@ Rebuild with `node audio/source/build.mjs`. Edit [effects](source/effects.mjs), 
 
 ## 中文
 
-[试听与下载](https://transcendo.github.io/vibe-motion/audio/?lang=zh) · [素材文件](clips) · [八份混音时间表](scores) · [选曲调研与试听建议](listening-notes.zh-CN.md)
+[试听与下载](https://transcendo.github.io/vibe-motion/audio/?lang=zh) · [素材文件](clips) · [九份混音时间表](scores) · [选曲调研与试听建议](listening-notes.zh-CN.md)
 
 [打开音画试配台](https://transcendo.github.io/vibe-motion/audio/compare.html?lang=zh)，选同一个镜头切换 A、B、C 三版配乐，点击「逐个替换音效」调整单一动作。当前页面会保留每版设置，关页前请下载 WAV 或保存方案 JSON。也可从仓库根目录运行 `python3 -m http.server --bind 127.0.0.1`，打开[本地试配台](http://127.0.0.1:8000/audio/compare.html?lang=zh)。
 

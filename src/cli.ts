@@ -4,10 +4,14 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { lintScene } from './browser/dom-lint.js';
 import { runDoctor } from './browser/locate-chrome.js';
+import { openBrowser, startPreview } from './browser/preview.js';
 import { generateContactSheet } from './media/contact-sheet.js';
 import { renderSceneVideo } from './media/render-video.js';
 import { verifyVideoFile } from './media/verify-output.js';
 import { initTemplate, listTemplates, PKG_ROOT } from './registry.js';
+
+/** Flags that never take a value, so `render --mute launch` still knows which folder you mean. */
+const SWITCHES = new Set(['json', 'mute', 'exact', 'preview', 'no-open', 'help', 'version']);
 
 function parseArgs(argv: string[]): { positional: string[]; flags: Record<string, string | boolean> } {
   const positional: string[] = [];
@@ -17,7 +21,7 @@ function parseArgs(argv: string[]): { positional: string[]; flags: Record<string
     if (arg.startsWith('--')) {
       const key = arg.slice(2);
       const next = argv[i + 1];
-      if (next === undefined || next.startsWith('-')) {
+      if (SWITCHES.has(key) || next === undefined || next.startsWith('-')) {
         flags[key] = true;
       } else {
         flags[key] = next;
@@ -41,12 +45,16 @@ Usage:
   vibe-motion doctor [--json]
   vibe-motion list [--json]
   vibe-motion init <template-id> [target-dir] [--json]     (also: add)
-  vibe-motion lint <scene.html> [--json]
-  vibe-motion sheet <scene.html> [-o out/contact-sheet.png] [--times 0.8,3.2,...] [--json]
+  vibe-motion preview <folder> [--port 4321] [--no-open]
+  vibe-motion lint <folder> [--json]
+  vibe-motion sheet <folder> [-o out/contact-sheet.png] [--times 0.8,3.2,...] [--json]
+  vibe-motion render <folder> [-o film.mp4] [--mute | --audio track.wav] [--preview] [--from 0] [--to N] [--fps 60] [--exact] [--json]
   vibe-motion mix <score.json> -o <mix.wav> [--scene skeleton.js] [--music <id|none>] [--sfx original|soft|bold|none]
-  vibe-motion render <scene.html> [-o out/video.mp4] [--preview] [--fps 60] [--from 0] [--to N] [--audio track.wav] [--json]
   vibe-motion verify <video.mp4> [--json]
   vibe-motion --version
+
+A folder is one that init made; the path of an HTML scene works too. render plays the folder's
+score.json unless you say --mute. --exact encodes lossless stills with ffmpeg: slower, same frames.
 `);
 }
 
@@ -79,7 +87,7 @@ async function main(): Promise<void> {
       console.log(JSON.stringify(report, null, 2));
     } else {
       for (const c of report.checks) {
-        console.log(`${c.ok ? '[OK]  ' : '[MISS]'} ${c.name.padEnd(8)} ${c.detail}`);
+        console.log(`${c.ok ? '[OK]  ' : c.optional ? '[--]  ' : '[MISS]'} ${c.name.padEnd(8)} ${c.detail}${c.optional ? ' (optional: for render --exact and mix)' : ''}`);
       }
     }
     process.exit(report.ok ? 0 : 1);
@@ -107,7 +115,7 @@ async function main(): Promise<void> {
     if (asJson) {
       console.log(JSON.stringify(res, null, 2));
     } else {
-      console.log(`Initialized "${res.template.id}" into ${res.targetDir}`);
+      console.log(`Copied "${res.template.id}" into ${res.targetDir}`);
       // Print the next commands in the form this one was started: npx, an installed bin, or a checkout.
       const invokedBin = path.basename(process.argv[1] || '');
       const isBin = invokedBin === 'vibe-motion' || invokedBin === 'vibe-motion.cmd';
@@ -116,17 +124,23 @@ async function main(): Promise<void> {
         : process.env.npm_command === 'exec'
           ? 'npx @transcendo/vibe-motion'
           : 'vibe-motion';
-      const audioHint = res.scorePath
-        ? `\n  Optional sound: ${self} mix ${res.scorePath} --scene ${path.join(res.targetDir, 'skeleton.js')} -o ${path.join(res.targetDir, 'out', 'mix.wav')}`
-        : '';
-      console.log(`Next:\n  1. Edit ${res.targetDir}/skeleton.js\n  2. Run: ${self} lint ${res.entryHtml}\n  3. Run: ${self} sheet ${res.entryHtml}\n  4. Run: ${self} render ${res.entryHtml}${audioHint}`);
+      const near = path.relative(process.cwd(), res.targetDir) || '.';
+      const dir = near.startsWith('..') ? res.targetDir : near;
+      const words = path.join(dir, 'skeleton.js');
+      console.log(`
+Next:
+  1. Put your words in ${words}
+  2. ${self} preview ${dir}      (watch it while you edit)
+  3. ${self} lint ${dir}
+  4. ${self} sheet ${dir} -o sheet.png
+  5. ${self} render ${dir} -o film.mp4${res.scorePath ? '      (with sound; change it in ' + path.join(dir, 'score.json') + ')' : ''}`);
     }
     return;
   }
 
   if (cmd === 'lint') {
     const scene = positional[1];
-    if (!scene) throw new Error('Usage: vibe-motion lint <scene.html> [--json]');
+    if (!scene) throw new Error('Usage: vibe-motion lint <folder> [--json]');
     const report = await lintScene(scene);
     if (asJson) {
       console.log(JSON.stringify(report, null, 2));
@@ -143,9 +157,19 @@ async function main(): Promise<void> {
     process.exit(report.ok ? 0 : 1);
   }
 
+  if (cmd === 'preview') {
+    const scene = positional[1];
+    if (!scene) throw new Error('Usage: vibe-motion preview <folder> [--port 4321] [--no-open]');
+    const port = flags.port === undefined ? undefined : Number(flags.port);
+    const { url } = await startPreview(scene, port);
+    console.log(`Playing at ${url}\nThe page reloads when a file in the folder changes. Ctrl+C stops it.`);
+    if (!flags['no-open']) openBrowser(url);
+    return;
+  }
+
   if (cmd === 'sheet') {
     const scene = positional[1];
-    if (!scene) throw new Error('Usage: vibe-motion sheet <scene.html> [-o out/sheet.png]');
+    if (!scene) throw new Error('Usage: vibe-motion sheet <folder> [-o sheet.png]');
     const times =
       typeof flags.times === 'string'
         ? flags.times.split(',').map((s) => Number(s.trim()))
@@ -166,7 +190,7 @@ async function main(): Promise<void> {
 
   if (cmd === 'render') {
     const scene = positional[1];
-    if (!scene) throw new Error('Usage: vibe-motion render <scene.html> [-o out/video.mp4]');
+    if (!scene) throw new Error('Usage: vibe-motion render <folder> [-o film.mp4]');
     const report = await renderSceneVideo({
       scenePath: scene,
       outPath: typeof flags.out === 'string' ? flags.out : undefined,
@@ -175,6 +199,8 @@ async function main(): Promise<void> {
       from: typeof flags.from === 'string' ? Number(flags.from) : undefined,
       to: typeof flags.to === 'string' ? Number(flags.to) : undefined,
       audioPath: typeof flags.audio === 'string' ? flags.audio : undefined,
+      mute: Boolean(flags.mute),
+      exact: Boolean(flags.exact),
       quiet: asJson
     });
     if (asJson) {

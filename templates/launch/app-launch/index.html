@@ -1,0 +1,245 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>App Launch — vibe-motion</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    #stage { position: relative; overflow: hidden; font-family: "Helvetica Neue", Helvetica, Inter, Arial, "PingFang SC", "Noto Sans CJK SC", sans-serif; }
+    #film { position: absolute; inset: 0; width: 100%; height: 100%; }
+    .wall { display: none; }
+  </style>
+</head>
+<body>
+  <div id="stage">
+    <canvas id="film"></canvas>
+  </div>
+
+  <script type="module">
+    import { clamp, lerp, seg, eio, easeOutBack } from '../../../runtime/easing.js';
+    import { bootScene } from '../../../runtime/player.js';
+    import { createPrinter } from '../../../runtime/print.js';
+    import { fitText } from '../../../runtime/fit.js';
+    import { SKELETON as S } from './skeleton.js';
+    import { drawDemo } from './demo.js';
+    import { createSlabs, point, pose } from './slab.js';
+
+    const tall = S.format === '9:16';
+    const [W, H] = tall ? [1080, 1920] : [1920, 1080];
+    const M = 84;
+
+    window.__SCENE_META__ = {
+      id: 'app-launch',
+      title: 'App Launch',
+      pack: 'launch',
+      width: W,
+      height: H,
+      fps: 60,
+      duration: S.duration,
+      keyframes: S.keyframes
+    };
+
+    const stage = document.getElementById('stage');
+    const film = document.getElementById('film');
+    Object.assign(film, { width: W, height: H });
+
+    /* ------------------------------------------------------ the screenshot */
+
+    async function loadScreen() {
+      if (!S.screen) return drawDemo();
+      const image = new Image();
+      image.src = new URL(S.screen, document.baseURI).href;
+      await image.decode().catch(() => {
+        throw new Error(`Could not open the screenshot ${S.screen}. Put it next to skeleton.js.`);
+      });
+      return image;
+    }
+    const source = await loadScreen();
+    const ratio = (source.naturalWidth || source.width) / (source.naturalHeight || source.height);
+
+    const gl = createSlabs(film, W, H);
+    if (!gl) throw new Error('This template needs WebGL 2.');
+    const screen = gl.texture(source);
+
+    /* ------------------------------------------------------------- the walls */
+
+    const shade = (hex) => {
+      // Shadow on a wall: the wall's own colour, darker. On dark walls less so, or it would be lost.
+      const [r, g, b] = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255);
+      const k = 0.3 * r + 0.6 * g + 0.1 * b < 0.25 ? 0.5 : 0.74;
+      return [k, k, Math.min(1, k * 1.06)];
+    };
+
+    /** Print a wall once: a texture for the picture and real text behind it for the linter. */
+    function wall([ground, ink], blocks) {
+      const host = document.createElement('section');
+      host.className = 'wall';
+      const sheet = Object.assign(document.createElement('canvas'), { width: W, height: H });
+      host.append(sheet);
+      stage.prepend(host);
+      const { clear, line, print, measure } = createPrinter(sheet, { family: getComputedStyle(stage).fontFamily, weight: 700 });
+      clear(ground);
+      for (const { text, x = M, y, w, h, from = 'top', ...options } of blocks) {
+        if (!text) continue;
+        const set = fitText(measure, text, { w, h, ...options });
+        const top = from === 'top' ? y : from === 'middle' ? y + (h - set.height) / 2 : y + h - set.height;
+        set.rows.forEach((row, i) => print(line(row, { ...set.style, bleed: set.size > 300 }), x, top + set.cap + i * set.step, set.size, ink));
+      }
+      const made = { host, texture: gl.texture(sheet), shade: shade(ground), ground };
+      // Its pixels are on the graphics card now.
+      sheet.remove();
+      return made;
+    }
+
+    const features = S.features.slice(0, 4);
+    /** Features take turns: words left and piece right, then the other way round. Upright: words on top. */
+    const side = (i) => (tall ? 1 : i % 2 ? -1 : 1);
+    const walls = {
+      open: wall(S.walls.open, tall
+        ? [{ text: S.name, x: M - 8, y: 150, w: W - 2 * M, h: 330, lines: 1, tracking: -0.055 }, { text: S.tagline, y: 500, w: W - 2 * M, h: 210, max: 84, lines: 2, tracking: -0.03 }]
+        : [{ text: S.name, x: M - 12, y: M, w: W - 2 * M, h: 350, lines: 1, tracking: -0.055 }, { text: S.tagline, y: 560, w: 430, h: H - M - 560, max: 74, lines: 5, from: 'bottom', tracking: -0.03 }]),
+      features: features.map((f, i) => wall(S.walls.features[i % S.walls.features.length], [tall
+        ? { text: f.title, y: 150, w: W - 2 * M, h: 420, max: 172, lines: 3, tracking: -0.05 }
+        : { text: f.title, x: side(i) > 0 ? M : W - M - 640, y: M, w: 640, h: H - 2 * M, max: 176, lines: 5, from: 'middle', tracking: -0.05 }])),
+      apart: wall(S.walls.apart, []),
+      action: wall(S.walls.action, tall
+        ? [{ text: S.action, x: M - 4, y: 190, w: W - 2 * M, h: 360, max: 300, lines: 2, tracking: -0.05 }, { text: S.note, y: 590, w: W - 2 * M, h: 180, max: 64, lines: 2, tracking: -0.02 }]
+        : [{ text: S.action, x: M - 8, y: M, w: W - 2 * M, h: 330, max: 330, lines: 2, tracking: -0.055 }, { text: S.note, y: 500, w: 470, h: H - M - 500, max: 64, lines: 5, from: 'bottom', tracking: -0.02 }])
+    };
+
+    /* ------------------------------------------------------------- the slabs */
+
+    const box = tall ? [920, 1040] : [1320, 900];
+    const w = Math.min(box[0], box[1] * ratio);
+    const h = w / ratio;
+    const r = ratio < 0.8 ? w * 0.09 : Math.min(w, h) * 0.028;
+    const DEPTH = 22;
+    const base = gl.slab({ screen, w, h, r, depth: DEPTH });
+    const pieceR = Math.min(w, h) * S.slab.corner;
+    const pieces = features.map(({ focus: [x, y, pw, ph] }) => ({
+      slab: gl.slab({ screen, w: pw * w, h: ph * h, r: Math.min(pieceR, (pw * w) / 2, (ph * h) / 2), depth: DEPTH * 0.7, part: [x, y, pw, ph] }),
+      at: [(x + pw / 2 - 0.5) * w, (y + ph / 2 - 0.5) * h],
+      hole: [x, y, pw, ph]
+    }));
+    const wire = gl.slab({ screen, w: 3, h: 100, r: 1.4, depth: 3 });
+
+    /** Put something where it shows up at (x, y) on the stage although it hangs at height z. */
+    const seen = (x, y, z) => ({ x: W / 2 + ((x - W / 2) * (gl.FAR - z)) / gl.FAR, y: H / 2 + ((y - H / 2) * (gl.FAR - z)) / gl.FAR, z });
+    const mix = (a, b, p) => Object.fromEntries(Object.keys(a).map((k) => [k, lerp(a[k], b[k], p)]));
+    const at = (x, y, z, rx, ry, rz, s = 1) => ({ ...seen(x, y, z), rx, ry, rz, s });
+
+    const REST = tall
+      ? {
+          skim0: at(1500, 1500, 1050, 58, 0, 34, 1.5),
+          skim1: at(420, 1180, 900, 50, 4, 22, 1.3),
+          open: at(620, 1330, 240, 30, -14, 12, 1.12),
+          feature: () => at(560, 1500, 60, 24, -20, 8, 1.05),
+          apart: at(540, 1230, 60, 54, 0, 38, 0.98),
+          action: at(620, 1460, 200, 34, 16, -12, 1)
+        }
+      : {
+          skim0: at(2350, 1180, 1150, 60, 0, 30, 1.35),
+          skim1: at(720, 760, 1000, 52, 4, 20, 1.2),
+          open: at(1290, 830, 260, 34, -10, 11, 0.98),
+          feature: (i) => at(W / 2 + side(i) * 420, 640, 40, 20, side(i) * -24, side(i) * 7, 1.02),
+          apart: at(930, 730, 40, 55, 0, 34, 0.98),
+          action: at(1290, 850, 260, 36, 12, -10, 0.9)
+        };
+    const heroBox = tall ? { x: W / 2, y: 1230, w: 940, h: 1050, z: 460 } : { w: 1010, h: 880, z: 460 };
+    const hero = pieces.map(({ slab }, i) => {
+      const k = (gl.FAR - heroBox.z) / gl.FAR;
+      const s = Math.min(heroBox.w / slab.w, heroBox.h / slab.h) * k * 0.96;
+      const cx = tall ? heroBox.x : side(i) > 0 ? W - M - heroBox.w / 2 + 10 : M + heroBox.w / 2 - 10;
+      return at(cx, tall ? heroBox.y : H / 2, heroBox.z, 5, side(i) * -9, side(i) * 1.5, s);
+    });
+
+    const B = S.beats;
+    const turn = (B.apart - B.features) / features.length;
+    const start = (i) => B.features + i * turn;
+
+    /** Where the whole screen is at t: from one resting place to the next, never quite still. */
+    function screenAt(t) {
+      const moves = [
+        { at: B.open + 1.1, take: 0.82, to: REST.open, ease: eio },
+        ...features.map((f, i) => ({ at: start(i) - 0.1, take: 0.8, to: REST.feature(i), ease: eio })),
+        { at: B.apart - 0.1, take: 0.8, to: REST.apart, ease: eio },
+        { at: B.action - 0.05, take: 0.7, to: REST.action, ease: (x) => easeOutBack(x, 0.9) }
+      ];
+      let now = mix(REST.skim0, REST.skim1, seg(t, B.open - 0.3, B.open + 1.9));
+      for (const m of moves) if (t > m.at) now = mix(now, m.to, m.ease(seg(t, m.at, m.at + m.take)));
+      return { ...now, y: now.y + 7 * Math.sin(t * 1.3), rz: now.rz + 0.5 * Math.sin(t * 0.9 + 1), ry: now.ry + 1.2 * Math.sin(t * 0.7) };
+    }
+
+    /** 0 in place, 1 held up to the viewer. */
+    const lifted = (i, t) => easeOutBack(seg(t, start(i) + 0.12, start(i) + 0.68), 1.1) * (1 - eio(seg(t, start(i) + turn - 0.32, start(i) + turn + 0.04)));
+    /** 0 closed, 1 taken apart. The pieces leave one after another and come home together, faster. */
+    const apart = (i, t) => easeOutBack(seg(t, B.apart + 0.22 + i * 0.12, B.apart + 0.82 + i * 0.12), 1.2) * (1 - seg(t, B.action - 0.26, B.action) ** 3);
+
+    /** The walls in order, and the straight edge each one arrives behind. */
+    const order = [
+      { at: -9, wall: walls.open, by: [1, 0] },
+      ...walls.features.map((wall, i) => ({ at: start(i) - 0.12, wall, by: tall ? [0.16, 1] : [i % 2 ? -1 : 1, 0.16] })),
+      { at: B.apart - 0.12, wall: walls.apart, by: tall ? [-0.2, -1] : [features.length % 2 ? -1 : 1, 0.16] },
+      { at: B.action - 0.04, wall: walls.action, by: tall ? [0.16, 1] : [0.2, 1] }
+    ];
+
+    const fitFilm = () => {
+      // Full size when captured; in a small preview, no more pixels than are on screen.
+      const k = Math.min(1, (stage.getBoundingClientRect().width / W) * devicePixelRatio);
+      const [fw, fh] = [Math.max(2, Math.round(W * k)), Math.max(2, Math.round(H * k))];
+      if (film.width !== fw || film.height !== fh) Object.assign(film, { width: fw, height: fh });
+    };
+
+    window.seek = function seek(t) {
+      fitFilm();
+      const n = order.findLastIndex((o) => t >= o.at);
+      const [now, last] = [order[n], order[Math.max(0, n - 1)]];
+      const p = n ? eio(seg(t, now.at, now.at + 0.62)) : 1;
+      // The new wall is on the side where nx*x + ny*y is large; its edge crosses the whole frame.
+      const [nx, ny] = now.by;
+      const reach = [0, nx * W, ny * H, nx * W + ny * H];
+      const edge = [nx, ny, lerp(Math.max(...reach) + 4, Math.min(...reach) - 4, p)];
+      const shown = p > 0.55 ? now : last;
+      for (const o of order) o.wall.host.style.display = o === shown ? 'block' : 'none';
+
+      const where = screenAt(t);
+      const m = pose(where);
+      const things = [];
+      const holes = [];
+      let dim = 0;
+      pieces.forEach(({ slab, at: [x, y], hole }, i) => {
+        const up = lifted(i, t);
+        const out = apart(i, t);
+        if (Math.abs(up) < 0.002 && Math.abs(out) < 0.002) return;
+        holes.push(hole);
+        dim = Math.max(dim, clamp(up) * 0.55);
+        const rise = (tall ? 170 : 150) * (i + 1);
+        const [px, py, pz] = point(m, [x, y, 0.6 + Math.max(0, out) * rise]);
+        const home = { x: px, y: py, z: pz, rx: where.rx, ry: where.ry, rz: where.rz, s: where.s };
+        const float = { ...hero[i], y: hero[i].y + 5 * Math.sin(t * 1.7 + i), ry: hero[i].ry + 1.6 * Math.sin(t * 0.9 + i) };
+        things.push({ slab, m: pose(mix(home, float, up)) });
+        // Four wires show which hole a floating piece belongs to.
+        if (out > 0.03)
+          for (const [cx, cy] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) {
+            const foot = [x + (cx * (slab.w - 14)) / 2, y + (cy * (slab.h - 14)) / 2];
+            const long = (Math.max(0, out) * rise) / 100;
+            const [ox, oy, oz] = point(m, [...foot, (Math.max(0, out) * rise) / 2 - 8]);
+            const column = (i0, k) => [m[i0] * k, m[i0 + 1] * k, m[i0 + 2] * k, 0];
+            things.push({ slab: wire, casts: false, body: S.slab.socket, m: [...column(0, 1), ...column(8, long), ...column(4, 1), ox, oy, oz, 1] });
+          }
+      });
+      gl.draw({
+        walls: [last.wall.texture, now.wall.texture],
+        shades: [last.wall.shade, now.wall.shade],
+        edge,
+        things: [{ slab: base, m, dim, holes, holeR: pieceR }, ...things],
+        body: S.slab.body,
+        socket: S.slab.socket,
+        tint: now.wall.ground
+      });
+    };
+
+    bootScene();
+  </script>
+</body>
+</html>

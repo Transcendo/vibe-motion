@@ -7,7 +7,7 @@ export const SKELETON = {
   keyframes: [0.5, 1.9, 4.2, 6.5, 7.35, 9.4],
 
   /** One entry per line on screen. */
-  command: ['$ npx', 'vibe-motion', 'render', 'scene.html'],
+  command: ['$', 'vibe-motion', 'render', 'launch'],
 
   /** What the tool reports, one full-width band each. Two to four. */
   facts: ['1920×1080', '60 fps', '600 frames'],

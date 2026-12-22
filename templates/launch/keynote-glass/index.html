@@ -146,10 +146,12 @@
       pen.letterSpacing = '-6px';
       const wide = pen.measureText(m.value).width / pen.measureText('0').width > 3.2;
       const flip = i % 2 === 1 && !wide;
-      const [row] = set(el, m.value, { x: M - 10, y: top, w: wide ? W - 2 * M + 10 : 1290, h: wide ? 560 : H - 2 * top, lines: 1, track: -0.06, flush: flip ? W - M + 10 : 0 });
+      const han = CJK.test(m.value);
+      const [row] = set(el, m.value, { x: M - 10, y: top, w: wide ? W - 2 * M + 10 : 1290, h: wide ? (han ? 420 : 560) : H - 2 * top, lines: 1, track: -0.06, flush: flip ? W - M + 10 : 0 });
       const x = wide || flip ? M : row.right + 60;
       const w = wide ? 1080 : flip ? row.left - 70 - M : W - M - x;
-      const y = wide ? row.bottom + 90 : top;
+      // Chinese characters reach below the baseline, so the words under them start lower.
+      const y = wide ? row.bottom + (han ? row.size * 0.3 + 50 : 90) : top;
       set(el, m.label, { x: x - 6, y, w, h: wide ? H - top - y : 420, max: 210, lines: wide ? 2 : 3, lead: 0.95, track: -0.05 });
       const nx = wide ? 1240 : x;
       const nw = Math.min(wide ? W - M - nx : w, 860);

@@ -20,6 +20,7 @@
     import { clamp, lerp, seg, eo, eio, easeOutQuart } from '../../../runtime/easing.js';
     import { bootScene } from '../../../runtime/player.js';
     import { createPrinter } from '../../../runtime/print.js';
+    import { CJK, wordsOf } from '../../../runtime/fit.js';
     import { SKELETON as S } from './skeleton.js';
 
     window.__SCENE_META__ = {
@@ -116,14 +117,18 @@
 
     /** Split a statement into its last word and what comes before it. */
     const halves = (text) => {
+      if (CJK.test(text)) {
+        const words = wordsOf(text);
+        return words.length < 2 ? [text] : [words.slice(0, -1).join(''), words.at(-1)];
+      }
       const at = text.lastIndexOf(' ');
       return at < 0 ? [text] : [text.slice(0, at), text.slice(at + 1)];
     };
     const fit = (texts, width, max) => Math.min(max, ...texts.map((x) => width / measure(x, tight).width));
     const A = halves(S.statementA).map((x) => line(x, { ...tight, bleed: true }));
     const B = halves(S.statementB).map((x) => line(x, { ...tight, bleed: true }));
-    const sizeA = fit(A.map((l) => l.text), 14 * U, 400);
-    const sizeB = fit(B.map((l) => l.text), 14 * U, 400);
+    const sizeA = fit(A.map((l) => l.text), 14 * U, CJK.test(S.statementA) ? 330 : 400);
+    const sizeB = fit(B.map((l) => l.text), 14 * U, CJK.test(S.statementB) ? 330 : 400);
     const marks = [S.indexCode, S.dateStamp].map((x) => line(x, { weight: 500 }));
 
     const pillars = S.pillars.map((p) => ({

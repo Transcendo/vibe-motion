@@ -1,0 +1,12 @@
+{
+  "id": "app-launch",
+  "pack": "launch",
+  "title": "App Launch",
+  "description": "Your screenshot as a solid slab. The camera skims across it, the parts you name lift out one by one, then the whole screen comes apart and snaps shut.",
+  "aspect": "16:9",
+  "width": 1920,
+  "height": 1080,
+  "fps": 60,
+  "duration": 15,
+  "tags": ["launch", "app", "screenshot", "product", "saas", "webgl"]
+}

@@ -125,6 +125,35 @@ export function bootScene(options = {}) {
   let scrubInput = null;
   let timeLabel = null;
   let playBtn = null;
+  let saving = false;
+
+  /* The score, once Sound is pressed. While it plays, the picture follows the ear. */
+  const ear = { on: false, ctx: null, buffer: null, node: null, zero: 0 };
+  const hush = () => {
+    ear.node?.stop();
+    ear.node = null;
+  };
+  const heard = () => Math.max(0, ear.ctx.currentTime - (ear.ctx.outputLatency || 0) - ear.zero) % ear.buffer.duration;
+  const listen = () => {
+    hush();
+    if (!ear.on || !playing || speed !== 1) return;
+    ear.node = ear.ctx.createBufferSource();
+    ear.node.buffer = ear.buffer;
+    ear.node.loop = true;
+    ear.node.connect(ear.ctx.destination);
+    ear.zero = ear.ctx.currentTime + 0.05 - currentT;
+    ear.node.start(ear.ctx.currentTime + 0.05, currentT % ear.buffer.duration);
+  };
+  /** The scene's own score.json, or null. In the vibe-motion repository the scores live elsewhere. */
+  async function mixOwnScore() {
+    const here = new URL('./', document.baseURI).href;
+    const copied = new URL('../', import.meta.url).href === here;
+    const reply = await fetch(meta.score ?? (copied ? 'score.json' : new URL(`../audio/scores/${meta.id}.json`, import.meta.url)));
+    if (!reply.ok) return null;
+    const { mixScore, SOUNDS } = await import('./sound.js');
+    const { SKELETON } = await import(new URL('skeleton.js', here).href).catch(() => ({}));
+    return mixScore(await reply.json(), SKELETON, { base: copied ? SOUNDS : new URL('../audio/', import.meta.url).href });
+  }
 
   if (!isEmbed) {
     const bar = document.createElement('div');
@@ -156,6 +185,7 @@ export function bootScene(options = {}) {
       b.style.cssText = 'height:24px;padding:0 7px;border-radius:4px;border:1px solid rgba(255,255,255,0.12);background:#18181d;color:#d4d4d8;cursor:pointer;font-size:11px;font-family:ui-monospace,monospace;';
       b.onclick = () => {
         playing = false;
+        hush();
         playBtn.textContent = 'Play';
         currentT = safeSeek(kf);
         updateHud();
@@ -179,6 +209,56 @@ export function bootScene(options = {}) {
     speedBtn.onclick = () => {
       speed = speed === 1 ? 0.5 : speed === 0.5 ? 0.25 : 1;
       speedBtn.textContent = `${speed}x`;
+      listen();
+    };
+
+    const soundBtn = document.createElement('button');
+    soundBtn.textContent = 'Sound';
+    soundBtn.title = 'Play score.json';
+    soundBtn.style.cssText = safeBtn.style.cssText;
+    soundBtn.onclick = async () => {
+      ear.on = !ear.on;
+      soundBtn.style.color = ear.on ? '#38bdf8' : '#a1a1aa';
+      if (!ear.on) return hush();
+      ear.ctx ??= new AudioContext();
+      ear.ctx.resume();
+      soundBtn.textContent = 'Loading';
+      try {
+        ear.buffer ??= await mixOwnScore();
+        if (!ear.buffer) throw new Error('there is no score.json');
+        soundBtn.textContent = 'Sound';
+        listen();
+      } catch (err) {
+        ear.on = false;
+        soundBtn.textContent = 'No sound';
+        soundBtn.title = String(err.message ?? err);
+      }
+    };
+
+    const saveBtn = document.createElement('button');
+    saveBtn.textContent = 'Save MP4';
+    saveBtn.title = 'Render the film here, in the browser';
+    saveBtn.style.cssText = playBtn.style.cssText + 'padding:0 12px;white-space:nowrap;';
+    saveBtn.onclick = async () => {
+      if (saving) return;
+      saving = true;
+      hush();
+      let scene = null;
+      try {
+        const { download, exportMP4, openScene } = await import('./export.js');
+        const audio = ear.buffer ?? (await mixOwnScore().catch(() => null));
+        scene = await openScene({ src: window.location.href });
+        const film = await exportMP4(scene.window, { audio, progress: (p) => (saveBtn.textContent = `${Math.round(p * 100)}%`) });
+        download(film, `${meta.id}.mp4`);
+        saveBtn.textContent = film.silent ? 'Saved, silent' : 'Save MP4';
+      } catch (err) {
+        saveBtn.textContent = 'Not saved';
+        saveBtn.title = String(err.message ?? err);
+      }
+      scene?.close();
+      saving = false;
+      lastWall = performance.now();
+      listen();
     };
 
     playBtn.onclick = () => {
@@ -186,10 +266,12 @@ export function bootScene(options = {}) {
       if (playing && currentT >= meta.duration) currentT = 0;
       lastWall = performance.now();
       playBtn.textContent = playing ? 'Pause' : 'Play';
+      listen();
     };
 
     scrubInput.oninput = () => {
       playing = false;
+      hush();
       playBtn.textContent = 'Play';
       currentT = safeSeek(Number(scrubInput.value));
       updateHud();
@@ -201,11 +283,13 @@ export function bootScene(options = {}) {
         playBtn.click();
       } else if (e.code === 'ArrowRight') {
         playing = false;
+        hush();
         playBtn.textContent = 'Play';
         currentT = safeSeek(currentT + 1 / meta.fps);
         updateHud();
       } else if (e.code === 'ArrowLeft') {
         playing = false;
+        hush();
         playBtn.textContent = 'Play';
         currentT = safeSeek(currentT - 1 / meta.fps);
         updateHud();
@@ -218,11 +302,12 @@ export function bootScene(options = {}) {
       Object.assign(bar.style, {
         height: barHeight() + 'px',
         display: small ? 'grid' : 'flex',
-        gridTemplateColumns: 'auto auto minmax(0, 1fr) auto auto',
+        gridTemplateColumns: window.innerWidth < 560 ? 'auto minmax(0, 1fr) auto auto auto auto' : 'auto auto minmax(0, 1fr) auto auto auto auto',
         padding: small ? '5px 8px' : '0 18px',
         gap: small ? '4px' : '12px'
       });
       scrubInput.style.width = small ? '100%' : '';
+      timeLabel.style.display = window.innerWidth < 560 ? 'none' : '';
       for (const button of kfWrap.children) {
         button.style.flex = small ? '1' : '';
         button.style.height = small ? '36px' : '24px';
@@ -230,7 +315,7 @@ export function bootScene(options = {}) {
     }
     fitControls();
     window.addEventListener('resize', fitControls);
-    bar.append(playBtn, timeLabel, scrubInput, kfWrap, safeBtn, speedBtn);
+    bar.append(playBtn, timeLabel, scrubInput, kfWrap, safeBtn, speedBtn, soundBtn, saveBtn);
     document.body.appendChild(bar);
   }
 
@@ -246,8 +331,9 @@ export function bootScene(options = {}) {
   function tick(now) {
     const dt = (now - lastWall) / 1000;
     lastWall = now;
-    if (playing) {
-      currentT += dt * speed;
+    if (playing && !saving) {
+      if (ear.node) currentT = heard();
+      else currentT += dt * speed;
       if (currentT >= meta.duration) {
         currentT = 0; // loop smoothly in preview
       }

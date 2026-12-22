@@ -1,7 +1,6 @@
-import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
-import { openSceneSession } from '../browser/cdp-session.js';
+import { openSceneSession, resolveScene } from '../browser/cdp-session.js';
 
 export interface ContactSheetOptions {
   scenePath: string;
@@ -19,7 +18,7 @@ export interface ContactSheetResult {
 export async function generateContactSheet(
   options: ContactSheetOptions
 ): Promise<ContactSheetResult> {
-  const absScene = path.resolve(options.scenePath);
+  const absScene = resolveScene(options.scenePath);
   const defaultOut = path.join(path.dirname(absScene), 'out', 'contact-sheet.png');
   const sheetPath = path.resolve(options.outPath || defaultOut);
   const outDir = path.dirname(sheetPath);
@@ -55,28 +54,25 @@ export async function generateContactSheet(
     const thumbW = meta.height > meta.width ? 360 : 640;
     const thumbH = Math.round((thumbW * meta.height) / meta.width);
 
-    const ff = spawnSync(
-      'ffmpeg',
-      [
-        '-loglevel',
-        'error',
-        '-y',
-        '-framerate',
-        '1',
-        '-i',
-        path.join(outDir, `${stem}_k%02d.png`),
-        '-vf',
-        `scale=${thumbW}:${thumbH},tile=${cols}x${rows}:padding=14:margin=14:color=0x111114`,
-        '-frames:v',
-        '1',
-        sheetPath
-      ],
-      { encoding: 'utf8' }
-    );
-
-    if (ff.status !== 0) {
-      throw new Error(`ffmpeg contact-sheet tile failed: ${ff.stderr || 'unknown error'}`);
+    // Chrome puts the stills together too, so a sheet needs nothing but Chrome.
+    const pad = 14;
+    await session.evaluate(`window.__sheet = Object.assign(document.createElement('canvas'), {
+      width: ${cols * (thumbW + pad) + pad}, height: ${rows * (thumbH + pad) + pad}
+    }).getContext('2d'), window.__sheet.fillStyle = '#111114', window.__sheet.imageSmoothingQuality = 'high',
+    window.__sheet.fillRect(0, 0, 1e4, 1e4), null`);
+    for (let i = 0; i < framePaths.length; i++) {
+      const png = fs.readFileSync(framePaths[i]).toString('base64');
+      const x = pad + (i % cols) * (thumbW + pad);
+      const y = pad + Math.floor(i / cols) * (thumbH + pad);
+      await session.evaluate(`(async () => {
+        const still = new Image();
+        still.src = 'data:image/png;base64,${png}';
+        await still.decode();
+        window.__sheet.drawImage(still, ${x}, ${y}, ${thumbW}, ${thumbH});
+      })()`);
     }
+    const sheet = await session.evaluate<string>(`window.__sheet.canvas.toDataURL('image/png').split(',')[1]`);
+    fs.writeFileSync(sheetPath, Buffer.from(sheet, 'base64'));
 
     return {
       sheetPath,

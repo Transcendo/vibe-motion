@@ -3,6 +3,7 @@ import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { VerifyReport } from '../types.js';
+import { readMp4 } from './read-mp4.js';
 
 export interface VerifyExpectations {
   width?: number;
@@ -35,17 +36,24 @@ export function verifyVideoFile(
     ['-v', 'error', '-show_format', '-show_streams', '-of', 'json', abs],
     { encoding: 'utf8' }
   );
-  if (res.status !== 0) {
+  // No ffprobe on this machine: read the index of the file ourselves.
+  const noProbe = Boolean(res.error);
+  if (!noProbe && res.status !== 0) {
     throw new Error(`ffprobe failed: ${res.stderr || 'unknown error'}`);
   }
 
-  const parsed = JSON.parse(res.stdout) as {
+  const parsed = JSON.parse(noProbe ? '{}' : res.stdout) as {
     streams?: Array<Record<string, any>>;
     format?: Record<string, any>;
   };
+  const own = noProbe ? readMp4(abs) : null;
   const streams = parsed.streams || [];
-  const vStream = streams.find((s) => s.codec_type === 'video');
-  const aStream = streams.find((s) => s.codec_type === 'audio');
+  const vStream = own
+    ? own.width
+      ? { width: own.width, height: own.height, codec_name: own.codec, avg_frame_rate: String(own.fps), duration: own.duration }
+      : undefined
+    : streams.find((s) => s.codec_type === 'video');
+  const hasAudio = own ? own.hasAudio : streams.some((s) => s.codec_type === 'audio');
 
   const issues: string[] = [];
   if (!vStream) {
@@ -86,7 +94,7 @@ export function verifyVideoFile(
     codec,
     fps,
     duration: Number(duration.toFixed(3)),
-    hasAudio: Boolean(aStream),
+    hasAudio,
     issues
   };
 }

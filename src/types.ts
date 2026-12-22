@@ -51,6 +51,8 @@ export interface LintReport {
 export interface DoctorCheck {
   name: string;
   ok: boolean;
+  /** Nice to have: only `render --exact` and `mix` need it. */
+  optional?: boolean;
   detail: string;
 }
 
@@ -70,5 +72,7 @@ export interface VerifyReport {
   fps: number;
   duration: number;
   hasAudio: boolean;
+  /** quick: encoded by Chrome. exact: lossless stills encoded by x264. */
+  mode?: 'quick' | 'exact';
   issues: string[];
 }

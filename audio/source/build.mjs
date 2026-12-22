@@ -1,5 +1,6 @@
 // Rebuild the lossless distribution and the small, offline browser index.
-import { mkdirSync, writeFileSync } from 'node:fs';
+import { createHash } from 'node:crypto';
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { execFileSync, spawnSync } from 'node:child_process';
 import { instrument, rate } from './synth.mjs';
@@ -79,7 +80,12 @@ for (const { draw, ...clip } of [...additions, ...music, ...effects]) {
   }
   peaks[clip.id] = Buffer.from(values).toString('base64');
 }
-const catalog = { sampleRate: rate, channels: 2, bits: 16, license: 'MIT', clips: library };
+// The npm package downloads clips by checksum, so the catalog has to carry one for each file.
+const clips = library.map((clip) => {
+  const data = readFileSync(new URL(clip.file, folder));
+  return { ...clip, sha256: createHash('sha256').update(data).digest('hex'), bytes: data.length };
+});
+const catalog = { sampleRate: rate, channels: 2, bits: 16, license: 'MIT', clips };
 writeFileSync(new URL('catalog.json', folder), JSON.stringify(catalog, null, 2) + '\n');
 // A classic script keeps the gallery usable from file:// without a server.
 writeFileSync(

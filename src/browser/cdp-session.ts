@@ -8,7 +8,7 @@ import { SceneMeta } from '../types.js';
 import { locateChrome } from './locate-chrome.js';
 
 const PKG_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
-const BUILTIN_RUNTIME_DIR = path.join(PKG_ROOT, 'runtime');
+export const BUILTIN_RUNTIME_DIR = path.join(PKG_ROOT, 'runtime');
 
 const MIME_TYPES: Record<string, string> = {
   '.html': 'text/html; charset=utf-8',
@@ -22,7 +22,11 @@ const MIME_TYPES: Record<string, string> = {
   '.jpeg': 'image/jpeg',
   '.woff2': 'font/woff2',
   '.ttf': 'font/ttf',
-  '.wav': 'audio/wav'
+  '.wav': 'audio/wav',
+  '.mp3': 'audio/mpeg',
+  '.m4a': 'audio/mp4',
+  '.flac': 'audio/flac',
+  '.webp': 'image/webp'
 };
 
 export interface CdpSceneSession {
@@ -33,7 +37,11 @@ export interface CdpSceneSession {
   close(): Promise<void>;
 }
 
-function safeResolve(root: string, relPath: string): string | null {
+/** What to tell the browser a file is. */
+export const contentType = (file: string): string =>
+  MIME_TYPES[path.extname(file).toLowerCase()] || 'application/octet-stream';
+
+export function safeResolve(root: string, relPath: string): string | null {
   const target = path.resolve(root, '.' + relPath);
   if (target === root || target.startsWith(root + path.sep)) {
     return target;
@@ -41,8 +49,18 @@ function safeResolve(root: string, relPath: string): string | null {
   return null;
 }
 
-export async function openSceneSession(sceneHtmlPath: string): Promise<CdpSceneSession> {
-  const absHtml = path.resolve(sceneHtmlPath);
+/** A scene can be named by its folder or by its HTML file. */
+export function resolveScene(scenePath: string): string {
+  const abs = path.resolve(scenePath);
+  return fs.existsSync(abs) && fs.statSync(abs).isDirectory() ? path.join(abs, 'index.html') : abs;
+}
+
+/** `mounts` serves files from elsewhere on this machine: URL path to file path. */
+export async function openSceneSession(
+  sceneHtmlPath: string,
+  mounts: Map<string, string> = new Map()
+): Promise<CdpSceneSession> {
+  const absHtml = resolveScene(sceneHtmlPath);
   if (!fs.existsSync(absHtml)) {
     throw new Error(`Scene HTML not found: ${absHtml}`);
   }
@@ -59,7 +77,10 @@ export async function openSceneSession(sceneHtmlPath: string): Promise<CdpSceneS
     const rawUrl = decodeURIComponent((req.url || '/').split('?')[0]);
     const cleanUrl = rawUrl === '/' ? `/${entryName}` : rawUrl;
 
-    let candidate = safeResolve(sceneDir, cleanUrl);
+    let candidate = mounts.get(cleanUrl) ?? safeResolve(sceneDir, cleanUrl);
+    if (cleanUrl.startsWith('/__vibe__/runtime/')) {
+      candidate = safeResolve(BUILTIN_RUNTIME_DIR, cleanUrl.slice('/__vibe__/runtime'.length));
+    }
     if ((!candidate || !fs.existsSync(candidate)) && cleanUrl.startsWith('/runtime/')) {
       const runtimeRel = cleanUrl.slice('/runtime'.length);
       candidate = safeResolve(BUILTIN_RUNTIME_DIR, runtimeRel);
@@ -69,9 +90,8 @@ export async function openSceneSession(sceneHtmlPath: string): Promise<CdpSceneS
       res.end('Not found');
       return;
     }
-    const ext = path.extname(candidate).toLowerCase();
     res.writeHead(200, {
-      'content-type': MIME_TYPES[ext] || 'application/octet-stream',
+      'content-type': contentType(candidate),
       'cache-control': 'no-store'
     });
     fs.createReadStream(candidate).pipe(res);

@@ -12,7 +12,7 @@ The goal is that you give your agent one sentence and get a film you would be ha
 
 | Shelf | What it is for | Today | Next |
 | :--- | :--- | :--- | :--- |
-| Launch films | A product, a release or an event, from its README and its numbers | `keynote-glass`, `terminal-cli`, `swiss-grid`, `receipt-ticker` | A film built around real product screens, in 16:9 and 9:16 |
+| Launch films | A product, a release or an event, from its README and its numbers | `app-launch`, `keynote-glass`, `terminal-cli`, `swiss-grid`, `receipt-ticker` | A 9:16 version of the type films |
 | Daily explainers | One idea at a time, computed for real in the page | `true-diffusion` | More subjects from maths, algorithms, physics and AI |
 | 3D teardowns | A mechanism taken apart and put back together | `switch-3d` | Part labels, and a second mechanism |
 
@@ -20,8 +20,9 @@ Two stage films sit beside the shelves: `hui` and `sitcom-dialogue`.
 
 ## Works today
 
-- [x] Eight templates. `init` copies one out with its own `runtime/` and an editable `score.json`.
-- [x] A command line, [`@transcendo/vibe-motion` on npm](https://www.npmjs.com/package/@transcendo/vibe-motion), that checks the setup, lists, copies, lints, makes contact sheets, mixes sound, renders and verifies.
+- [x] A website where you type your own words, drop in a screenshot and download the MP4. The film is made in the browser.
+- [x] Nine templates. `app-launch` is built around a real product screenshot, in 16:9 and 9:16. `init` copies one out with its own `runtime/` and an editable `score.json`.
+- [x] A command line, [`@transcendo/vibe-motion` on npm](https://www.npmjs.com/package/@transcendo/vibe-motion), that copies, previews, lints, makes contact sheets, renders with sound and verifies. It is a 140 kB download, needs only Node and Chrome, and fetches sounds when a film first uses them.
 - [x] An agent skill that stops at six stills and waits for a yes before it renders.
 - [x] 52 original sounds (42 effects and ten loops), a score for each template, and a page that compares three scores on the same picture.
 - [x] 40 transparent 3D parts and eight editable diagrams, as PNG, animated GLB or Three.js modules.
@@ -33,7 +34,6 @@ Two stage films sit beside the shelves: `hui` and `sitcom-dialogue`.
 ### Templates
 
 - [ ] Part labels in a teardown template, placed by `runtime/callout.js`.
-- [ ] A launch film that shows real product screens as well as type.
 - [ ] More explainers and teardowns, so that no shelf holds a single film.
 - [ ] The same prompt given to a bare model and to vibe-motion, shown side by side in the README.
 
@@ -41,9 +41,9 @@ Two stage films sit beside the shelves: `hui` and `sitcom-dialogue`.
 
 Each of these needs the maintainer's account.
 
-- [ ] Publish the next npm version. It adds `add` and `--version`, and puts the current README on the package page.
+- [ ] Publish 0.2.0 on npm. The website and the README describe it.
 - [ ] Tag the first version and write a GitHub Release.
-- [ ] Set the repository description, topics and social preview image (`site/og.png`), and turn on Discussions.
+- [ ] Set the repository description, topics and social preview image (`site/card.png`), and turn on Discussions.
 
 ## Later
 
@@ -58,9 +58,8 @@ Shared helpers come out of finished films. Something moves into `runtime/` once 
 
 None of these is decided, and nobody is building them yet. If you have a view or a use for one, open an issue.
 
-- **Shots.** Should there be a layer of 3 to 5 second pieces taken from the eight films, with a small sequencer to join them?
+- **Shots.** Should there be a layer of 3 to 5 second pieces taken from the nine films, with a small sequencer to join them?
 - **Templates from elsewhere.** Should `init` accept a template from another repository or a URL?
-- **Package size.** The package is about 21 MB, nearly all of it sounds and 3D assets. Should those be fetched when they are first needed?
 - **Made with vibe-motion.** Should the site show films other people have made?
 
 ## Release gate

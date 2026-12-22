@@ -1,6 +1,6 @@
 {
   "name": "@transcendo/vibe-motion",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "publishConfig": {
     "access": "public"
   },
@@ -15,15 +15,14 @@
   },
   "files": [
     "dist",
-    "!dist/vibe-elements.html",
-    "audio",
-    "elements",
+    "!dist/vibe-elements.*",
     "runtime",
     "templates",
-    "skills",
-    "README.md",
-    "README.zh-CN.md",
-    "LICENSE"
+    "audio/mix.mjs",
+    "audio/mix-core.js",
+    "audio/clips.mjs",
+    "audio/catalog.json",
+    "audio/scores"
   ],
   "scripts": {
     "build": "tsc && npm run build:elements",

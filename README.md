@@ -1,38 +1,32 @@
-<p align="center">
-  <a href="https://transcendo.github.io/vibe-motion/"><img src="docs/assets/hero.webp" alt="The word seek(t) built from cubes" width="100%"></a>
-</p>
-
 <h1 align="center">vibe-motion</h1>
 
-<p align="center"><strong>Video is a function of t.</strong></p>
+<p align="center"><strong>Video templates you copy, own and hand to your coding agent.</strong></p>
 
 <p align="center">
-  Video templates you copy, own and hand to your coding agent.<br>
-  Not a framework. Not a dependency.
+  <a href="https://transcendo.github.io/vibe-motion/film/"><img src="docs/assets/film.webp" alt="The nine templates, cut into one film" width="100%"></a>
+</p>
+
+<p align="center">
+  <a href="https://transcendo.github.io/vibe-motion/"><strong>Type your words into one and download the MP4</strong></a> ·
+  <a href="https://transcendo.github.io/vibe-motion/film/">Watch this film with sound</a> ·
+  <a href="README.zh-CN.md">简体中文</a>
 </p>
 
 <p align="center">
   <a href="https://github.com/Transcendo/vibe-motion/actions/workflows/ci.yml"><img src="https://github.com/Transcendo/vibe-motion/actions/workflows/ci.yml/badge.svg?branch=main" alt="CI status"></a>
+  <a href="https://www.npmjs.com/package/@transcendo/vibe-motion"><img src="https://img.shields.io/npm/v/@transcendo/vibe-motion" alt="npm version"></a>
   <a href="LICENSE"><img src="https://img.shields.io/github/license/Transcendo/vibe-motion" alt="MIT licence"></a>
 </p>
 
-<p align="center">
-  <a href="https://transcendo.github.io/vibe-motion/"><strong>See it run</strong></a> ·
-  <a href="README.zh-CN.md">简体中文</a> ·
-  <a href="skills/vibe-motion/SKILL.md">Agent skill</a> ·
-  <a href="https://transcendo.github.io/vibe-motion/elements/">3D elements</a> ·
-  <a href="https://transcendo.github.io/vibe-motion/audio/">Sounds</a> ·
-  <a href="ROADMAP.md">Roadmap</a> ·
-  <a href="CONTRIBUTING.md">Contributing</a>
-</p>
+Picture and sound are both computed from code: no footage, no stock, no generative model, no API key. The film above is one of them. It is [a page in this repository](site/film/) that plays the nine templates live and cuts between them on the beat.
 
-Picture and sound are all computed from code. There is no footage, no stock material, no generative model and no API key.
+## Try it
 
-## Start
+**In the browser.** [Open the site](https://transcendo.github.io/vibe-motion/), pick a film, type your own words, drop in a screenshot and press **Download MP4**. The film is made on your computer. Nothing is uploaded and there is no account.
 
-Paste this into Claude Code, Codex, Gemini, Cursor or whichever coding agent you use:
+**With your coding agent.** Paste this into Claude Code, Codex, Gemini, Cursor or whichever you use:
 
-> Use https://github.com/Transcendo/vibe-motion to turn our README into a 12-second launch video with sound. Show me the six stills before you render.
+> Use https://github.com/Transcendo/vibe-motion to turn our README into a launch film with sound. Show me the stills before you render.
 
 To have it at hand in every project, install the skill once. After that, "use vibe-motion" is enough.
 
@@ -40,210 +34,173 @@ To have it at hand in every project, install the skill once. After that, "use vi
 npx skills add Transcendo/vibe-motion
 ```
 
-The agent copies a template into your project, writes your words into it, shows you six stills and waits for your yes. Rendering needs Node 22 or later, Chrome or Chromium, and ffmpeg on your machine. If you are the agent, follow [SKILL.md](skills/vibe-motion/SKILL.md).
+**By yourself.** You need Node 22 or later and Chrome. The npm package is a 140 kB download with no dependencies.
 
-## The copy is yours
-
-Every template comes out as a plain folder:
-
-```text
-my-video/
-  index.html     draws the scene
-  skeleton.js    the words, the timing and the key frames
-  score.json     which sound lands on which second
-  runtime/       player, easing and type, in plain JavaScript
+```bash
+npx -y @transcendo/vibe-motion init app-launch my-video
+npx -y @transcendo/vibe-motion preview my-video
+npx -y @transcendo/vibe-motion render my-video
 ```
 
-There is no framework underneath, nothing to build and nothing to keep up to date. The folder no longer needs this repository, so change any line of it, commit it to your own project and keep it. The command line here only checks the folder and renders it to MP4.
+`preview` opens the film and reloads it whenever you save a file. `render` writes a 1080p60 MP4 with its sound.
 
-## Eight templates
-
-They sit on three shelves, plus two stage films. All eight work today. [Watch them at full speed with sound](https://transcendo.github.io/vibe-motion/), and type your own words into one. The previews below are small and run at 10 to 15 frames a second.
+## Nine templates
 
 <table>
   <tr>
-    <th colspan="2" align="left">Launch films · 4</th>
-  </tr>
-  <tr>
-    <td width="50%" valign="top">
-      <a href="https://transcendo.github.io/vibe-motion/templates/launch/keynote-glass/"><img src="docs/assets/keynote-glass.webp" alt="Frame-filling type behind solid glass" width="100%"></a>
+    <td width="33%" valign="top">
+      <a href="https://transcendo.github.io/vibe-motion/#app-launch"><img src="docs/assets/app-launch.webp" alt="A product screenshot standing up as a slab while its parts lift out" width="100%"></a>
+      <br><strong>app-launch</strong> · 16:9 or 9:16 · 15 s<br>
+      Your real screenshot becomes a solid slab, and the parts you mark lift out of it. For apps and sites. <a href="templates/launch/app-launch/">Source</a>
+    </td>
+    <td width="33%" valign="top">
+      <a href="https://transcendo.github.io/vibe-motion/#keynote-glass"><img src="docs/assets/keynote-glass.webp" alt="Frame-filling type behind solid glass" width="100%"></a>
       <br><strong>keynote-glass</strong> · 16:9 · 12 s<br>
-      Frame-filling type behind solid glass that really refracts it. For product launches. <a href="templates/launch/keynote-glass/">Source</a>
+      Frame-filling type behind glass that really refracts it. For product launches. <a href="templates/launch/keynote-glass/">Source</a>
     </td>
-    <td width="50%" valign="top">
-      <a href="https://transcendo.github.io/vibe-motion/templates/launch/terminal-cli/"><img src="docs/assets/terminal-cli.webp" alt="Giant terminal type" width="100%"></a>
+    <td width="33%" valign="top">
+      <a href="https://transcendo.github.io/vibe-motion/#terminal-cli"><img src="docs/assets/terminal-cli.webp" alt="Giant terminal type" width="100%"></a>
       <br><strong>terminal-cli</strong> · 16:9 · 10 s<br>
-      Giant terminal type, then every frame of the render on one screen. For command-line tools. <a href="templates/launch/terminal-cli/">Source</a>
+      Giant terminal type, then every frame of the film on one screen. For command-line tools. <a href="templates/launch/terminal-cli/">Source</a>
     </td>
   </tr>
   <tr>
-    <td valign="top">
-      <a href="https://transcendo.github.io/vibe-motion/templates/launch/swiss-grid/"><img src="docs/assets/swiss-grid.webp" alt="Red, black and white type with one set of rings" width="100%"></a>
+    <td width="33%" valign="top">
+      <a href="https://transcendo.github.io/vibe-motion/#swiss-grid"><img src="docs/assets/swiss-grid.webp" alt="Red, black and white type with one set of rings" width="100%"></a>
       <br><strong>swiss-grid</strong> · 16:9 · 10 s<br>
-      Red, black, white and one set of rings on a real grid. For a manifesto or a claim. <a href="templates/launch/swiss-grid/">Source</a>
+      Red, black, white and one set of rings on a real grid. For making a claim. <a href="templates/launch/swiss-grid/">Source</a>
     </td>
-    <td valign="top">
-      <a href="https://transcendo.github.io/vibe-motion/templates/pulse/receipt-ticker/"><img src="docs/assets/receipt-ticker.webp" alt="A long printed receipt" width="100%"></a>
+    <td width="33%" valign="top">
+      <a href="https://transcendo.github.io/vibe-motion/#receipt-ticker"><img src="docs/assets/receipt-ticker.webp" alt="A long printed receipt" width="100%"></a>
       <br><strong>receipt-ticker</strong> · 9:16 · 10 s<br>
-      One long receipt prints, rolls up, folds and gets stamped. For event invites and shorts. <a href="templates/pulse/receipt-ticker/">Source</a>
+      One long receipt prints, rolls up, folds and gets stamped. For invites and shorts. <a href="templates/pulse/receipt-ticker/">Source</a>
     </td>
-  </tr>
-  <tr>
-    <th align="left">Daily explainers · 1</th>
-    <th align="left">3D teardowns · 1</th>
-  </tr>
-  <tr>
-    <td valign="top">
-      <a href="https://transcendo.github.io/vibe-motion/templates/compute/true-diffusion/"><img src="docs/assets/true-diffusion.webp" alt="A pixel picture scattered into noise" width="100%"></a>
+    <td width="33%" valign="top">
+      <a href="https://transcendo.github.io/vibe-motion/#true-diffusion"><img src="docs/assets/true-diffusion.webp" alt="A pixel picture scattered into noise" width="100%"></a>
       <br><strong>true-diffusion</strong> · 16:9 · 12 s<br>
-      A picture is scattered into noise and sampled back in 48 real diffusion steps. For explaining AI. Draw your own picture. <a href="templates/compute/true-diffusion/">Source</a>
+      A picture scattered into noise and sampled back in 48 real diffusion steps. For explaining AI. <a href="templates/compute/true-diffusion/">Source</a>
     </td>
-    <td valign="top">
-      <a href="https://transcendo.github.io/vibe-motion/templates/launch/switch-3d/"><img src="docs/assets/switch-3d.webp" alt="An orange key lifts out of a keyboard and separates into five moving parts" width="100%"></a>
+  </tr>
+  <tr>
+    <td width="33%" valign="top">
+      <a href="https://transcendo.github.io/vibe-motion/#switch-3d"><img src="docs/assets/switch-3d.webp" alt="An orange key lifts out of a keyboard and separates into five moving parts" width="100%"></a>
       <br><strong>switch-3d</strong> · 16:9 · 12 s<br>
-      Press a key, follow the brass spring, then watch the switch snap back together. Built in WebGL 2. <a href="#remix-the-switch-or-the-koi">Export the animated GLB</a>. <a href="templates/launch/switch-3d/">Source</a>
+      A key switch comes apart around its brass spring and snaps back. Exports an animated GLB. <a href="templates/launch/switch-3d/">Source</a>
     </td>
-  </tr>
-  <tr>
-    <th colspan="2" align="left">Stage films · 2</th>
-  </tr>
-  <tr>
-    <td valign="top">
-      <a href="https://transcendo.github.io/vibe-motion/templates/stage/hui/"><img src="docs/assets/hui.webp" alt="Two koi circle a red sun that opens onto an ink landscape" width="100%"></a>
-      <br><strong>hui · 洄</strong> · 16:9 · 18 s<br>
-      Two koi swim through a school of 528 fish. Canvas draws the fins, ink washes and river reflections. <a href="templates/stage/hui/">Source</a>
+    <td width="33%" valign="top">
+      <a href="https://transcendo.github.io/vibe-motion/#hui"><img src="docs/assets/hui.webp" alt="Two koi circle a red sun that opens onto an ink landscape" width="100%"></a>
+      <br><strong>hui</strong> · 16:9 · 18 s<br>
+      Two koi swim through a school of 528 fish into an ink landscape. For titles and moods. <a href="templates/stage/hui/">Source</a>
     </td>
-    <td valign="top">
-      <a href="https://transcendo.github.io/vibe-motion/templates/stage/sitcom-dialogue/"><img src="docs/assets/sitcom-dialogue.webp" alt="Cut-paper characters talking" width="100%"></a>
+    <td width="33%" valign="top">
+      <a href="https://transcendo.github.io/vibe-motion/#sitcom-dialogue"><img src="docs/assets/sitcom-dialogue.webp" alt="Cut-paper characters talking" width="100%"></a>
       <br><strong>sitcom-dialogue</strong> · 16:9 · 12 s<br>
-      Cut-paper characters. Shots, cuts and word timing are worked out from a script file. For short stories. Works with <a href="skills/vibe-motion/references/soulreel-adapter.md">SoulReel scripts</a>. <a href="templates/stage/sitcom-dialogue/">Source</a>
+      Cut-paper actors. Shots, cuts and word timing come from a script file. For short stories. <a href="templates/stage/sitcom-dialogue/">Source</a>
     </td>
   </tr>
 </table>
 
-**Coming next.** These are not in the repository yet:
+The previews are small and run at 10 to 15 frames a second. Click one to see it at full speed with sound.
 
-- part labels in a teardown. The label helper, `runtime/callout.js`, is written and tested, but no template uses it so far
-- the same prompt given to a bare model and to vibe-motion, side by side
-- a launch film built around real product screens, and more explainers and teardowns
+## The copy is yours
 
-The [roadmap](ROADMAP.md) has the rest.
+`init` gives you a plain folder:
 
-## What you edit
+```text
+my-video/
+  skeleton.js    the words, the timing and the key frames
+  index.html     draws the scene
+  score.json     which sound lands on which second
+  runtime/       player, easing, type and MP4 export, in plain JavaScript
+```
 
-Each template keeps its words and timing in `skeleton.js` and draws the scene in `index.html` or its JavaScript modules. Most films only need the first one.
+There is no framework underneath, nothing to build and nothing to keep up to date. Change any line of it, commit it to your own project and keep it.
+
+Most films only need `skeleton.js`:
 
 ```js
 export const SKELETON = {
-  duration: 12,
-  headline: 'Video, compiled.',
-  subheadline: 'HTML in, 60 fps MP4 out. No timeline to drag.',
-  metrics: [
-    { value: '60', label: 'frames a second', note: 'Seek to any of them and get the same pixels.' }
+  format: '16:9',                 // or '9:16'
+  screen: './screen.png',         // your screenshot, next to this file
+  name: 'Dawnlog',
+  tagline: 'The field notebook that listens.',
+  features: [                     // focus: the piece to lift out, in shares of the screenshot
+    { title: 'It hears every bird.', focus: [0.195, 0.145, 0.488, 0.4375] }
   ],
-  command: 'npx skills add Transcendo/vibe-motion',
-  beats: { headline: 0, metrics: 3.2, command: 8.6 }   // seconds at which each part starts
+  action: 'dawnlog.example',
+  beats: { open: 0, features: 3.75, apart: 9.375, action: 11.25 }   // seconds
   // …
 };
 ```
 
-Type sizes itself to the frame, so a longer headline gets smaller instead of spilling out.
+Type sizes itself to the frame, so a longer headline gets smaller instead of spilling out. Chinese works too.
 
 ## By hand
-
-You need Node 22 or later, Chrome or Chromium, and ffmpeg.
 
 ```bash
 npm install -g @transcendo/vibe-motion
 
-vibe-motion doctor                                         # are Chrome and ffmpeg there?
-vibe-motion list                                           # see the templates
-vibe-motion init keynote-glass ./my-video                  # copy one out
-vibe-motion lint ./my-video/index.html                     # find text that collides or leaves the frame
-vibe-motion sheet ./my-video/index.html -o sheet.png       # six stills on one PNG
-vibe-motion render ./my-video/index.html -o my-video.mp4   # 1080p60 H.264
+vibe-motion list                       # the templates
+vibe-motion init keynote-glass my-video
+vibe-motion preview my-video           # watch it while you edit
+vibe-motion lint my-video              # text that collides or leaves the frame
+vibe-motion sheet my-video             # the key frames on one PNG
+vibe-motion render my-video            # 1080p60 H.264 with sound
 ```
-
-To skip the install, write `npx @transcendo/vibe-motion` in place of `vibe-motion`. To run it from source, clone this repository, run `npm ci && npm run build`, and use `node dist/cli.js`.
-
-To watch it while you edit, serve the folder (`python3 -m http.server -d my-video`) and open <http://localhost:8000>. You get a scrub bar, a button for each key frame and a title-safe guide.
-
-### Remix the switch or the koi
-
-Click **Download GLB** on the [live switch](https://transcendo.github.io/vibe-motion/#switch-3d), or run these commands after [installing the command line](#by-hand). The GLB contains the five animated parts, including the spring. Import it into Blender to set your own camera and lights.
-
-```sh
-vibe-motion init switch-3d ./my-switch
-node my-switch/export.mjs out/switch.glb
-vibe-motion init hui ./my-ink
-```
-
-Try either prompt with your coding agent.
-
-> In `my-switch/skeleton.js`, make the key cobalt blue, give its inlay six arms and wind the spring nine times. Keep the 12-second loop. Show me six stills and export the updated GLB.
-
-> In `my-ink/skeleton.js`, thin the school to 120 fish, turn the sun amber and change the title to 潮. Show me the six stills before rendering.
-
-The [switch geometry](templates/launch/switch-3d/model.js) and [camera path](templates/launch/switch-3d/motion.js) are separate. In *Hui*, follow the [spine and fins](templates/stage/hui/carp.js) from the close-up to the [reflected mountains](templates/stage/hui/land.js). The title uses a local font, so its brushwork varies by system.
-
-## 3D elements
-
-[Choose from 40 parts](https://transcendo.github.io/vibe-motion/elements/) or open one of [eight editable diagrams](elements/README.md#compose-a-diagram). Try [two wave sources](https://transcendo.github.io/vibe-motion/elements/?combo=two-sources) or [slide a kernel over a matrix](https://transcendo.github.io/vibe-motion/elements/?combo=convolution). Each layer has its own position, scale, orientation, colour and phase. Use the transparent PNGs, animated GLBs or small Three.js modules in your own scene.
-
-## Add sound
-
-[Compare three scores on the same picture](https://transcendo.github.io/vibe-motion/audio/compare.html) · [Listen to 42 effects and ten loops](https://transcendo.github.io/vibe-motion/audio/) or open `audio/index.html` offline. Every template has an [editable score](audio/README.md) that combines music and timed effects, and `init` copies it out as `score.json`.
-
-```sh
-vibe-motion mix ./my-video/score.json --scene ./my-video/skeleton.js -o out/mix.wav
-vibe-motion render ./my-video/index.html --preview --audio out/mix.wav -o out/my-video.mp4
-```
-
-A score is a short JSON list of sounds and the seconds they land on. Most cues also name a beat from `skeleton.js`. With `--scene`, those sounds move with the picture after you retime it. Check the cues with fixed times by ear. For a film in another tool, `vibe-motion mix --export out/wav` writes every sound as its own WAV.
-
-## Why the frames are exact
-
-A template is a page with one function, `window.seek(t)`. Give it a time and it draws that moment, whatever it drew before. There are no CSS transitions, no timers and no unseeded randomness.
-
-- **`render`** sets `t`, waits for the paint, takes the picture and pipes it to ffmpeg. A slow computer takes longer. It doesn't drop frames. A sound written for second 9.4 starts at sample 451,200 of 48,000 a second, so it lands on the frame drawn for 9.4.
-- **`lint`** opens the page in headless Chrome and measures every line of text at the key frames and between them. It reports collisions, text outside the frame and forbidden CSS transitions, so even a model that can't see images can fix its own layout.
-- **`sheet`** puts the key frames on one PNG, so you can say no before anyone waits for a full render.
-
-## Commands
 
 | Command | What it does |
 | :--- | :--- |
-| `doctor` | Checks for Node, Chrome, ffmpeg and ffprobe |
+| `doctor` | Checks the machine: Node and Chrome, plus ffmpeg, which is optional |
 | `list` | Lists the templates |
-| `init <template> [dir]` | Copies a template and its runtime into a folder |
-| `lint <scene.html>` | Checks layout and determinism |
-| `sheet <scene.html> [-o file.png] [--times 1,3,5]` | Writes the contact sheet and the stills |
-| `mix <score.json> -o <file.wav> [--scene skeleton.js]` | Mixes a score to WAV. `mix --help` lists the music and effect options |
-| `render <scene.html> [-o file.mp4] [--preview] [--from 0 --to 4] [--audio track.wav]` | Renders the film. `--preview` is half size at 30 fps |
-| `verify <video.mp4>` | Reads the finished file back: codec, size, frame rate, length, SHA-256 |
+| `init <template> [folder]` | Copies a template and its runtime into a folder. `add` does the same |
+| `preview <folder> [--port 4321]` | Plays the film in your browser, with a scrub bar, key frames, a title-safe guide, sound and Save MP4 |
+| `lint <folder>` | Checks the layout and finds anything that would not repeat |
+| `sheet <folder> [-o file.png] [--times 1,3,5]` | Writes the contact sheet and the stills |
+| `render <folder> [-o film.mp4]` | Renders the film. `--preview` is half size at 30 fps, `--from 0 --to 4` a part of it, `--mute` leaves the sound out, `--audio track.wav` uses your own |
+| `mix <score.json> -o <file.wav>` | Mixes a score to a WAV. Needs ffmpeg. `mix --help` lists the options |
+| `verify <film.mp4>` | Reads the finished file back: codec, size, frame rate, length, SHA-256 |
 
-Every command except `mix` takes `--json`. The next npm release adds `--version`, and `add` as another name for `init`. Both already work from source.
+Every command except `mix` and `preview` takes `--json`. To run from source, clone this repository, run `npm ci && npm run build` and use `node dist/cli.js`.
 
-## Bring your own libraries
+### Remix the switch or the koi
 
-Anything that can draw a given moment fits inside `seek(t)`. The [3D and library index](skills/vibe-motion/references/ecosystem-and-3d-index.md) shows how to connect Three.js with `.glb` models, JSCAD and other CAD kernels, Anime.js, KaTeX, D3 and Shiki. It also lists where to find openly licensed models and materials, and which licences to avoid in commercial work.
+`init switch-3d my-switch`, then `node my-switch/export.mjs switch.glb` writes the five animated parts, spring included, for Blender. Or give your agent one of these:
+
+> In `my-switch/skeleton.js`, make the key cobalt blue, give its inlay six arms and wind the spring nine times. Keep the 12-second loop. Show me the stills and export the updated GLB.
+
+> In `my-ink/skeleton.js`, thin the school to 120 fish, turn the sun amber and change the title to 潮. Show me the stills before rendering.
+
+## Sound
+
+Every template comes with a score: a short JSON list of sounds and the seconds they land on. `render` plays it, and the sounds follow the picture when you retime it. They come from a kit of [42 effects and ten music loops](https://transcendo.github.io/vibe-motion/audio/), written for this repository and MIT licensed like the rest. The few a film needs are downloaded the first time and kept.
+
+You can [compare three scores on the same picture](https://transcendo.github.io/vibe-motion/audio/compare.html), read [how a score works](audio/README.md), or export every sound for another editor with `vibe-motion mix --export wav`.
+
+## Also in the box
+
+[40 transparent 3D parts and eight diagrams](https://transcendo.github.io/vibe-motion/elements/) to drop into your own page, as PNG, animated GLB or Three.js modules. Try [two wave sources](https://transcendo.github.io/vibe-motion/elements/?combo=two-sources) or [a kernel sliding over a matrix](https://transcendo.github.io/vibe-motion/elements/?combo=convolution).
+
+## Why the frames are exact
+
+A template is a page with one function, `window.seek(t)`. Give it a time and it draws that moment, whatever it drew before. There are no CSS transitions, no timers and no unseeded randomness. [See how that works](https://transcendo.github.io/vibe-motion/how/).
+
+- **`render`** asks for one frame after another and encodes each inside Chrome. A slow computer takes longer, but no frame is dropped. A 12-second film takes about 15 seconds on an M1 Mac. `--exact` goes through lossless stills and ffmpeg instead, which takes minutes.
+- **`lint`** measures every line of text at the key frames and between them, so even a model that can't see images can fix its own layout.
+- **`sheet`** puts the key frames on one picture, so you can say no before anything is rendered.
 
 ## Write your own
 
-Read the [scene contract](skills/vibe-motion/references/scene-contract.md) (one page). To add a template to this repository, read [CONTRIBUTING.md](CONTRIBUTING.md).
+Anything that can draw a given moment fits inside `seek(t)`. The [scene contract](skills/vibe-motion/references/scene-contract.md) is one page. The [library index](skills/vibe-motion/references/ecosystem-and-3d-index.md) shows how to connect Three.js, CAD kernels, Anime.js, KaTeX, D3 and Shiki, and which licences to avoid in commercial work. To add a template here, read [CONTRIBUTING.md](CONTRIBUTING.md). The [roadmap](ROADMAP.md) says what is missing.
 
 ```text
-templates/   launch, compute, stage, pulse (eight templates)
-runtime/     player, easing, seeded random, repeatable type, 3D part labels
-audio/       52 original sounds, a score per template, the mixer, the listening and comparison pages
+templates/   nine templates
+runtime/     player, easing, seeded random, type, MP4 export, 3D part labels
+audio/       52 original sounds, a score per template, the mixer
 elements/    40 transparent 3D parts and eight diagrams
-src/         the command line: Chrome capture, lint, contact sheet, ffmpeg
-skills/      the agent skill, the scene contract, the 3D and library index
-site/        the home page
-tests/       npm run verify builds, tests and lints every template
+src/         the command line
+skills/      the agent skill, the scene contract, the library index
+site/        the home page and the film
 ```
-
-To work on the home page, run `python3 -m http.server` in the repository root and open <http://localhost:8000/site/>.
 
 ## License
 

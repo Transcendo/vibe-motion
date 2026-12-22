@@ -50,7 +50,7 @@ This document defines the anchored scenarios, empirical multi-model division of 
    - Every bundled template MUST pass `node ./dist/cli.js lint <index.html>` with **0 errors and 0 text collisions** across all keyframe and midpoint timestamps.
    - `skills/vibe-motion/SKILL.md` must preserve the human sign-off checkpoint (`lint` + `sheet` -> user review -> `render`).
 4. **Verified Media Output**:
-   - Every MP4 render must write atomically (`.tmp.mp4` -> rename) and pass `ffprobe` stream validation (`codec`, `width`, `height`, `fps`, `duration`, audio presence/duration, `SHA-256`).
+   - Every MP4 render must write atomically (`.tmp.mp4` -> rename) and pass `verify` (`ffprobe`, or our own MP4 reader when it is not installed) (`codec`, `width`, `height`, `fps`, `duration`, audio presence/duration, `SHA-256`).
 
 ---
 
@@ -61,19 +61,19 @@ This document defines the anchored scenarios, empirical multi-model division of 
 npm run build
 node ./dist/cli.js doctor
 
-# 2. Typecheck + unit tests + audio tests + visual rewind tests + headless Chrome DOM lint across all 8 templates
+# 2. Typecheck + unit tests + audio tests + visual rewind tests + headless Chrome DOM lint across all 9 templates
 npm run verify
 
 # 3. Standalone init, sheet & preview render verification
 node ./dist/cli.js list
-node ./dist/cli.js sheet templates/launch/keynote-glass/index.html -o out/audit-sheet.png
-node ./dist/cli.js render templates/launch/keynote-glass/index.html --preview --from 0 --to 2 -o out/audit-preview.mp4
+node ./dist/cli.js sheet templates/launch/keynote-glass -o out/audit-sheet.png
+node ./dist/cli.js render templates/launch/keynote-glass --preview --from 0 --to 2 -o out/audit-preview.mp4
 node ./dist/cli.js verify out/audit-preview.mp4
 ```
 
 **Redlines**:
 - Never commit `out/`, `dist/`, `.tmp.mp4`, `node_modules/`, or `.env*`.
 - Never claim a template passes visual or audio QA without running `lint`, inspecting `sheet`, and checking audio-visual beat alignment.
-- When adding a new template under `templates/<pack>/<id>/`, also add its score under `audio/scores/<id>.json` (when scored), register it in `site/index.html`, and verify `npm test` discovers and lints it automatically.
+- When adding a new template under `templates/<pack>/<id>/`, also add its score under `audio/scores/<id>.json` (when scored), register it in `site/reel.js` with a still in `site/posters/`, and verify `npm test` discovers and lints it automatically.
 
 See [ROADMAP.md](ROADMAP.md) and [ROADMAP.zh-CN.md](ROADMAP.zh-CN.md) for what works today, what is next and what is still undecided.

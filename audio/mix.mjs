@@ -4,6 +4,7 @@ import { mkdirSync, readFileSync, writeFileSync, copyFileSync, statSync } from '
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { parseArgs } from 'node:util';
+import { fetchClips } from './clips.mjs';
 import { arrange, followScene, rate, frames, layersFor, renderPCM, wavBytes } from './mix-core.js';
 
 const root = dirname(fileURLToPath(import.meta.url));
@@ -13,11 +14,14 @@ const usage = `Usage: mix <score.json> -o <mix.wav>
   [--scene <trusted-skeleton.js>] [--sfx original|soft|bold|none] [--music-trim <dB>] [--sfx-trim <dB>]
        mix --export <folder>`;
 
+/** Where each clip is on this machine. Filled by fetchClips before anything is decoded. */
+let paths = new Map();
+
 function decode(item) {
   const bytes = frames(item.seconds) * 4;
   const data = execFileSync(
     'ffmpeg',
-    ['-v', 'error', '-i', join(root, item.file), '-ar', String(rate), '-ac', '2', '-f', 's16le', '-'],
+    ['-v', 'error', '-i', paths.get(item.id) ?? join(root, item.file), '-ar', String(rate), '-ac', '2', '-f', 's16le', '-'],
     { maxBuffer: bytes + 65536 }
   );
   if (data.length !== bytes) throw new Error('Check file length for ' + item.id);
@@ -97,6 +101,7 @@ async function main(args) {
   }
   if (values.export && !positionals.length && Object.keys(values).length === 1) {
     const folder = resolve(values.export);
+    paths = await fetchClips(clips, root);
     mkdirSync(folder, { recursive: true });
     for (const item of clips) writeFileSync(join(folder, item.id + '.wav'), wavBytes(samples(decode(item))));
     copyFileSync(join(root, '../LICENSE'), join(folder, 'LICENSE'));
@@ -131,6 +136,10 @@ async function main(args) {
   });
   if (file && resolve(file) === resolve(output))
     throw new Error('Choose a different output from the source track');
+  paths = await fetchClips(
+    layersFor(score, bank).map(({ item }) => item).filter((item) => item.id !== 'local'),
+    root
+  );
   const data = mix(
     score,
     (item) => (item.id === 'local' ? localTrack(file, Number(values.start ?? 0), score.duration) : decode(item)),

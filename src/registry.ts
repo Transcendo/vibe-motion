@@ -85,6 +85,12 @@ export function initTemplate(templateId: string, targetDirArg?: string): InitTem
   copyDirRecursive(tpl.dirPath, targetDir);
   copyDirRecursive(RUNTIME_DIR, path.join(targetDir, 'runtime'));
 
+  // The files are ES modules whatever the project around them says ("npm init" now writes "commonjs").
+  fs.writeFileSync(
+    path.join(targetDir, 'package.json'),
+    JSON.stringify({ private: true, type: 'module' }, null, 2) + '\n'
+  );
+
   let scorePath: string | undefined;
   const bundledScore = path.join(SCORES_DIR, `${tpl.id}.json`);
   const targetScore = path.join(targetDir, 'score.json');

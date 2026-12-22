@@ -1,9 +1,8 @@
-import path from 'node:path';
 import { LintIssue, LintReport } from '../types.js';
-import { openSceneSession } from './cdp-session.js';
+import { openSceneSession, resolveScene } from './cdp-session.js';
 
 export async function lintScene(sceneHtmlPath: string): Promise<LintReport> {
-  const absPath = path.resolve(sceneHtmlPath);
+  const absPath = resolveScene(sceneHtmlPath);
   const errors: LintIssue[] = [];
   const warnings: LintIssue[] = [];
 

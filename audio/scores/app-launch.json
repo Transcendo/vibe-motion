@@ -1,0 +1,22 @@
+{
+  "duration": 15,
+  "music": "loop-horizon",
+  "musicDb": -5,
+  "cues": [
+    {"at": 0.3, "beat": "open", "offset": 0.3, "id": "sweep", "db": -7},
+    {"at": 1.875, "beat": "open", "offset": 1.875, "id": "impact", "db": -7},
+    {"at": 3.87, "beat": "features", "offset": 0.12, "id": "swish", "db": -6},
+    {"at": 4.219, "beat": "features", "offset": 0.469, "id": "pop", "db": -4},
+    {"at": 5.745, "beat": "features", "offset": 1.995, "id": "swish", "db": -6},
+    {"at": 6.094, "beat": "features", "offset": 2.344, "id": "pop", "db": -4},
+    {"at": 7.62, "beat": "features", "offset": 3.87, "id": "swish", "db": -6},
+    {"at": 7.969, "beat": "features", "offset": 4.219, "id": "pop", "db": -4},
+    {"at": 9.495, "beat": "apart", "offset": 0.12, "id": "swish", "db": -6},
+    {"at": 9.844, "beat": "apart", "offset": 0.469, "id": "lock", "db": -8},
+    {"at": 9.964, "beat": "apart", "offset": 0.589, "id": "lock", "db": -8},
+    {"at": 10.084, "beat": "apart", "offset": 0.709, "id": "lock", "db": -8},
+    {"at": 11.25, "beat": "action", "id": "snap", "db": -3},
+    {"at": 11.27, "beat": "action", "offset": 0.02, "id": "impact", "db": -5},
+    {"at": 12.188, "beat": "action", "offset": 0.938, "id": "answer", "db": -7}
+  ]
+}

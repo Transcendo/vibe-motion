@@ -21,8 +21,12 @@ Every `vibe-motion` template is a zero-build HTML page that renders identically 
    - Must support random-access seeking backwards and forwards (`seek(8.5)` followed by `seek(1.2)` must produce the exact `t = 1.2s` pixel state with zero leftover state leakage).
 3. `bootScene()` from `./runtime/player.js`:
    - Call `bootScene()` at the end of your `<script type="module">`.
-   - In normal browser viewing, `bootScene()` mounts the proportional viewport scaler, play/pause scrub bar, keyframe jump buttons (`K1..K6`), and `Safe` margin overlay.
+   - In normal browser viewing, `bootScene()` mounts the proportional viewport scaler, play/pause scrub bar, keyframe jump buttons (`K1..K6`), `Safe` margin overlay, and the `Sound` and `Save MP4` buttons.
    - When `?capture=1` is present in the URL, `bootScene()` hides all player controls, locks `#stage` to exact `width × height` pixels, waits for `document.fonts.ready`, and sets `window.__VIBE_READY__ = true`.
+
+## Draw on One Canvas
+
+Draw the whole picture on a single canvas in `#stage`, at full size, and keep any DOM text behind it as a twin for `lint` and screen readers. `render`, `Save MP4` and the website can then encode the canvas directly in Chrome, which takes seconds. A scene that shows DOM or several canvases still renders, but through page screenshots and ffmpeg, which takes minutes.
 
 ## Five Iron Rules of Determinism
 
