@@ -3,12 +3,12 @@
 <p align="center"><strong>可以整段拷走的视频模板，交给你的 agent 去改。</strong></p>
 
 <p align="center">
-  <a href="https://transcendo.github.io/vibe-motion/film/"><img src="docs/assets/film.webp" alt="九个模板剪成的一支片子" width="100%"></a>
+  <a href="https://transcendo.github.io/vibe-motion/film/"><img src="docs/assets/film.webp" alt="锦鲤池原来是一颗键帽，镜头接着飞进九颗键上的九支片子" width="100%"></a>
 </p>
 
 <p align="center">
   <a href="https://transcendo.github.io/vibe-motion/?lang=zh"><strong>打开网页，改成你的文案，直接下载 MP4</strong></a> ·
-  <a href="https://transcendo.github.io/vibe-motion/film/">带声音看这支片子</a> ·
+  <a href="https://transcendo.github.io/vibe-motion/film/?lang=zh">带声音看这支片子</a> ·
   <a href="README.md">English</a>
 </p>
 
@@ -18,7 +18,7 @@
   <a href="LICENSE"><img src="https://img.shields.io/github/license/Transcendo/vibe-motion" alt="MIT 协议"></a>
 </p>
 
-画面和声音都由代码算出来：没有实拍，没有素材库，没有生成模型，也不需要 API key。上面这支片子也是。它就是[仓库里的一个网页](site/film/)，把九个模板现场播放，踩着拍子剪在一起。
+画面和声音都由代码算出来：没有实拍，没有素材库，没有生成模型，也不需要 API key。上面这支片子也是。[它的源码](site/film/)就在仓库里：九个模板在九颗键帽上播放，镜头一口气飞完，中间没有剪辑。
 
 ## 试一试
 

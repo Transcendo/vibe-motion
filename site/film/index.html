@@ -1,224 +1,68 @@
 <!doctype html>
 <html lang="en">
 <head>
-  <meta charset="utf-8" />
-  <title>vibe-motion, the film</title>
-  <meta name="description" content="Nine video templates, playing live in this page and cut on the beat. Picture and sound are computed from code.">
-  <meta property="og:title" content="vibe-motion, the film">
-  <meta property="og:image" content="https://transcendo.github.io/vibe-motion/card.png">
-  <meta name="twitter:card" content="summary_large_image">
-  <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    #stage { position: relative; overflow: hidden; font-family: "Helvetica Neue", Helvetica, Inter, Arial, "PingFang SC", "Noto Sans CJK SC", sans-serif; }
-    #film { position: absolute; inset: 0; width: 100%; height: 100%; }
-  </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>vibe-motion, the film</title>
+<meta name="description" content="Nine video templates on nine keys, in one take. Picture and sound are computed from code.">
+<meta name="theme-color" content="#1C35F2">
+<meta property="og:type" content="website">
+<meta property="og:title" content="vibe-motion, the film">
+<meta property="og:description" content="Nine video templates on nine keys, in one take. Picture and sound are computed from code.">
+<meta property="og:url" content="https://transcendo.github.io/vibe-motion/film/">
+<meta property="og:image" content="https://transcendo.github.io/vibe-motion/card.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%231C35F2'/%3E%3Cpath d='M11 7l14 9-14 9z' fill='%23fff'/%3E%3Cpath d='M7 7h4v18H7z' fill='%23FF4D2B'/%3E%3C/svg%3E">
+<style>
+  :root { --edge: clamp(18px, 3.4vw, 56px); --sans: "Helvetica Neue", Helvetica, "Inter", "Segoe UI", Arial, "PingFang SC", "Noto Sans CJK SC", "Microsoft YaHei", sans-serif; }
+  * { box-sizing: border-box; margin: 0; }
+  html { background: #131217; color: #fff; font-family: var(--sans); -webkit-text-size-adjust: 100%; }
+  body { -webkit-font-smoothing: antialiased; min-height: 100svh; padding: 0 var(--edge) 26px; display: grid; grid-template-rows: auto 1fr auto; }
+  a { color: inherit; text-underline-offset: .22em; }
+  :focus-visible { outline: 3px solid #FFC91F; outline-offset: 3px; }
+  header { display: flex; align-items: center; gap: clamp(14px, 2vw, 30px); height: 68px; font-size: 15px; font-weight: 600; }
+  header a { text-decoration: none; }
+  header a:hover { text-decoration: underline; }
+  .mark { font-size: 21px; font-weight: 800; letter-spacing: -.04em; margin-right: auto; }
+  main { display: grid; place-items: center; }
+  /* As large as the window allows, with the row below it still in view. */
+  video { display: block; width: min(100%, (100svh - 190px) * 16 / 9); height: auto; aspect-ratio: 16 / 9; background: #1C35F2; }
+  .row { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 14px 26px; padding-top: 22px; font-size: 16px; font-weight: 600; }
+  button, .go { font: 700 16px/1 var(--sans); height: 50px; padding: 0 22px; border: 0; border-radius: 0; cursor: pointer; display: inline-flex; align-items: center; text-decoration: none; }
+  button { background: #FFC91F; color: #131217; }
+  .go { background: #fff; color: #131217; }
+  button:hover, .go:hover { background: #1C35F2; color: #fff; }
+  @media (max-width: 620px) { header .soft { display: none; } button, .go { flex: 1 1 100%; justify-content: center; } }
+</style>
 </head>
 <body>
-  <div id="stage"><canvas id="film" width="1920" height="1080"></canvas></div>
-  <script type="module">
-    import { REEL } from '../reel.js';
-    import { remix } from '../remix.js';
-    import { SKELETON as S } from './skeleton.js';
-
-    // On GitHub Pages film/ sits next to templates/; in the repo it is one level further down.
-    const ROOT = new URL(location.pathname.includes('/site/film/') ? '../../' : '../', location.href).href;
-    const [{ clamp, lerp, seg, eio, easeOutBack, easeOutQuart }, { bootScene }, { createPrinter }, { fitText }, { openScene }] = await Promise.all(
-      ['easing', 'player', 'print', 'fit', 'export'].map((n) => import(`${ROOT}runtime/${n}.js`))
-    );
-
-    const [W, H] = [1920, 1080];
-    const BEAT = 60 / 128;
-    const INK = '#131217';
-    const COBALT = '#1C35F2';
-    const BUTTER = '#FFC91F';
-    window.__SCENE_META__ = { id: 'vibe-motion-film', title: 'vibe-motion', pack: 'site', width: W, height: H, fps: 60, duration: S.duration, keyframes: S.keyframes, score: './score.json' };
-
-    const canvas = document.getElementById('film');
-    const stage = document.getElementById('stage');
-    const ctx = canvas.getContext('2d', { alpha: false });
-    const { clear, line, print, measure } = createPrinter(canvas, { family: getComputedStyle(stage).fontFamily, weight: 800 });
-
-    /* ------------------------------------------- the templates, each a page of its own */
-
-    async function load(id, edits = []) {
-      const tpl = REEL.find((r) => r.id === id);
-      const base = `${ROOT}templates/${tpl.dir}/${id}/`;
-      const html = await (await fetch(`${base}index.html`)).text();
-      const { window: w } = await openScene({ srcdoc: remix(html, base, edits, 'capture=1') });
-      const { width, height, duration } = w.__SCENE_META__;
-      let at = -1;
-      const picture = w.document.querySelector('#stage canvas');
-      /** The scene at t, ready to be drawn. */
-      return { id, width, height, duration, still: (t) => (at !== t && w.seek((at = t)), picture) };
-    }
-    const names = await Promise.all(S.names.map((n, i) => load('app-launch', [['name', n], ['tagline', '']])));
-    const cuts = await Promise.all(S.cuts.map(({ id }) => load(id)));
-    const nine = [names[0], ...cuts];
-
-    /* --------------------------------------------------------------- type */
-
-    /** Text set as large as it goes in a box, printed line by line. */
-    function block(text, box) {
-      const set = fitText(measure, text, { weight: 800, ...box });
-      return { ...set, lines: set.rows.map((r) => line(r, { ...set.style, weight: 800, bleed: true })) };
-    }
-    const put = (b, x, y, color, show = 1e9) => b.lines.forEach((l, i) => i < show && print(l, x, y + b.cap + i * b.step, b.size, color));
-
-    const hook = block(S.hook, { w: 1500, h: 170, lines: 1 });
-    const wall = block(S.wall, { w: 1500, h: 170, lines: 1, max: 150 });
-    const lead = block(S.ask.lead, { w: 900, h: 70, max: 84, lines: 1 });
-    const ask = S.ask.line.split(' ');
-    const askBox = fitText(measure, S.ask.line, { w: W - 220, h: 640, max: 250, lines: 4, weight: 800, lead: 1.02 });
-    const askWords = askBox.rows.flatMap((row, r) => {
-      let x = 0;
-      return row.split(' ').map((word) => {
-        const l = line(word, { ...askBox.style, weight: 800 });
-        const at = { l, x, r };
-        x += measure(`${word} `, askBox.style).width * askBox.size;
-        return at;
-      });
-    });
-    const name = block(S.end.name, { w: W - 150, h: 420, lines: 1, tracking: -0.055 });
-    const command = line(S.end.command, { family: 'ui-monospace, "SF Mono", Menlo, Consolas, monospace', weight: 700, tracking: -0.02 });
-    const note = block(S.end.note, { w: 1300, h: 60, max: 64, lines: 1, tracking: -0.03 });
-    const tags = nine.map((s) => line(s.id, { weight: 700, tracking: -0.02 }));
-
-    /** Words on a solid strip that shoots in from the left edge. */
-    function strip(b, y, ground, ink, p, pad = 44) {
-      if (p <= 0) return;
-      const w = measure(b.rows[0], b.style).width * b.size + 90 + pad;
-      const x = lerp(-w - 20, 0, p);
-      ctx.fillStyle = ground;
-      ctx.fillRect(x, y, w, b.cap + pad * 2);
-      put(b, x + 90, y + pad, ink);
-    }
-
-    /* ----------------------------------------------------------- the parts */
-
-    const { cuts: CUTS, wall: WALL, ask: ASK, end: END } = S.beats;
-
-    function partHook(t) {
-      // One film, and only the name on its wall changes: on every beat, then it settles on the first.
-      const beat = Math.floor(t / BEAT + 1e-6);
-      const who = beat < 6 ? beat % names.length : 0;
-      ctx.drawImage(names[who].still(clamp(t * 0.92, 0, 3.6)), 0, 0, W, H);
-      strip(hook, 822, BUTTER, INK, easeOutQuart(seg(t, 4 * BEAT - 0.12, 4 * BEAT + 0.28)));
-    }
-
-    const half = BEAT * 2;
-    function partCuts(t) {
-      const n = Math.min(cuts.length - 1, Math.floor((t - CUTS) / half + 1e-6));
-      const local = t - CUTS - n * half;
-      const s = cuts[n];
-      const at = Math.min(s.duration - 0.01, S.cuts[n].from + local);
-      if (s.height > s.width) {
-        // An upright film: three of them side by side, a little apart in time.
-        clear(REEL.find((r) => r.id === s.id).wall);
-        const w = 560;
-        const h = (w * s.height) / s.width;
-        [-1, 0, 1].forEach((k) => {
-          const slide = lerp(k % 2 ? -H : H, 0, easeOutQuart(seg(local, 0, 0.34)));
-          ctx.drawImage(s.still(Math.min(s.duration - 0.01, at + k * 0.5)), (W - w) / 2 + k * (w + 60), 42 + slide, w, h);
-        });
-      } else {
-        // Each cut lands a touch too close and settles, so it hits on the beat.
-        const z = 1 + 0.06 * (1 - easeOutQuart(seg(local, 0, 0.4)));
-        ctx.drawImage(s.still(at), (W - W * z) / 2, (H - H * z) / 2, W * z, H * z);
-      }
-      const l = tags[n + 1];
-      const size = 40;
-      const w = l.width * size + 56;
-      const x = W - w * easeOutQuart(seg(local, 0.02, 0.24));
-      ctx.fillStyle = INK;
-      ctx.fillRect(x, H - 76, w, 76);
-      print(l, x + 28, H - 26, size, '#FFFFFF');
-    }
-
-    /** All nine at once, wound forwards, back and forwards again. */
-    function partWall(t) {
-      const local = t - WALL;
-      const gap = 18;
-      const cell = [(W - gap * 4) / 3, (H - gap * 4) / 3];
-      // Starts inside the last cell and pulls back until every film is in view.
-      const p = eio(seg(local, 0, 1.25));
-      const z = lerp(3.02, 1, p);
-      const home = [(gap + cell[0] + gap) * 1 - gap + gap + cell[0] / 2, gap * 2 + cell[1] * 1.5];
-      const bars = local / 1.875;
-      const wound = bars < 1 ? local : bars < 2.25 ? 1.875 - 4.2 * eio((bars - 1) / 1.25) : -2.325 + 5.4 * eio((bars - 2.25) / 1.25);
-      clear(INK);
-      ctx.save();
-      ctx.translate(W / 2, H / 2);
-      ctx.scale(z, z);
-      ctx.translate(-lerp(home[0], W / 2, p), -lerp(home[1], H / 2, p));
-      nine.forEach((s, i) => {
-        const order = [4, 0, 1, 2, 3, 5, 6, 7, 8][i];
-        const x = gap + (order % 3) * (cell[0] + gap);
-        const y = gap + Math.floor(order / 3) * (cell[1] + gap);
-        const mid = i ? S.cuts[i - 1].from : 10.2;
-        const at = clamp(mid + 0.4 + wound, 0.05, s.duration - 0.05);
-        ctx.save();
-        ctx.beginPath();
-        ctx.rect(x, y, ...cell);
-        ctx.clip();
-        const k = Math.max(cell[0] / s.width, cell[1] / s.height);
-        const [w, h] = [s.width * k, s.height * k];
-        ctx.drawImage(s.still(at), x + (cell[0] - w) / 2, y + (cell[1] - h) * (s.height > s.width ? 0.42 : 0.5), w, h);
-        ctx.restore();
-      });
-      ctx.restore();
-      strip(wall, 822, BUTTER, INK, easeOutQuart(seg(local, 1.875 - 0.1, 1.875 + 0.3)));
-    }
-
-    function partAsk(t) {
-      const local = t - ASK;
-      ctx.fillStyle = BUTTER;
-      ctx.fillRect(0, 0, W, H * eio(seg(local, 0, 0.4)));
-      const top = 330;
-      if (local > 0.3) put(lead, 110, 140, INK);
-      askWords.forEach(({ l, x, r }, i) => {
-        // The sentence arrives a word at a time, on half beats.
-        const p = seg(local, 0.6 + (i * BEAT) / 2, 0.6 + (i * BEAT) / 2 + 0.1);
-        if (p > 0) print(l, 110 + x, top + askBox.cap + r * askBox.step + (1 - easeOutQuart(p)) * 40, askBox.size, INK);
-      });
-    }
-
-    function partEnd(t) {
-      const local = t - END;
-      const p = eio(seg(local, 0, 0.42));
-      // The wall comes in behind one straight edge, as it does in the templates.
-      ctx.fillStyle = COBALT;
-      ctx.beginPath();
-      const x = lerp(W + 240, -240, p);
-      ctx.moveTo(x + 110, 0); ctx.lineTo(W + 400, 0); ctx.lineTo(W + 400, H); ctx.lineTo(x - 110, H);
-      ctx.fill();
-      ctx.save();
-      ctx.clip();
-      put(name, 66, 110, '#FFFFFF');
-      const up = easeOutQuart(seg(local, 0.45, 0.8));
-      const size = Math.min(72, (W - 300) / command.width);
-      const w = command.width * size + 80;
-      ctx.fillStyle = '#FFFFFF';
-      ctx.fillRect(84, 700 + (1 - up) * 500, w, 142);
-      print(command, 84 + 40, 700 + 71 + size * 0.34 + (1 - up) * 500, size, INK);
-      if (local > 0.93) put(note, 84, 930, '#FFFFFF');
-      ctx.restore();
-    }
-
-    window.seek = function seek(t) {
-      if (t < CUTS) partHook(t);
-      else if (t < WALL) partCuts(t);
-      else if (t < ASK) partWall(t);
-      else {
-        if (t < ASK + 0.45) partWall(t);
-        partAskOver(t);
-      }
-    };
-    function partAskOver(t) {
-      if (t < END + 0.45) partAsk(t);
-      if (t >= END) partEnd(t);
-    }
-
-    bootScene();
-  </script>
+<header>
+  <a class="mark" href="../">vibe-motion</a>
+  <a class="soft" href="live.html" data-zh="现场计算版">Computed live</a>
+  <a href="https://github.com/Transcendo/vibe-motion/tree/main/site/film" data-zh="源码">Source</a>
+</header>
+<main>
+  <video src="film.mp4" poster="poster.webp" width="1920" height="1080" muted loop playsinline controls preload="auto" aria-label="A koi pond turns out to be a keycap. The camera visits nine films on nine keys, falls through a switch and ends on the name vibe-motion."></video>
+</main>
+<div class="row">
+  <button id="sound" data-zh="从头播放，打开声音">Play from the start with sound</button>
+  <a class="go" href="../" data-zh="做一条自己的">Make your own</a>
+</div>
+<script>
+  const asked = new URLSearchParams(location.search).get('lang');
+  if (asked ? asked === 'zh' : /^zh/i.test(navigator.language)) {
+    document.documentElement.lang = 'zh-CN';
+    for (const el of document.querySelectorAll('[data-zh]')) el.textContent = el.dataset.zh;
+    for (const el of document.querySelectorAll('a[href="../"]')) el.href = '../?lang=zh';
+  }
+  const film = document.querySelector('video');
+  document.getElementById('sound').onclick = () => {
+    film.muted = false;
+    film.currentTime = 0;
+    film.play();
+  };
+  // Browsers let a film start by itself when it is silent.
+  if (!matchMedia('(prefers-reduced-motion: reduce)').matches) film.play().catch(() => {});
+</script>
 </body>
 </html>

@@ -3,7 +3,7 @@
 <p align="center"><strong>Video templates you copy, own and hand to your coding agent.</strong></p>
 
 <p align="center">
-  <a href="https://transcendo.github.io/vibe-motion/film/"><img src="docs/assets/film.webp" alt="The nine templates, cut into one film" width="100%"></a>
+  <a href="https://transcendo.github.io/vibe-motion/film/"><img src="docs/assets/film.webp" alt="A koi pond turns out to be a keycap; the camera flies into nine films on nine keys" width="100%"></a>
 </p>
 
 <p align="center">
@@ -18,7 +18,7 @@
   <a href="LICENSE"><img src="https://img.shields.io/github/license/Transcendo/vibe-motion" alt="MIT licence"></a>
 </p>
 
-Picture and sound are both computed from code: no footage, no stock, no generative model, no API key. The film above is one of them. It is [a page in this repository](site/film/) that plays the nine templates live and cuts between them on the beat.
+Picture and sound are both computed from code: no footage, no stock, no generative model, no API key. The film above is made the same way. [Its source](site/film/) is in this repository: the nine templates play on nine keycaps, and the camera flies through them in one take.
 
 ## Try it
 

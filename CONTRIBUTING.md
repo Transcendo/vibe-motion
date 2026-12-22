@@ -48,7 +48,7 @@ npm run verify
 
 ## Change the home page
 
-Run `python3 -m http.server` in the repository root and open <http://localhost:8000/site/>. The film at the top of the README is `site/film/`, a scene like any other.
+Run `python3 -m http.server` in the repository root and open <http://localhost:8000/site/>. The scene behind the film at the top of the README is `site/film/live.html`. It is too heavy to play at full speed, so the site and the README show recordings of it: `site/film/film.mp4` and `docs/assets/film.webp`.
 
 ## Open a pull request
 
